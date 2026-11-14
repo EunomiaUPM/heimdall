@@ -35,7 +35,7 @@ use ymir::types::gnap::GrantStatus;
 use ymir::types::participants::Visibility;
 use ymir::types::jwt::{Jwt, JwtHeaderTrait};
 use ymir::types::oauth::RolePath;
-use ymir::types::vcs::{BuildCtx, VcType, VcTypeConfig};
+use ymir::types::vcs::{BuildCtx, VcPayload, VcType, VcTypeConfig};
 use ymir::types::verification::VerificationStatus;
 use ymir::types::vps::VpPayload;
 use ymir::capabilities::Verifier;
@@ -125,6 +125,11 @@ pub trait GaiaModule:
 
         let built = match result {
             Ok((holder, vcs)) => {
+                if let Some(name) = legal_name(&vcs) {
+                    grant.participant_nick = name.clone();
+                    issuance.subject_name = name.clone();
+                    issuance.build_ctx.subject_name = name;
+                }
                 issuance.build_ctx.holder_did = Some(holder.id().to_string());
                 issuance.build_ctx.vcs = vcs;
                 if let Some(vcid) = vcid {
@@ -167,6 +172,18 @@ pub trait GaiaModule:
         self.repo().issuance().update(issuance.clone()).await?;
         Ok(vc_jwt)
     }
+}
+
+/// The `name` of the presented legal person, to show the request by it instead of a DID.
+fn legal_name(vcs: &[String]) -> Option<String> {
+    vcs.iter().find_map(|jwt| {
+        let jwt = Jwt::<VcPayload>::parse(jwt).ok()?;
+        let doc = jwt.unverified_claims().vc_doc();
+        if !doc.r#type.as_slice().iter().any(|t| t == "gx:LegalPerson") {
+            return None;
+        }
+        doc.credential_subject.get("name")?.as_str().map(str::to_string)
+    })
 }
 
 /// A presentation on its own (no `aud` nor `nonce`): signed by its holder, not expired, with an

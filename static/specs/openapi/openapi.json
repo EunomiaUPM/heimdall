@@ -1530,6 +1530,55 @@
         }
       }
     },
+    "/gaia/compliance": {
+      "post": {
+        "operationId": "gaiaCompliance",
+        "summary": "Issue a gx:LabelCredential over a presentation",
+        "description": "Only with the clearing house role (ClearingHouse, EcoAuthority). The body is a Verifiable Presentation as a JWT, signed by its holder, without aud nor nonce, with the credentials of verify_req_config.vcs_requested (a legal person, its gx:Issuer and a registration number). Each credential is verified and tied to the holder; the request is recorded like any other.",
+        "tags": ["Gaia-X"],
+        "security": [],
+        "parameters": [
+          { "name": "vcid", "in": "query", "required": false, "description": "Id of the credential to issue; a new urn:uuid when absent", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/vp+jwt": { "schema": { "type": "string" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "The compliance credential, signed as a JWT",
+            "content": { "application/vc+jwt": { "schema": { "type": "string" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/gaia/compliance/{vc_type}": {
+      "post": {
+        "operationId": "gaiaComplianceByType",
+        "summary": "Issue the given Gaia-X compliance credential over a presentation",
+        "description": "Only with the clearing house role (ClearingHouse, EcoAuthority). The body is a Verifiable Presentation as a JWT, signed by its holder, without aud nor nonce, with the credentials of verify_req_config.vcs_requested (a legal person, its gx:Issuer and a registration number). Each credential is verified and tied to the holder; the request is recorded like any other.",
+        "tags": ["Gaia-X"],
+        "security": [],
+        "parameters": [
+          { "name": "vc_type", "in": "path", "required": true, "description": "Credential configuration to issue, e.g. gx_ParticipantComplianceCredential_jwt_vc_json", "schema": { "type": "string" } },
+          { "name": "vcid", "in": "query", "required": false, "description": "Id of the credential to issue; a new urn:uuid when absent", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/vp+jwt": { "schema": { "type": "string" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "The compliance credential, signed as a JWT",
+            "content": { "application/vc+jwt": { "schema": { "type": "string" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
     "/events": {
       "get": {
         "tags": [
