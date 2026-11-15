@@ -23,7 +23,7 @@ use ymir::data::entities::received::{grant, interaction, verification};
 use ymir::data::entities::shared::issuance;
 use ymir::types::gnap::grant_request::GrantKind;
 use ymir::types::gnap::GrantStatus;
-use ymir::types::vcs::{VcType, VcTypeConfig};
+use ymir::types::vcs::{VcRequirement, VcTypeConfig};
 use ymir::types::verification::VerificationStatus;
 
 #[derive(Serialize)]
@@ -100,7 +100,7 @@ impl From<&interaction::Model> for InteractionEvent {
 pub struct VerificationEvent {
     pub grant_id: String,
     pub holder: Option<String>,
-    pub vc_types: Vec<VcType>,
+    pub vc_types: Vec<VcRequirement>,
     pub status: VerificationStatus,
 }
 

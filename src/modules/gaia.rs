@@ -35,7 +35,7 @@ use ymir::types::gnap::GrantStatus;
 use ymir::types::participants::Visibility;
 use ymir::types::jwt::{Jwt, JwtHeaderTrait};
 use ymir::types::oauth::RolePath;
-use ymir::types::vcs::{BuildCtx, VcPayload, VcType, VcTypeConfig};
+use ymir::types::vcs::{BuildCtx, VcPayload, VcRequirement, VcType, VcTypeConfig};
 use ymir::types::verification::VerificationStatus;
 use ymir::types::vps::VpPayload;
 use ymir::capabilities::Verifier;
@@ -187,10 +187,10 @@ fn legal_name(vcs: &[String]) -> Option<String> {
 }
 
 /// A presentation on its own (no `aud` nor `nonce`): signed by its holder, not expired, with an
-/// `id`, its credentials valid and tied to the holder, and one of each `requested` type.
+/// `id`, its credentials valid and tied to the holder, and one for each `requested` credential.
 async fn verify_standalone(
     vp: Jwt<VpPayload>,
-    requested: &[VcType],
+    requested: &[VcRequirement],
 ) -> Outcome<(Did, Vec<String>)> {
     let vp = Verifier::verify_enveloped(vp, None).await?;
     validate_vp_holder(&vp)?;
@@ -208,13 +208,16 @@ async fn verify_standalone(
         presented.push(verify_vc(jwt, &holder).await?);
     }
     check_bindings(&presented)?;
-    for wanted in requested {
-        let found = presented
-            .iter()
-            .any(|p| p.types().iter().any(|t| *t == wanted.to_string()));
-        if !found {
-            return Err(Errors::forbidden(format!("Missing required credential: {wanted}"), None));
-        }
+    let types: Vec<VcType> = presented
+        .iter()
+        .flat_map(|p| p.types())
+        .map(|t| {
+            let Ok(t) = t.parse::<VcType>();
+            t
+        })
+        .collect();
+    if let Some(wanted) = requested.iter().find(|wanted| !wanted.is_met_by(&types)) {
+        return Err(Errors::forbidden(format!("Missing required credential: {wanted}"), None));
     }
     Ok((holder, jwts))
 }

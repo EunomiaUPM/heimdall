@@ -62,4 +62,8 @@ oid4vp_service: V1_0
 verify_req_config:
   is_cert_allowed: true
   auto_approve_cert: true
-  vcs_requested: ['gx:VatID', 'gx:LegalPerson', 'gx:Issuer']
+  # Every entry: a type, [A, B] (any one), or one_of: options (an option [A, B] needs both).
+  vcs_requested:
+    - 'gx:LegalPerson'
+    - 'gx:Issuer'
+    - ['gx:VatID', 'gx:LeiCode', 'gx:TaxID', 'gx:EORI', 'gx:EUID', 'gx:LocalRegistrationNumber']
