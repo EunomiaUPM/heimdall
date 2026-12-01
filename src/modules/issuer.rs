@@ -25,8 +25,8 @@ use ymir::errors::{Errors, Outcome};
 use ymir::services::{HasIssuer, HasWallet};
 use ymir::types::gnap::GrantStatus;
 use ymir::types::issuance::{
-    AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, OidcGrantType,
-    TokenRequest, VcBody, VcCredOffer,
+    AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, NonceResponse,
+    OidcGrantType, TokenRequest, VcBody, VcCredOffer,
 };
 use ymir::utils::require_field;
 
@@ -57,6 +57,11 @@ pub trait IssuerModule:
     #[tracing::instrument(level = "info", skip_all)]
     fn oauth_server_metadata(&self) -> AuthServerMetadata {
         self.issuer().get_oauth_server_data()
+    }
+
+    /// A fresh `c_nonce` for the wallet's proof (OID4VCI 1.0 Nonce Endpoint).
+    fn nonce(&self) -> NonceResponse {
+        NonceResponse { c_nonce: self.issuer().new_nonce() }
     }
 
     // async fn jwks(&self) -> Outcome<Value> {

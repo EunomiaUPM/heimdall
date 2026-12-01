@@ -2729,6 +2729,27 @@
         }
       }
     },
+    "/issuer/nonce": {
+      "post": {
+        "operationId": "issuerNonce",
+        "summary": "Fresh c_nonce for the proof of possession (OID4VCI 1.0 Nonce Endpoint)",
+        "tags": ["Issuer"],
+        "responses": {
+          "200": {
+            "description": "Nonce, not cacheable; good for five minutes and one credential request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["c_nonce"],
+                  "properties": { "c_nonce": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/verifier/pd/{state}": {
       "get": {
         "operationId": "getPresentationDefinition",

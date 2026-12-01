@@ -68,6 +68,8 @@ pub mod issuer {
     pub const CREDENTIAL_OFFER: &str = "/credentialOffer";
     pub const TOKEN: &str = "/token";
     pub const CREDENTIAL: &str = "/credential";
+    /// Nonce Endpoint (OID4VCI 1.0 §7); ymir's issuer metadata names it, so it has to match.
+    pub const NONCE: &str = "/nonce";
     /// Issuer metadata, at the root of the host.
     pub const METADATA: &str = "/.well-known/openid-credential-issuer";
     /// Metadata of the issuer's authorization server, at the root of the host.

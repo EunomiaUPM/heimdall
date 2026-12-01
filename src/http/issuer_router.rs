@@ -20,14 +20,15 @@ use std::sync::Arc;
 
 use axum::extract::rejection::{FormRejection, JsonRejection};
 use axum::extract::{Query, State};
-use axum::http::HeaderMap;
+use axum::http::header::CACHE_CONTROL;
+use axum::http::{HeaderMap, HeaderValue};
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
 use ymir::errors::AppResult;
 use ymir::http_tracing::ExtractedHeaders;
 use ymir::types::issuance::{
-    AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, TokenRequest,
-    VcCredOffer,
+    AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, NonceResponse,
+    TokenRequest, VcCredOffer,
 };
 use ymir::utils::{
     extract_bearer_token, extract_form_payload, extract_payload, extract_query_param,
@@ -52,6 +53,7 @@ impl IssuerRouter {
             .route(issuer::CREDENTIAL_OFFER, get(Self::cred_offer))
             .route(issuer::TOKEN, post(Self::get_token))
             .route(issuer::CREDENTIAL, post(Self::post_credential))
+            .route(issuer::NONCE, post(Self::post_nonce))
             .with_state(self.issuer)
     }
 
@@ -102,6 +104,16 @@ impl IssuerRouter {
         let payload = extract_form_payload(payload)?;
         let token = issuer.get_token(payload).await?;
         Ok((trace.response_headers(), Json(token)))
+    }
+
+    /// The nonce is single use, so the answer must not be cached (OID4VCI 1.0 §7.2).
+    async fn post_nonce(
+        State(issuer): State<Arc<dyn IssuerModule>>,
+        trace: ExtractedHeaders,
+    ) -> (HeaderMap, Json<NonceResponse>) {
+        let mut headers = trace.response_headers();
+        headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        (headers, Json(issuer.nonce()))
     }
 
     async fn post_credential(
