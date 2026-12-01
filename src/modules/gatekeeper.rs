@@ -138,7 +138,7 @@ pub trait GatekeeperModule:
                 self.events().interaction(&grant, &interaction, "create").await;
 
                 let uri = self.verifier().generate_verification_uri(&ver_model).await?;
-                Ok(GrantResponse::pending(uri, &interaction))
+                Ok(interaction.pending_response(uri))
             }
             GrantResponseManager::Processing => {
                 grant.status = GrantStatus::Processing;
@@ -151,7 +151,7 @@ pub trait GatekeeperModule:
                 )?;
                 let interaction = self.repo().recv_interaction().create(interaction).await?;
                 self.events().interaction(&grant, &interaction, "create").await;
-                Ok(GrantResponse::processing(&interaction))
+                Ok(interaction.processing_response())
             }
         }
     }
