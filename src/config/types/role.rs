@@ -70,6 +70,7 @@ impl AuthorityRole {
         match self {
             AuthorityRole::LegalAuthority => {
                 vec![
+                    VcType::CountryCompanyNumber,
                     VcType::Eori,
                     VcType::Euid,
                     VcType::LocalRegistrationNumber,
@@ -86,6 +87,7 @@ impl AuthorityRole {
             }
             AuthorityRole::EcoAuthority => {
                 vec![
+                    VcType::CountryCompanyNumber,
                     VcType::Eori,
                     VcType::Euid,
                     VcType::LocalRegistrationNumber,

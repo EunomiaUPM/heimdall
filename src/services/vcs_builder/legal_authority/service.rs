@@ -29,7 +29,7 @@ use ymir::errors::{BadFormat, Errors, Outcome};
 use ymir::types::jwt::JwtClaims;
 use ymir::types::vcs::VcPayload;
 use ymir::types::vcs::vc_specs::legal_reg_number::{
-    LeiCode, LocalRegistrationNumber, TaxId, VatId,
+    CountryCompanyNumber, LeiCode, LocalRegistrationNumber, TaxId, VatId,
 };
 use ymir::types::vcs::{VcType, VcTypeConfig};
 
@@ -88,6 +88,16 @@ impl VcBuilderTrait for LegalAuthorityVcBuilder {
                 };
                 serde_json::to_value(&v)?
             }
+            VcType::CountryCompanyNumber => {
+                // The register (NTR) is the scheme; ETSI's prefix names no qualifier.
+                let v = CountryCompanyNumber {
+                    id: subject_id.clone(),
+                    country_company_number: code,
+                    company_number_qualifier: None,
+                    country_code: country,
+                };
+                serde_json::to_value(&v)?
+            }
             VcType::TaxId => {
                 let v = TaxId {
                     id: subject_id.clone(),
@@ -126,6 +136,7 @@ impl LegalAuthorityVcBuilder {
     /// - `VatId`:   `<country><number>` e.g. `FR12345678901`.
     /// - `TaxId`:   `<country><number>` (accepts TIN or VAT in the cert).
     /// - `LocalRegistrationNumber`: `<country><number>`.
+    /// - `CountryCompanyNumber`: `<number>` (NTR, the country apart).
     fn get_gaia_x_code(
         &self,
         issuance: &issuance::Model,
@@ -149,7 +160,7 @@ impl LegalAuthorityVcBuilder {
             VcType::LeiCode => &["LEI"],
             VcType::VatId => &["VAT"],
             VcType::TaxId => &["TIN", "VAT"],
-            VcType::LocalRegistrationNumber => &["NTR"],
+            VcType::LocalRegistrationNumber | VcType::CountryCompanyNumber => &["NTR"],
             _ => {
                 return Err(Errors::not_impl(
                     format!("VC type {vc_type} cannot be derived from certificate"),
@@ -190,7 +201,8 @@ impl LegalAuthorityVcBuilder {
         let identifier = etsi_part.split_once('-').map(|(_, id)| id).unwrap_or("");
 
         let code = match vc_type {
-            VcType::LeiCode => identifier.to_string(),
+            // The country goes apart, in `gx:countryCode`.
+            VcType::LeiCode | VcType::CountryCompanyNumber => identifier.to_string(),
             _ => format!("{prefix_country}{identifier}"),
         };
 

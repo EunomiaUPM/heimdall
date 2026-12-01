@@ -54,7 +54,7 @@ api:
 issue_config:
   clh_config:
     label_level: 'SC'
-    engine_version: '2.15.0'
+    engine_version: '2.16.0'
     rules_version: 'CD4.0.0'
     validated_criteria: 'https://docs.gaia-x.eu/policy-rules-committee/compliance-document/4.0.0/criteria_participant/#PA1.1'
 
@@ -66,4 +66,4 @@ verify_req_config:
   vcs_requested:
     - 'gx:LegalPerson'
     - 'gx:Issuer'
-    - ['gx:VatID', 'gx:LeiCode', 'gx:TaxID', 'gx:EORI', 'gx:EUID', 'gx:LocalRegistrationNumber']
+    - ['gx:VatID', 'gx:LeiCode', 'gx:TaxID', 'gx:EORI', 'gx:EUID', 'gx:LocalRegistrationNumber', 'gx:CountryCompanyNumber']

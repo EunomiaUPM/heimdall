@@ -59,7 +59,8 @@ impl RoleConfigTrait for EcoAuthorityBuilder {
 impl VcBuilderTrait for EcoAuthorityBuilder {
     fn build_vc(&self, model: &issuance::Model, vc_config: VcTypeConfig) -> Outcome<JwtClaims<VcPayload>> {
         match vc_config.vc_type() {
-            VcType::Eori
+            VcType::CountryCompanyNumber
+            | VcType::Eori
             | VcType::Euid
             | VcType::LocalRegistrationNumber
             | VcType::LeiCode

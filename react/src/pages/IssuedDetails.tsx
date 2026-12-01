@@ -39,7 +39,8 @@ import {
   useSuspendIssued,
 } from "@/data/orval/issued/issued";
 import { IssuedStateBadge, issuedState } from "@/pages/Issued";
-import { CredentialView, decodeJwtPayload } from "@/components/credentials/CredentialView";
+import { CredentialView } from "@/components/credentials/CredentialView";
+import { decodeJwtPayload } from "@/lib/jwt";
 import { type CredentialStatus, statusEntries } from "@/components/credentials/credentialStatus";
 
 type Change = "revoke" | "suspend" | "reinstate";
