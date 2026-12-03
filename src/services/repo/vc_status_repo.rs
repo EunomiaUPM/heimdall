@@ -22,9 +22,9 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, DbErr, EntityTrait,
     IntoActiveModel, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, SqlErr,
 };
-use ymir::errors::{Errors, Outcome};
-use ymir::types::vcs::doc::StatusPurpose;
-use ymir::types::vcs::MIN_STATUS_LIST_BITS;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_vc::doc::StatusPurpose;
+use ymir_vc::MIN_STATUS_LIST_BITS;
 
 use crate::data::entities::vc_status::{ActiveModel, Column, Entity, Model, Plan};
 

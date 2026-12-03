@@ -17,12 +17,12 @@
 
 use chrono::{Duration, Utc};
 use serde_json::Value;
-use ymir::data::entities::shared::issuance;
-use ymir::errors::{BadFormat, Errors, Outcome};
-use ymir::types::jwt::JwtClaims;
-use ymir::types::vcs::{VcJwtClaimsBuilder, VcPayload};
-use ymir::types::vcs::doc::VcDocumentBuilder;
-use ymir::types::vcs::{VcIssuer, VcTypeConfig, W3cDataModelVersion};
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_crypto::jwt::JwtClaims;
+use ymir_vc::{VcJwtClaimsBuilder, VcPayload};
+use ymir_vc::doc::VcDocumentBuilder;
+use ymir_vc::{VcIssuer, VcTypeConfig, W3cDataModelVersion};
 
 use crate::config::traits::RoleConfigTrait;
 

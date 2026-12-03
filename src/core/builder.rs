@@ -36,17 +36,17 @@ use crate::services::vcs_builder::legal_authority::{
 use crate::services::vcs_builder::{EcoAuthorityBuilder, VcBuilderTrait};
 use ::events::EventSinkTrait;
 use std::sync::Arc;
-use ymir::config::traits::{ApiConfigTrait, HostsConfigTrait, WalletConfigTrait};
-use ymir::config::types::HostType;
-use ymir::errors::{Errors, Outcome};
-use ymir::services::issuer::oid4vci_1_0;
-use ymir::services::vault::{VaultService, VaultTrait};
-use ymir::services::verifier::oid4vp_1_0;
-use ymir::services::verifier::{oid4vp_draft20, VerifierTrait};
-use ymir::services::wallet::fafnir::{FafnirConfig, FafnirService};
-use ymir::services::wallet::WalletTrait;
-use ymir::types::dids::{DidService, DidServiceType};
-use ymir::types::wallet::WalletInstance;
+use ymir_config::traits::{ApiConfigTrait, HostsConfigTrait, WalletConfigTrait};
+use ymir_config::types::HostType;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_issuer::oid4vci_1_0;
+use ymir_vault::{VaultService, VaultTrait};
+use ymir_verifier::oid4vp_1_0;
+use ymir_verifier::{VerifierTrait, oid4vp_draft20};
+use ymir_wallet_client::fafnir::{FafnirConfig, FafnirService};
+use ymir_wallet_client::WalletTrait;
+use ymir_crypto::dids::{DidService, DidServiceType};
+use ymir_wallet_client::types::WalletInstance;
 
 pub struct CoreBuilder {
     core: Core,

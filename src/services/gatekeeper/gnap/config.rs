@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir::config::traits::{ApiConfigTrait, HostsConfigTrait, VerifyReqConfigTrait};
-use ymir::config::types::CommonHostsConfig;
+use ymir_config::traits::{ApiConfigTrait, HostsConfigTrait, VerifyReqConfigTrait};
+use ymir_config::types::CommonHostsConfig;
 
 use crate::config::traits::RoleConfigTrait;
 use crate::config::types::AuthorityRole;

@@ -20,12 +20,12 @@ use crate::config::traits::RoleConfigTrait;
 use crate::config::types::AuthorityRole;
 use crate::services::vcs_builder::dataspace_authority::config::DataSpaceAuthorityConfig;
 use crate::types::need_field_for_vc;
-use ymir::data::entities::shared::issuance;
-use ymir::errors::{Errors, Outcome};
-use ymir::types::jwt::JwtClaims;
-use ymir::types::vcs::VcPayload;
-use ymir::types::vcs::vc_specs::dataspace::DataSpaceParticipant;
-use ymir::types::vcs::VcTypeConfig;
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_crypto::jwt::JwtClaims;
+use ymir_vc::VcPayload;
+use ymir_vc::vc_specs::dataspace::DataSpaceParticipant;
+use ymir_vc::VcTypeConfig;
 
 pub struct DataSpaceAuthorityVcBuilder {
     config: DataSpaceAuthorityConfig,

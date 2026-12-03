@@ -16,8 +16,8 @@
  */
 
 use async_trait::async_trait;
-use ymir::data::entities::received::{grant, interaction, verification};
-use ymir::data::entities::shared::{issuance, participant};
+use ymir_data::entities::received::{grant, interaction, verification};
+use ymir_data::entities::shared::{issuance, participant};
 
 use crate::data::entities::vc_status;
 

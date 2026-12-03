@@ -19,12 +19,12 @@
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
-use ymir::data::entities::received::{grant, interaction, verification};
-use ymir::data::entities::shared::issuance;
-use ymir::types::gnap::grant_request::GrantKind;
-use ymir::types::gnap::GrantStatus;
-use ymir::types::vcs::{VcRequirement, VcTypeConfig};
-use ymir::types::verification::VerificationStatus;
+use ymir_data::entities::received::{grant, interaction, verification};
+use ymir_data::entities::shared::issuance;
+use ymir_gnap::grant_request::GrantKind;
+use ymir_gnap::GrantStatus;
+use ymir_vc::{VcRequirement, VcTypeConfig};
+use ymir_oid4vc::verification::VerificationStatus;
 
 #[derive(Serialize)]
 pub struct GrantEvent {

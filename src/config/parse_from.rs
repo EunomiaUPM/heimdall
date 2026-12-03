@@ -16,14 +16,14 @@
  */
 
 use crate::config::CoreConfig;
-use ymir::config::traits::{
+use ymir_config::traits::{
     ApiConfigTrait, DidConfigTrait, HostsConfigTrait, VerifyReqConfigTrait, WalletConfigTrait,
 };
-use ymir::services::issuer::oid4vci_1_0::IssuerConfig;
-use ymir::services::verifier::oid4vp_1_0;
-use ymir::services::verifier::oid4vp_draft20;
-use ymir::services::wallet::fafnir::FafnirConfig;
-use ymir::services::wallet::walt_id::WaltIdConfig;
+use ymir_issuer::oid4vci_1_0::IssuerConfig;
+use ymir_verifier::oid4vp_1_0;
+use ymir_verifier::oid4vp_draft20;
+use ymir_wallet_client::fafnir::FafnirConfig;
+use ymir_wallet_client::walt_id::WaltIdConfig;
 
 impl From<&CoreConfig> for WaltIdConfig {
     fn from(value: &CoreConfig) -> Self {

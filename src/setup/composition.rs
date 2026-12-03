@@ -27,10 +27,12 @@ use axum::routing::get;
 use axum::Router;
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
-use ymir::boot::workers::BackgroundWorker;
-use ymir::http::{OauthHttpMiddleware, OpenapiRouter, WalletRouter};
-use ymir::module_loader::service_module::ServiceModuleTrait;
-use ymir::services::token_validator::OauthTokenValidatorTrait;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_oauth::OauthHttpMiddleware;
+use ymir_http::OpenapiRouter;
+use ymir_wallet_client::WalletRouter;
+use ymir_module_loader::service_module::ServiceModuleTrait;
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
 use crate::core::Core;
 use crate::modules::fed_catalog::DspCrawler;
@@ -42,7 +44,7 @@ use crate::http::{
     ApproverRouter, FedCatalogRouter, GaiaRouter, GateKeeperRouter, IssuerRouter, ParticipantRouter,
     SessionHandlers, StatusListRouter, VerifierRouter,
 };
-use ymir::http::routes::verifier;
+use ymir_http::routes::verifier;
 
 /// What every plane needs: the core, the API version prefix and the console's token validator.
 #[derive(Clone)]

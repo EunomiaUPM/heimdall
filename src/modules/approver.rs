@@ -19,12 +19,12 @@ use crate::services::{HasEvents, HasGateKeeper, HasRepo};
 use async_trait::async_trait;
 use chrono::Utc;
 use serde_json::{json, Value};
-use ymir::data::entities::received::grant::Model;
-use ymir::errors::{Errors, Outcome};
-use ymir::types::gnap::grant_request::GrantKind;
-use ymir::types::gnap::VcDecisionApproval;
-use ymir::types::gnap::{GrantStatus, InteractionFinishResponse};
-use ymir::types::oauth::{RoleTrait, UserInfo};
+use ymir_data::entities::received::grant::Model;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_gnap::grant_request::GrantKind;
+use ymir_gnap::VcDecisionApproval;
+use ymir_gnap::{GrantStatus, InteractionFinishResponse};
+use ymir_core::types::oauth::{RoleTrait, UserInfo};
 
 #[async_trait]
 pub trait ApproverModule: HasRepo + HasGateKeeper + HasEvents + Send + Sync + 'static {

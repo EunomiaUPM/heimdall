@@ -22,11 +22,11 @@ use std::sync::Arc;
 use events::setup::EventsModule;
 use events::NoopEventSink;
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
-use ymir::boot::BootstrapServiceTrait;
-use ymir::config::traits::ApiConfigTrait;
-use ymir::errors::Outcome;
-use ymir::module_loader::root_context::RootContext;
-use ymir::module_loader::service_composer::ServiceComposer;
+use ymir_boot::BootstrapServiceTrait;
+use ymir_config::traits::ApiConfigTrait;
+use ymir_core::errors::Outcome;
+use ymir_module_loader::root_context::RootContext;
+use ymir_module_loader::service_composer::ServiceComposer;
 
 use crate::config::CoreConfig;
 use crate::core::CoreBuilder;

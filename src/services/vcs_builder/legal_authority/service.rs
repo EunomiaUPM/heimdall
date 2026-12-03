@@ -24,14 +24,15 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use x509_parser::parse_x509_certificate;
 use x509_parser::prelude::{AttributeTypeAndValue, X509Certificate};
-use ymir::data::entities::shared::issuance;
-use ymir::errors::{BadFormat, Errors, Outcome};
-use ymir::types::jwt::JwtClaims;
-use ymir::types::vcs::VcPayload;
-use ymir::types::vcs::vc_specs::legal_reg_number::{
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_crypto::jwt::JwtClaims;
+use ymir_vc::VcPayload;
+use ymir_gaiax::legal_reg_number::{
     CountryCompanyNumber, LeiCode, LocalRegistrationNumber, TaxId, VatId,
 };
-use ymir::types::vcs::{VcType, VcTypeConfig};
+use ymir_vc::{VcType, VcTypeConfig};
+use ymir_gaiax::vc_types as gx;
 
 const COUNTRY_OID: &str = "2.5.4.6";
 const ORG_ID_OID: &str = "2.5.4.97";
@@ -71,56 +72,52 @@ impl VcBuilderTrait for LegalAuthorityVcBuilder {
         }
 
         let (code, country) = self.get_gaia_x_code(issuance, vc_config.vc_type())?;
-        let credential_subject = match vc_config.vc_type() {
-            VcType::LeiCode => {
-                let v = LeiCode {
-                    id: subject_id.clone(),
-                    lei_code: code,
-                    subdivision_country_code: None,
-                    country_code: country,
-                };
-                serde_json::to_value(&v)?
-            }
-            VcType::LocalRegistrationNumber => {
-                let v = LocalRegistrationNumber {
-                    id: subject_id.clone(),
-                    local: code,
-                };
-                serde_json::to_value(&v)?
-            }
-            VcType::CountryCompanyNumber => {
-                // The register (NTR) is the scheme; ETSI's prefix names no qualifier.
-                let v = CountryCompanyNumber {
-                    id: subject_id.clone(),
-                    country_company_number: code,
-                    company_number_qualifier: None,
-                    country_code: country,
-                };
-                serde_json::to_value(&v)?
-            }
-            VcType::TaxId => {
-                let v = TaxId {
-                    id: subject_id.clone(),
-                    tax_id: code,
-                };
-                serde_json::to_value(&v)?
-            }
-            VcType::VatId => {
-                let v = VatId {
-                    id: subject_id.clone(),
-                    vat_id: code,
-                    country_code: Some(country),
-                };
-                serde_json::to_value(&v)?
-            }
-            VcType::Eori => return Err(Errors::not_impl("EORI is not impl yet", None)),
-            VcType::Euid => return Err(Errors::not_impl("EUID is not impl yet", None)),
-            _ => {
-                return Err(Errors::forbidden(
-                    format!("As a {} we cannot issue {}", role, vc_config),
-                    None,
-                ));
-            }
+        let t = vc_config.vc_type();
+        let credential_subject = if *t == gx::LEI_CODE {
+            let v = LeiCode {
+                id: subject_id.clone(),
+                lei_code: code,
+                subdivision_country_code: None,
+                country_code: country,
+            };
+            serde_json::to_value(&v)?
+        } else if *t == gx::LOCAL_REGISTRATION_NUMBER {
+            let v = LocalRegistrationNumber {
+                id: subject_id.clone(),
+                local: code,
+            };
+            serde_json::to_value(&v)?
+        } else if *t == gx::COUNTRY_COMPANY_NUMBER {
+            // The register (NTR) is the scheme; ETSI's prefix names no qualifier.
+            let v = CountryCompanyNumber {
+                id: subject_id.clone(),
+                country_company_number: code,
+                company_number_qualifier: None,
+                country_code: country,
+            };
+            serde_json::to_value(&v)?
+        } else if *t == gx::TAX_ID {
+            let v = TaxId {
+                id: subject_id.clone(),
+                tax_id: code,
+            };
+            serde_json::to_value(&v)?
+        } else if *t == gx::VAT_ID {
+            let v = VatId {
+                id: subject_id.clone(),
+                vat_id: code,
+                country_code: Some(country),
+            };
+            serde_json::to_value(&v)?
+        } else if *t == gx::EORI {
+            return Err(Errors::not_impl("EORI is not impl yet", None));
+        } else if *t == gx::EUID {
+            return Err(Errors::not_impl("EUID is not impl yet", None));
+        } else {
+            return Err(Errors::forbidden(
+                format!("As a {} we cannot issue {}", role, vc_config),
+                None,
+            ));
         };
 
         self.just_build(issuance, credential_subject, vc_config)
@@ -156,17 +153,19 @@ impl LegalAuthorityVcBuilder {
         let cert_country = Self::find_subject_attr(&cert, COUNTRY_OID)?;
         let org_id_raw = Self::find_subject_attr(&cert, ORG_ID_OID)?;
 
-        let allowed_prefixes: &[&str] = match vc_type {
-            VcType::LeiCode => &["LEI"],
-            VcType::VatId => &["VAT"],
-            VcType::TaxId => &["TIN", "VAT"],
-            VcType::LocalRegistrationNumber | VcType::CountryCompanyNumber => &["NTR"],
-            _ => {
-                return Err(Errors::not_impl(
-                    format!("VC type {vc_type} cannot be derived from certificate"),
-                    None,
-                ));
-            }
+        let allowed_prefixes: &[&str] = if *vc_type == gx::LEI_CODE {
+            &["LEI"]
+        } else if *vc_type == gx::VAT_ID {
+            &["VAT"]
+        } else if *vc_type == gx::TAX_ID {
+            &["TIN", "VAT"]
+        } else if [gx::LOCAL_REGISTRATION_NUMBER, gx::COUNTRY_COMPANY_NUMBER].contains(vc_type) {
+            &["NTR"]
+        } else {
+            return Err(Errors::not_impl(
+                format!("VC type {vc_type} cannot be derived from certificate"),
+                None,
+            ));
         };
 
         let etsi_part = org_id_raw
@@ -200,10 +199,11 @@ impl LegalAuthorityVcBuilder {
 
         let identifier = etsi_part.split_once('-').map(|(_, id)| id).unwrap_or("");
 
-        let code = match vc_type {
-            // The country goes apart, in `gx:countryCode`.
-            VcType::LeiCode | VcType::CountryCompanyNumber => identifier.to_string(),
-            _ => format!("{prefix_country}{identifier}"),
+        // The country goes apart, in `gx:countryCode`.
+        let code = if [gx::LEI_CODE, gx::COUNTRY_COMPANY_NUMBER].contains(vc_type) {
+            identifier.to_string()
+        } else {
+            format!("{prefix_country}{identifier}")
         };
 
         Ok((code, cert_country))

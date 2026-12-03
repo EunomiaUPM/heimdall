@@ -17,11 +17,11 @@
 
 use std::sync::Arc;
 
-use ymir::data::entities::shared::issuance;
-use ymir::errors::{Errors, Outcome};
-use ymir::types::jwt::JwtClaims;
-use ymir::types::vcs::VcPayload;
-use ymir::types::vcs::{VcType, VcTypeConfig};
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_crypto::jwt::JwtClaims;
+use ymir_vc::VcPayload;
+use ymir_vc::VcTypeConfig;
 
 use crate::config::traits::RoleConfigTrait;
 use crate::config::types::AuthorityRole;
@@ -29,6 +29,8 @@ use crate::services::vcs_builder::clearing_house::ClearingHouseAuthorityVcBuilde
 use crate::services::vcs_builder::dataspace_authority::DataSpaceAuthorityVcBuilder;
 use crate::services::vcs_builder::legal_authority::LegalAuthorityVcBuilder;
 use crate::services::vcs_builder::VcBuilderTrait;
+use ymir_gaiax::vc_types as gx;
+use ymir_vc::vc_specs::dataspace as ds;
 
 pub struct EcoAuthorityBuilder {
     legal: Arc<LegalAuthorityVcBuilder>,
@@ -58,24 +60,19 @@ impl RoleConfigTrait for EcoAuthorityBuilder {
 
 impl VcBuilderTrait for EcoAuthorityBuilder {
     fn build_vc(&self, model: &issuance::Model, vc_config: VcTypeConfig) -> Outcome<JwtClaims<VcPayload>> {
-        match vc_config.vc_type() {
-            VcType::CountryCompanyNumber
-            | VcType::Eori
-            | VcType::Euid
-            | VcType::LocalRegistrationNumber
-            | VcType::LeiCode
-            | VcType::VatId
-            | VcType::TaxId => self.legal.build_vc(&model, vc_config),
-            VcType::DataspaceParticipant | VcType::DataspacePremium => {
-                self.dataspace.build_vc(model, vc_config)
-            }
-            VcType::GxLabel | VcType::ParticipantCompliance => {
-                self.clearing_house.build_vc(model, vc_config)
-            }
-            _ => Err(Errors::unauthorized(
+        // VcType is open: no `match` on its consts.
+        let t = vc_config.vc_type().clone();
+        if gx::is_registration_number(&t) {
+            self.legal.build_vc(&model, vc_config)
+        } else if [ds::PARTICIPANT, ds::PREMIUM].contains(&t) {
+            self.dataspace.build_vc(model, vc_config)
+        } else if [gx::LABEL, gx::PARTICIPANT_COMPLIANCE].contains(&t) {
+            self.clearing_house.build_vc(model, vc_config)
+        } else {
+            Err(Errors::unauthorized(
                 format!("Cannot issue vc type: {}", vc_config.vc_type()),
                 None,
-            )),
+            ))
         }
     }
 }

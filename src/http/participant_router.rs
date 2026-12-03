@@ -21,10 +21,10 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir::data::entities::shared::participant::Model;
-use ymir::errors::AppResult;
-use ymir::http::PathId;
-use ymir::http_tracing::ExtractedHeaders;
+use ymir_data::entities::shared::participant::Model;
+use ymir_core::errors::AppResult;
+use ymir_http::PathId;
+use ymir_http::http_tracing::ExtractedHeaders;
 
 use crate::http::routes::minions;
 use crate::modules::ParticipantModule;

@@ -19,14 +19,14 @@ use std::sync::Arc;
 
 use crate::services::repo::{RepoTrait, VcStatusPostgresRepo, VcStatusRepoTrait};
 use sea_orm::DatabaseConnection;
-use ymir::services::repo::postgres::received::{
+use ymir_data::repo::postgres::received::{
     RecvGrantPostgresRepo, RecvInteractionPostgresRepo, RecvVerificationPostgresRepo,
 };
-use ymir::services::repo::postgres::shared::{IssuancePostgresRepo, ParticipantPostgresRepo};
-use ymir::services::repo::traits::received::{
+use ymir_data::repo::postgres::shared::{IssuancePostgresRepo, ParticipantPostgresRepo};
+use ymir_data::repo::traits::received::{
     RecvGrantRepoTrait, RecvInteractionRepoTrait, RecvVerificationRepoTrait,
 };
-use ymir::services::repo::traits::shared::{IssuanceRepoTrait, ParticipantRepoTrait};
+use ymir_data::repo::traits::shared::{IssuanceRepoTrait, ParticipantRepoTrait};
 
 #[derive(Clone)]
 pub struct RepoForSql {

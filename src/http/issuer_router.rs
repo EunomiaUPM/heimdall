@@ -24,13 +24,13 @@ use axum::http::header::CACHE_CONTROL;
 use axum::http::{HeaderMap, HeaderValue};
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
-use ymir::errors::AppResult;
-use ymir::http_tracing::ExtractedHeaders;
-use ymir::types::issuance::{
+use ymir_core::errors::AppResult;
+use ymir_http::http_tracing::ExtractedHeaders;
+use ymir_oid4vc::issuance::{
     AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, NonceResponse,
     TokenRequest, VcCredOffer,
 };
-use ymir::utils::{
+use ymir_http::extract::{
     extract_bearer_token, extract_form_payload, extract_payload, extract_query_param,
 };
 

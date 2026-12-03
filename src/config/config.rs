@@ -16,11 +16,11 @@
  */
 
 use serde::{Deserialize, Serialize};
-use ymir::config::traits::{
+use ymir_config::traits::{
     ApiConfigTrait, CommonConfigTrait, ConfigLoader, ConnectionConfigTrait, DatabaseConfigTrait,
     DidConfigTrait, HostsConfigTrait, OauthConfigTrait, VerifyReqConfigTrait, WalletConfigTrait,
 };
-use ymir::config::types::{
+use ymir_config::types::{
     ApiConfig, CommonConfig, CommonHostsConfig, ConnectionConfig, DatabaseConfig, DidConfig,
     OauthConfig, VerifyReqConfig, WalletConfig,
 };

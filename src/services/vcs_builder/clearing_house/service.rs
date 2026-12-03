@@ -15,18 +15,19 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 use std::str::FromStr;
-use ymir::data::entities::shared::issuance;
-use ymir::errors::{Errors, Outcome};
-use ymir::types::jwt::{Jwt, JwtClaims};
-use ymir::types::vcs::VcPayload;
-use ymir::types::vcs::vc_specs::gx_label::{CompliantCredential, GxLabelCredSubject};
-use ymir::types::vcs::{VcType, VcTypeConfig};
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_crypto::jwt::{Jwt, JwtClaims};
+use ymir_vc::VcPayload;
+use ymir_gaiax::gx_label::{CompliantCredential, GxLabelCredSubject};
+use ymir_vc::{VcType, VcTypeConfig};
 
 use super::super::VcBuilderTrait;
 use super::ClearingHouseAuthorityConfig;
 use crate::config::traits::{ClHConfigTrait, RoleConfigTrait};
 use crate::config::types::AuthorityRole;
 use crate::types::need_field_for_vc;
+use ymir_gaiax::vc_types as gx;
 
 pub struct ClearingHouseAuthorityVcBuilder {
     config: ClearingHouseAuthorityConfig,
@@ -71,11 +72,12 @@ impl VcBuilderTrait for ClearingHouseAuthorityVcBuilder {
             let parsed = Self::parse_credential(vc)?;
 
             let Ok(t) = VcType::from_str(&parsed.credential_type);
-            match t {
-                VcType::LegalPerson => has_legal_person = true,
-                VcType::GxIssuer => has_terms = true,
-                t if t.is_legal_registration_number() => has_registration = true,
-                _ => {}
+            if t == gx::LEGAL_PERSON {
+                has_legal_person = true;
+            } else if t == gx::ISSUER {
+                has_terms = true;
+            } else if gx::is_registration_number(&t) {
+                has_registration = true;
             }
 
             compliant_credentials.push(parsed);
@@ -102,7 +104,7 @@ impl VcBuilderTrait for ClearingHouseAuthorityVcBuilder {
 
         let cred_subj = GxLabelCredSubject {
             id: format!("{}#cs", issuance.credential_id),
-            label_level: (*vc_config.vc_type() == VcType::GxLabel)
+            label_level: (*vc_config.vc_type() == gx::LABEL)
                 .then(|| self.config.get_label_level().to_string()),
             engine_version: self.config.get_engine_version().to_string(),
             rules_version: self.config.get_rules_version().to_string(),

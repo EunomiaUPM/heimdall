@@ -21,9 +21,9 @@ use ::events::{EventCategory, EventContext, EventPayload, EventSinkTrait, Topic,
 use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
-use ymir::data::entities::received::{grant, interaction, verification};
-use ymir::data::entities::shared::{issuance, participant};
-use ymir::oauth::Owner;
+use ymir_data::entities::received::{grant, interaction, verification};
+use ymir_data::entities::shared::{issuance, participant};
+use ymir_oauth::Owner;
 
 use crate::data::entities::vc_status;
 

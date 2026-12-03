@@ -20,17 +20,18 @@ use std::collections::HashMap;
 use async_trait::async_trait;
 use chrono::Utc;
 use serde::Serialize;
-use ymir::capabilities::DEFAULT_STATUS_LIST_TTL_MS;
-use ymir::config::types::HostType;
-use ymir::errors::{Errors, Outcome};
-use ymir::services::{HasIssuer, HasWallet};
-use ymir::types::oauth::{RoleTrait, UserInfo};
-use ymir::types::vcs::doc::{
-    BITSTRING_STATUS_LIST_CREDENTIAL, BitstringStatusList, BitstringStatusListEntry,
-    StatusPurpose, VcDocument, VcDocumentBuilder, VcStatus,
+use ymir_vc::DEFAULT_STATUS_LIST_TTL_MS;
+use ymir_config::types::HostType;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_issuer::HasIssuer;
+use ymir_wallet_client::HasWallet;
+use ymir_core::types::oauth::{RoleTrait, UserInfo};
+use ymir_vc::doc::{
+    BITSTRING_STATUS_LIST_CREDENTIAL, BitstringStatusList, BitstringStatusListEntry, StatusPurpose,
+    VcDocument, VcDocumentBuilder, VcStatus,
 };
-use ymir::types::vcs::{Bitstring, VcIssuer, VcJwtClaimsBuilder, VcType, W3cDataModelVersion};
-use ymir::utils::OneOrMany;
+use ymir_vc::{Bitstring, VcIssuer, VcJwtClaimsBuilder, VcType, W3cDataModelVersion};
+use ymir_core::utils::OneOrMany;
 
 use crate::config::CoreConfigTrait;
 use crate::data::entities::vc_status::Model;
@@ -102,7 +103,7 @@ pub trait StatusListModule:
         let did = self.wallet().get_did().await?;
         let now = Utc::now();
         let doc = VcDocumentBuilder::new(
-            &VcType::Other(BITSTRING_STATUS_LIST_CREDENTIAL.to_string()),
+            &VcType::from_static(BITSTRING_STATUS_LIST_CREDENTIAL),
             W3cDataModelVersion::default(),
         )
         .id(&url)
