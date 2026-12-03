@@ -23,9 +23,9 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::routing::post;
 use axum::Router;
-use ymir::errors::AppResult;
-use ymir::http_tracing::ExtractedHeaders;
-use ymir::types::vcs::VcTypeConfig;
+use ymir_core::errors::AppResult;
+use ymir_http::http_tracing::ExtractedHeaders;
+use ymir_vc::VcTypeConfig;
 
 use crate::http::routes::gaia;
 use crate::modules::GaiaModule;

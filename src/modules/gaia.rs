@@ -22,27 +22,28 @@ use async_trait::async_trait;
 use chrono::Utc;
 use tracing::warn;
 use uuid::Uuid;
-use ymir::data::entities::received::{grant, verification};
-use ymir::data::entities::shared::issuance;
-use ymir::errors::{Errors, Outcome};
-use ymir::services::verifier::validators::{
-    check_bindings, validate_vp_holder, verify_vc, PresentedVc,
-};
-use ymir::services::{HasIssuer, HasWallet};
-use ymir::types::dids::Did;
-use ymir::types::gnap::grant_request::GrantKind;
-use ymir::types::gnap::GrantStatus;
-use ymir::types::participants::Visibility;
-use ymir::types::jwt::{Jwt, JwtHeaderTrait};
-use ymir::types::oauth::RolePath;
-use ymir::types::vcs::{BuildCtx, VcPayload, VcRequirement, VcType, VcTypeConfig};
-use ymir::types::verification::VerificationStatus;
-use ymir::types::vps::VpPayload;
-use ymir::capabilities::Verifier;
+use ymir_data::entities::received::{grant, verification};
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_verifier::validators::{PresentedVc, check_bindings, validate_vp_holder, verify_vc};
+use ymir_issuer::HasIssuer;
+use ymir_wallet_client::HasWallet;
+use ymir_crypto::dids::Did;
+use ymir_gnap::grant_request::GrantKind;
+use ymir_gnap::GrantStatus;
+use ymir_core::types::participants::Visibility;
+use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
+use ymir_core::types::oauth::RolePath;
+use ymir_oid4vc::issuance::build_ctx::BuildCtx;
+use ymir_vc::{VcPayload, VcRequirement, VcType, VcTypeConfig};
+use ymir_oid4vc::verification::VerificationStatus;
+use ymir_vc::vps::VpPayload;
+use ymir_crypto::capabilities::Verifier;
 
 use crate::data::entities::vc_status;
 use crate::modules::{issued_types, status_entries};
 use crate::services::{HasConfig, HasEvents, HasRepo, HasVcBuilder};
+use ymir_gaiax::vc_types as gx;
 
 #[async_trait]
 pub trait GaiaModule:
@@ -58,7 +59,7 @@ pub trait GaiaModule:
         vp_token: &str,
     ) -> Outcome<String> {
         let issued = self.vc_builder().get_role().available_credentials();
-        if !matches!(vc_type.vc_type(), VcType::GxLabel | VcType::ParticipantCompliance)
+        if ![gx::LABEL, gx::PARTICIPANT_COMPLIANCE].contains(vc_type.vc_type())
             || !issued.contains(vc_type.vc_type())
         {
             return Err(Errors::forbidden(format!("{vc_type} is not issued here"), None));

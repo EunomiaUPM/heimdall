@@ -23,9 +23,9 @@ use axum::http::HeaderMap;
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use ymir::errors::AppResult;
-use ymir::http_tracing::ExtractedHeaders;
-use ymir::types::oauth::UserInfo;
+use ymir_core::errors::AppResult;
+use ymir_http::http_tracing::ExtractedHeaders;
+use ymir_core::types::oauth::UserInfo;
 
 use crate::data::entities::vc_status::Model;
 use crate::http::routes::{issued, status_lists};

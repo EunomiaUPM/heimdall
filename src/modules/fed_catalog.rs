@@ -24,13 +24,13 @@ use async_trait::async_trait;
 use chrono::Utc;
 use serde_json::{json, Value};
 use tracing::warn;
-use ymir::data::entities::shared::participant::Model;
-use ymir::errors::Outcome;
-use ymir::services::client::ClientExt;
-use ymir::types::participants::ParticipantType;
-use ymir::utils::http_client;
+use ymir_data::entities::shared::participant::Model;
+use ymir_core::errors::Outcome;
+use ymir_core::client::ClientExt;
+use ymir_core::types::participants::ParticipantType;
+use ymir_core::utils::http_client;
 use tokio_util::sync::CancellationToken;
-use ymir::boot::workers::BackgroundWorker;
+use ymir_module_loader::workers::BackgroundWorker;
 
 const DSP_CRAWL_SECS: u64 = 300;
 

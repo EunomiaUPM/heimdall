@@ -26,11 +26,13 @@ use crate::services::repo::RepoTrait;
 use crate::services::vcs_builder::VcBuilderTrait;
 use crate::services::{HasConfig, HasEvents, HasGateKeeper, HasRepo, HasVcBuilder};
 use std::sync::Arc;
-use ymir::modules::WalletModuleTrait;
-use ymir::services::issuer::IssuerTrait;
-use ymir::services::verifier::VerifierTrait;
-use ymir::services::wallet::WalletTrait;
-use ymir::services::{HasIssuer, HasVerifier, HasWallet};
+use ymir_wallet_client::WalletModuleTrait;
+use ymir_issuer::IssuerTrait;
+use ymir_verifier::VerifierTrait;
+use ymir_wallet_client::WalletTrait;
+use ymir_issuer::HasIssuer;
+use ymir_verifier::HasVerifier;
+use ymir_wallet_client::HasWallet;
 
 pub struct Core {
     wallet: Arc<dyn WalletTrait>,

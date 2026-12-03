@@ -25,9 +25,9 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::post;
 use axum::{Json, Router};
-use ymir::errors::AppResult;
-use ymir::http_tracing::ExtractedHeaders;
-use ymir::types::gnap::grant_response::GrantResponse;
+use ymir_core::errors::AppResult;
+use ymir_http::http_tracing::ExtractedHeaders;
+use ymir_gnap::grant_response::GrantResponse;
 
 pub struct GateKeeperRouter {
     gatekeeper: Arc<dyn GatekeeperModule>,

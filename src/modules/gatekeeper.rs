@@ -20,12 +20,13 @@ use crate::types::GrantResponseManager;
 use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
-use ymir::errors::Outcome;
-use ymir::services::{HasIssuer, HasVerifier};
-use ymir::types::gnap::grant_response::{ErrorResponse, GrantResponse};
-use ymir::types::gnap::GrantStatus;
-use ymir::types::issuance::VcTransmissionOffer;
-use ymir::utils::errors_to_error_code;
+use ymir_core::errors::Outcome;
+use ymir_issuer::HasIssuer;
+use ymir_verifier::HasVerifier;
+use ymir_gnap::grant_response::{ErrorResponse, GrantResponse};
+use ymir_gnap::GrantStatus;
+use ymir_oid4vc::issuance::VcTransmissionOffer;
+use ymir_http::extract::errors_to_error_code;
 
 #[async_trait]
 pub trait GatekeeperModule:
@@ -138,7 +139,7 @@ pub trait GatekeeperModule:
                 self.events().interaction(&grant, &interaction, "create").await;
 
                 let uri = self.verifier().generate_verification_uri(&ver_model).await?;
-                Ok(GrantResponse::pending(uri, &interaction))
+                Ok(interaction.pending_response(uri))
             }
             GrantResponseManager::Processing => {
                 grant.status = GrantStatus::Processing;
@@ -151,7 +152,7 @@ pub trait GatekeeperModule:
                 )?;
                 let interaction = self.repo().recv_interaction().create(interaction).await?;
                 self.events().interaction(&grant, &interaction, "create").await;
-                Ok(GrantResponse::processing(&interaction))
+                Ok(interaction.processing_response())
             }
         }
     }

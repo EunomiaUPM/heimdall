@@ -16,8 +16,8 @@
  */
 
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
-use ymir::data::migrations::received;
-use ymir::data::migrations::shared;
+use ymir_data::migrations::received;
+use ymir_data::migrations::shared;
 
 use crate::data::migrations;
 

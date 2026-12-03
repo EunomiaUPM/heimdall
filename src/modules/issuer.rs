@@ -21,14 +21,15 @@ use crate::modules::{issued_types, status_entries};
 use crate::services::{HasConfig, HasEvents, HasGateKeeper, HasRepo, HasVcBuilder};
 use async_trait::async_trait;
 use chrono::Utc;
-use ymir::errors::{Errors, Outcome};
-use ymir::services::{HasIssuer, HasWallet};
-use ymir::types::gnap::GrantStatus;
-use ymir::types::issuance::{
+use ymir_core::errors::{Errors, Outcome};
+use ymir_issuer::HasIssuer;
+use ymir_wallet_client::HasWallet;
+use ymir_gnap::GrantStatus;
+use ymir_oid4vc::issuance::{
     AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, NonceResponse,
     OidcGrantType, TokenRequest, VcBody, VcCredOffer,
 };
-use ymir::utils::require_field;
+use ymir_core::utils::require_field;
 
 #[async_trait]
 pub trait IssuerModule:

@@ -19,31 +19,28 @@ use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
 use tracing::info;
-use ymir::capabilities::HttpSig;
-use ymir::config::traits::HostsConfigTrait;
-use ymir::config::types::HostType;
-use ymir::data::entities::received::{grant, interaction};
-use ymir::data::entities::shared::participant;
-use ymir::errors::{BadFormat, Errors, Outcome};
-use ymir::services::client::ClientTrait;
-use ymir::types::gnap::grant_request::client::{Client, KeyMaterial, KeyProof};
-use ymir::types::gnap::grant_request::interact::{
-    FinishMethod, HashMethod, InteractRequest, InteractStart,
-};
-use ymir::types::gnap::grant_request::{GrantKind, GrantRequest};
-use ymir::types::gnap::{
+use ymir_crypto::capabilities::HttpSig;
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::HostType;
+use ymir_data::entities::received::{grant, interaction};
+use ymir_data::entities::shared::participant;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::client::ClientTrait;
+use ymir_gnap::grant_request::client::{Client, KeyMaterial, KeyProof};
+use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractRequest, InteractStart};
+use ymir_gnap::grant_request::{GrantKind, GrantRequest};
+use ymir_gnap::{
     ApprovedCallbackBody, CallbackBody, ContinueRequest, InteractionFinishResponse,
     RejectedCallbackBody,
 };
-use ymir::types::http::HttpBody;
-use ymir::types::keys::{Certificate, DbKeySource, KeySource, PublicKey};
-use ymir::types::oauth::RolePath;
-use ymir::types::participants::{ParticipantType, Visibility};
-use ymir::types::verification::Rejection;
-use ymir::http::routes::base;
-use ymir::utils::{
-    create_opaque_token, extract_gnap_token, http_client, json_headers, trim_4_base,
-};
+use ymir_core::types::http::HttpBody;
+use ymir_crypto::keys::{Certificate, DbKeySource, KeySource, PublicKey};
+use ymir_core::types::oauth::RolePath;
+use ymir_core::types::participants::{ParticipantType, Visibility};
+use ymir_vc::Rejection;
+use ymir_http::routes::base;
+use ymir_core::utils::{create_opaque_token, http_client, json_headers, trim_4_base};
+use ymir_http::extract::extract_gnap_token;
 
 use super::GnapConfig;
 use crate::http::routes::gate;

@@ -17,7 +17,7 @@
 
 use axum::Json;
 use serde::Serialize;
-use ymir::types::oauth::{RoleTrait, UserInfo};
+use ymir_core::types::oauth::{RoleTrait, UserInfo};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]

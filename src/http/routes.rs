@@ -20,11 +20,11 @@
 //!
 //! Every path goes after the API version (`get_api_version()`), except the `/.well-known`
 //! documents, health and the console, which live at the root of the host. Paths with a
-//! parameter are axum templates; to build a URL, fill them with [`ymir::http::routes::fill`].
+//! parameter are axum templates; to build a URL, fill them with [`ymir_http::routes::fill`].
 //! Routes of ymir's own routers (wallet, verifier, health, OpenAPI) live in
-//! [`ymir::http::routes`].
+//! [`ymir_http::routes`].
 
-/// The authority's wallet; its routes are ymir's ([`ymir::http::routes::wallet`]).
+/// The authority's wallet; its routes are ymir's ([`ymir_http::routes::wallet`]).
 pub mod wallet {
     pub const PREFIX: &str = "/wallet";
 }
@@ -106,7 +106,7 @@ pub mod fed_catalog {
     pub const CATALOG: &str = "/.well-known/federated-catalog";
 }
 
-/// API documentation; its routes are ymir's ([`ymir::http::routes::openapi`]).
+/// API documentation; its routes are ymir's ([`ymir_http::routes::openapi`]).
 pub mod docs {
     pub const PREFIX: &str = "/docs";
 }

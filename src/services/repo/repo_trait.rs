@@ -17,10 +17,10 @@
 
 use std::sync::Arc;
 
-use ymir::services::repo::traits::received::{
+use ymir_data::repo::traits::received::{
     RecvGrantRepoTrait, RecvInteractionRepoTrait, RecvVerificationRepoTrait,
 };
-use ymir::services::repo::traits::shared::{IssuanceRepoTrait, ParticipantRepoTrait};
+use ymir_data::repo::traits::shared::{IssuanceRepoTrait, ParticipantRepoTrait};
 
 use crate::services::repo::VcStatusRepoTrait;
 

@@ -19,11 +19,11 @@ use crate::services::{HasEvents, HasGateKeeper, HasRepo};
 use async_trait::async_trait;
 use chrono::Utc;
 use tracing::warn;
-use ymir::errors::{Errors, Outcome};
-use ymir::services::HasVerifier;
-use ymir::types::gnap::InteractionFinishResponse;
-use ymir::types::vcs::VPDef;
-use ymir::types::verification::{VerificationStatus, VerifyPayload};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_verifier::HasVerifier;
+use ymir_gnap::InteractionFinishResponse;
+use ymir_oid4vc::verification::vp_def::VPDef;
+use ymir_oid4vc::verification::{VerificationStatus, VerifyPayload};
 
 #[async_trait]
 pub trait VerifierModule: HasGateKeeper + HasVerifier + HasRepo + HasEvents + Send + Sync + 'static {

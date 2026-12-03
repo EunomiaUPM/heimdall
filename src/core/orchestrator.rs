@@ -16,7 +16,7 @@
  */
 
 use async_trait::async_trait;
-use ymir::modules::WalletModuleTrait;
+use ymir_wallet_client::WalletModuleTrait;
 
 use crate::modules::{
     ApproverModule, FedCatalogModule, GatekeeperModule, IssuerModule, ParticipantModule,

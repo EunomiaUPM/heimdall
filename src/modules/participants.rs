@@ -18,11 +18,11 @@
 use crate::services::{HasConfig, HasRepo};
 use async_trait::async_trait;
 use chrono::Utc;
-use ymir::config::types::HostType;
-use ymir::data::entities::shared::participant::Model;
-use ymir::errors::Outcome;
-use ymir::services::HasWallet;
-use ymir::types::participants::ParticipantType;
+use ymir_config::types::HostType;
+use ymir_data::entities::shared::participant::Model;
+use ymir_core::errors::Outcome;
+use ymir_wallet_client::HasWallet;
+use ymir_core::types::participants::ParticipantType;
 
 #[async_trait]
 pub trait ParticipantModule: HasRepo + HasWallet + HasConfig + Send + Sync + 'static {

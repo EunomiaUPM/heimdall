@@ -20,8 +20,10 @@ use std::fmt::Formatter;
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
-use ymir::errors::Errors;
-use ymir::types::vcs::VcType;
+use ymir_core::errors::Errors;
+use ymir_vc::VcType;
+use ymir_gaiax::vc_types as gx;
+use ymir_vc::vc_specs::dataspace as ds;
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
 pub enum AuthorityRole {
@@ -63,41 +65,41 @@ impl AuthorityRole {
     pub fn is_gaia(&self) -> bool {
         self.available_credentials()
             .iter()
-            .any(|t| matches!(t, VcType::GxLabel | VcType::ParticipantCompliance))
+            .any(|t| [gx::LABEL, gx::PARTICIPANT_COMPLIANCE].contains(t))
     }
 
     pub fn available_credentials(&self) -> Vec<VcType> {
         match self {
             AuthorityRole::LegalAuthority => {
                 vec![
-                    VcType::CountryCompanyNumber,
-                    VcType::Eori,
-                    VcType::Euid,
-                    VcType::LocalRegistrationNumber,
-                    VcType::LeiCode,
-                    VcType::VatId,
-                    VcType::TaxId,
+                    gx::COUNTRY_COMPANY_NUMBER,
+                    gx::EORI,
+                    gx::EUID,
+                    gx::LOCAL_REGISTRATION_NUMBER,
+                    gx::LEI_CODE,
+                    gx::VAT_ID,
+                    gx::TAX_ID,
                 ]
             }
             AuthorityRole::ClearingHouse => {
-                vec![VcType::GxLabel, VcType::ParticipantCompliance]
+                vec![gx::LABEL, gx::PARTICIPANT_COMPLIANCE]
             }
             AuthorityRole::DataSpaceAuthority => {
-                vec![VcType::DataspaceParticipant, VcType::DataspacePremium]
+                vec![ds::PARTICIPANT, ds::PREMIUM]
             }
             AuthorityRole::EcoAuthority => {
                 vec![
-                    VcType::CountryCompanyNumber,
-                    VcType::Eori,
-                    VcType::Euid,
-                    VcType::LocalRegistrationNumber,
-                    VcType::LeiCode,
-                    VcType::VatId,
-                    VcType::TaxId,
-                    VcType::DataspaceParticipant,
-                    VcType::DataspacePremium,
-                    VcType::GxLabel,
-                    VcType::ParticipantCompliance,
+                    gx::COUNTRY_COMPANY_NUMBER,
+                    gx::EORI,
+                    gx::EUID,
+                    gx::LOCAL_REGISTRATION_NUMBER,
+                    gx::LEI_CODE,
+                    gx::VAT_ID,
+                    gx::TAX_ID,
+                    ds::PARTICIPANT,
+                    ds::PREMIUM,
+                    gx::LABEL,
+                    gx::PARTICIPANT_COMPLIANCE,
                 ]
             }
         }
