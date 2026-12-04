@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::services::gatekeeper::gatekeeper_trait::CertNotice;
 use async_trait::async_trait;
 use ymir_data::entities::received::{grant, interaction, verification};
 use ymir_data::entities::shared::{issuance, participant};
@@ -25,6 +26,8 @@ use crate::data::entities::vc_status;
 #[async_trait]
 pub trait EventsTrait: Send + Sync + 'static {
     async fn grant(&self, grant: &grant::Model, action: &str);
+    /// A client certificate accepted though not trusted, or refused (`heimdall:certificate:*`, a warning).
+    async fn certificate(&self, action: &str, notice: &CertNotice);
     async fn issuance(&self, grant: &grant::Model, issuance: &issuance::Model, action: &str);
     async fn interaction(
         &self,

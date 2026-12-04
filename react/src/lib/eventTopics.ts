@@ -14,6 +14,7 @@ const ENTITIES: Record<string, string> = {
   verification: "Verification",
   participant: "Participant",
   vc_status: "Issued credential",
+  certificate: "Client certificate",
 };
 const ACTIONS: Record<string, string> = {
   create: "created",
@@ -22,6 +23,8 @@ const ACTIONS: Record<string, string> = {
   revoke: "revoked",
   suspend: "suspended",
   reinstate: "reinstated",
+  accepted: "accepted, not trusted",
+  refused: "refused",
 };
 
 /** Readable labels and in-app links for heimdall's bus topics. */

@@ -20,7 +20,8 @@ use crate::types::GrantResponseManager;
 use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
-use ymir_core::errors::Outcome;
+use ymir_core::errors::{Errors, Outcome};
+use crate::services::gatekeeper::gatekeeper_trait::CertCheck;
 use ymir_issuer::HasIssuer;
 use ymir_verifier::HasVerifier;
 use ymir_gnap::grant_response::{ErrorResponse, GrantResponse};
@@ -76,7 +77,17 @@ pub trait GatekeeperModule:
         headers: &HeaderMap,
     ) -> Outcome<GrantResponse> {
         let grant_request = self.gatekeeper().validate_grant(&payload, &headers)?;
-        self.gatekeeper().check_cert(&grant_request).await?;
+        match self.gatekeeper().check_cert(&grant_request).await? {
+            CertCheck::Accepted(notice) => self.events().certificate("accepted", &notice).await,
+            CertCheck::Refused(notice) => {
+                self.events().certificate("refused", &notice).await;
+                return Err(Errors::forbidden(
+                    format!("Client certificate not trusted: {}", notice.reason),
+                    None,
+                ));
+            }
+            CertCheck::None | CertCheck::Trusted => {}
+        }
         let response = self
             .gatekeeper()
             .manage_grant(grant_request.interact.as_ref())?;
