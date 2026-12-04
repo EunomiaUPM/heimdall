@@ -31,7 +31,12 @@ type TrustListConfig = {
 
 /** What changes at runtime in heimdall (`HeimdallLive`). */
 type HeimdallLive = {
-  cert: { is_cert_allowed: boolean; auto_approve_cert: boolean; mode?: "light" | "strict" };
+  cert: {
+    is_cert_allowed: boolean;
+    auto_approve_cert: boolean;
+    mode?: "light" | "strict";
+    revocation_unknown?: "refuse" | "accept";
+  };
   vcs_requested: VcRequirement[];
   clh_config: ClhConfig | null;
   trust_list?: TrustListConfig;
@@ -189,6 +194,13 @@ export const RuntimeSettings = () => {
                 label="Strict: only from a trust anchor"
                 hint="An EU qualified certificate of an organisation (seal or representative) whose chain reaches a trust anchor: the EU trusted lists below, or /trust/anchors in Keystore → Parameters. Otherwise any certificate within its dates is accepted and why it is not trusted is only logged."
                 onChange={(on) => set("cert", { ...draft.cert, mode: on ? "strict" : "light" })}
+              />
+              <Toggle
+                checked={draft.cert.revocation_unknown === "accept"}
+                disabled={!draft.cert.is_cert_allowed || draft.cert.mode !== "strict"}
+                label="Strict: accept it when revocation cannot be checked"
+                hint="Revocation is asked to the issuer (OCSP, else its CRL). Off, a certificate whose issuer does not answer is refused; a revoked one always is."
+                onChange={(on) => set("cert", { ...draft.cert, revocation_unknown: on ? "accept" : "refuse" })}
               />
             </Section>
 

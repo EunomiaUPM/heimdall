@@ -17,7 +17,7 @@
 
 use ymir_config::traits::{ApiConfigTrait, HostsConfigTrait, VerifyReqConfigTrait};
 use ymir_config::live::LiveView;
-use ymir_config::types::{CertConfig, CommonHostsConfig, TrustMode};
+use ymir_config::types::{CertConfig, CommonHostsConfig, RevocationUnknown, TrustMode};
 
 use crate::config::traits::RoleConfigTrait;
 use crate::config::types::AuthorityRole;
@@ -70,6 +70,9 @@ impl GnapConfig {
     }
     pub fn cert_mode(&self) -> TrustMode {
         self.cert.get().mode
+    }
+    pub fn revocation_unknown(&self) -> RevocationUnknown {
+        self.cert.get().revocation_unknown
     }
     /// Reads the certificate settings from the runtime config.
     pub fn with_live_cert(mut self, cert: LiveView<CertConfig>) -> Self {

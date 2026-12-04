@@ -23,7 +23,7 @@ use std::sync::Arc;
 use tracing::{info, warn};
 use ymir_crypto::capabilities::HttpSig;
 use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::{HostType, TrustMode};
+use ymir_config::types::{HostType, RevocationUnknown, TrustMode};
 use ymir_data::entities::received::{grant, interaction};
 use ymir_data::entities::shared::participant;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
@@ -270,9 +270,10 @@ impl GateKeeperTrait for GnapGateKeeperService {
         Ok(())
     }
 
-    /// In strict mode a client certificate has to reach a trust anchor and be an EU qualified one
-    /// of an organisation (seal or representative); in light mode it is only logged. The issuance
-    /// takes its numbers from this same certificate.
+    /// In strict mode a client certificate has to reach a trust anchor, be an EU qualified one of
+    /// an organisation (seal or representative) and not be revoked (when that cannot be checked,
+    /// as `revocation_unknown` says); in light mode it is only logged, a revoked one too. The
+    /// issuance takes its numbers from this same certificate.
     async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<()> {
         let KeyMaterial::Cert { cert } = &grant_request.client.key.material else {
             return Ok(());
@@ -281,16 +282,19 @@ impl GateKeeperTrait for GnapGateKeeperService {
             return Ok(());
         };
         let chain = Certificate::chain_from_pem(cert)?;
+        let refuse_unknown = self.config.revocation_unknown() == RevocationUnknown::Refuse;
         let checked = trust
             .check(&chain)
             .await
-            .and_then(|d| d.require_qualified_organisation().map(|_| d));
+            .and_then(|d| d.require_qualified_organisation().map(|_| d))
+            .and_then(|d| if refuse_unknown { d.require_known_revocation().map(|_| d) } else { Ok(d) });
         match (checked, self.config.cert_mode()) {
             (Ok(decision), _) => {
                 info!(
                     subject = %decision.subject,
                     anchor = %decision.anchor,
                     qc_types = ?decision.profile.qc_types,
+                    revocation = ?decision.revocation,
                     "Client certificate trusted"
                 );
                 Ok(())

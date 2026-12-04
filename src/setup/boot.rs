@@ -26,7 +26,7 @@ use ymir_boot::BootstrapServiceTrait;
 use ymir_config::traits::ApiConfigTrait;
 use ymir_core::errors::Outcome;
 use ymir_keystore::{IDENTITY_KEY, KeystoreListener, KeystoreModule, LiveConfig, TrustListWorker, anchors_listeners, load_anchors};
-use ymir_trust::{CertTrust, ChainValidator, LiveAnchors};
+use ymir_trust::{CertTrust, ChainValidator, LiveAnchors, RevocationChecker};
 use ymir_wallet_client::HasWallet;
 use ymir_module_loader::root_context::RootContext;
 use ymir_module_loader::service_composer::ServiceComposer;
@@ -95,7 +95,9 @@ impl BootstrapServiceTrait for HeimdallBoot {
         if let Err(e) = load_anchors(&*parameters, &anchors).await {
             tracing::warn!(error = %e, "Trust anchors not read; none for now");
         }
-        let trust: Arc<dyn CertTrust> = Arc::new(ChainValidator::new(anchors.clone()));
+        let trust: Arc<dyn CertTrust> = Arc::new(
+            ChainValidator::new(anchors.clone()).with_revocation(Arc::new(RevocationChecker::default())),
+        );
         let core = Arc::new(
             CoreBuilder::from_config(config.clone(), root.vault.clone(), sink.clone(), trust.clone())
                 .await?
