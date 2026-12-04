@@ -18,11 +18,14 @@
 use crate::config::traits::{ClHConfigTrait, IssueConfigTrait, RoleConfigTrait};
 use crate::config::types::{AuthorityRole, ClHBuilderConfig};
 use crate::config::CoreConfig;
+use ymir_config::live::LiveView;
 use crate::services::vcs_builder::BuilderConfigDefaultTrait;
 
 pub struct ClearingHouseAuthorityConfig {
     clh_config: ClHBuilderConfig,
     role: AuthorityRole,
+    /// The runtime label settings, when the process installed them.
+    live_clh: Option<LiveView<Option<ClHBuilderConfig>>>,
 }
 
 impl RoleConfigTrait for ClearingHouseAuthorityConfig {
@@ -32,6 +35,22 @@ impl RoleConfigTrait for ClearingHouseAuthorityConfig {
 }
 
 impl BuilderConfigDefaultTrait for ClearingHouseAuthorityConfig {}
+
+impl ClearingHouseAuthorityConfig {
+    /// Reads the label settings from the runtime config.
+    pub fn with_live_clh(mut self, clh: LiveView<Option<ClHBuilderConfig>>) -> Self {
+        self.live_clh = Some(clh);
+        self
+    }
+
+    /// The label settings in use: the runtime ones, else the file's.
+    pub fn clh(&self) -> ClHBuilderConfig {
+        self.live_clh
+            .as_ref()
+            .and_then(|live| live.get())
+            .unwrap_or_else(|| self.clh_config.clone())
+    }
+}
 
 impl ClHConfigTrait for ClearingHouseAuthorityConfig {
     fn get_clh_config(&self) -> &ClHBuilderConfig {
@@ -44,6 +63,7 @@ impl From<CoreConfig> for ClearingHouseAuthorityConfig {
         Self {
             clh_config: value.get_clh_config().clone(),
             role: value.get_role().clone(),
+            live_clh: None,
         }
     }
 }

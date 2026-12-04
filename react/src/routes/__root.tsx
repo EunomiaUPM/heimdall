@@ -15,6 +15,7 @@ import {
   Info,
   Loader2,
   ShieldCheck,
+  SlidersHorizontal,
   Users,
   Wallet,
 } from "lucide-react";
@@ -104,6 +105,11 @@ function AuthenticatedShell({
         url: "/admin/events/feed",
         section: "/admin/events",
         icon: Activity,
+      },
+      {
+        title: "Settings",
+        url: "/admin/settings",
+        icon: SlidersHorizontal,
       },
       {
         title: "About",

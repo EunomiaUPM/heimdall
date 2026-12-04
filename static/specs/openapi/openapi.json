@@ -139,6 +139,69 @@
       }
     },
     "schemas": {
+      "HeimdallLiveConfig": {
+        "type": "object",
+        "description": "What changes at runtime in heimdall; the rest of the config needs a restart.",
+        "required": [
+          "cert",
+          "vcs_requested"
+        ],
+        "properties": {
+          "cert": {
+            "type": "object",
+            "properties": {
+              "is_cert_allowed": {
+                "type": "boolean"
+              },
+              "auto_approve_cert": {
+                "type": "boolean"
+              }
+            }
+          },
+          "vcs_requested": {
+            "type": "array",
+            "items": {},
+            "description": "Credentials asked to participants, as verify_req_config.vcs_requested"
+          },
+          "clh_config": {
+            "type": "object",
+            "nullable": true,
+            "description": "What the label says, as issue_config.clh_config; null when this role issues no label"
+          }
+        }
+      },
+      "HeimdallLiveConfigView": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/HeimdallLiveConfig"
+          },
+          "version": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Null while the values are still the config file's"
+          }
+        }
+      },
+      "HeimdallLiveConfigEdit": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/HeimdallLiveConfig"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Version it replaces; absent or null the first time"
+          }
+        }
+      },
       "IssuedVcDto": {
         "type": "object",
         "properties": {
@@ -1092,6 +1155,86 @@
     }
   },
   "paths": {
+    "/keystore/live": {
+      "get": {
+        "operationId": "getRuntimeConfig",
+        "summary": "Settings that change without a restart",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The values in use and, once saved, their version. Saved as the system parameter /config/live of the keystore; until then, the config file's. Root only. The keystore also serves the agent's own parameters and secrets under /keystore/system/parameters and /keystore/system/secrets (root only).",
+        "responses": {
+          "200": {
+            "description": "The runtime settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeimdallLiveConfigView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putRuntimeConfig",
+        "summary": "Change the settings that apply without a restart",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The whole value is validated, saved (audited) and applied at once. expectedVersion is the version it replaces, absent the first time. Root only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeimdallLiveConfigEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The runtime settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeimdallLiveConfigView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          },
+          "400": {
+            "description": "Not valid"
+          },
+          "409": {
+            "description": "Changed meanwhile (stale expectedVersion)"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "getHealth",

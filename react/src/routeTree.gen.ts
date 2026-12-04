@@ -11,6 +11,7 @@
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
+import { Route as SettingsImport } from './routes/settings'
 import { Route as LoginImport } from './routes/login'
 import { Route as HomeImport } from './routes/home'
 import { Route as AboutImport } from './routes/about'
@@ -39,6 +40,12 @@ import { Route as ParticipantsParticipantIdIndexImport } from './routes/particip
 import { Route as IssuedIssuedIdIndexImport } from './routes/issued/$issuedId/index'
 
 // Create/Update Routes
+
+const SettingsRoute = SettingsImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRoute,
+} as any)
 
 const LoginRoute = LoginImport.update({
   id: '/login',
@@ -264,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginImport
       parentRoute: typeof rootRoute
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsImport
+      parentRoute: typeof rootRoute
+    }
     '/events/dlq': {
       id: '/events/dlq'
       path: '/dlq'
@@ -481,6 +495,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/settings': typeof SettingsRoute
   '/events/dlq': typeof EventsDlqRoute
   '/events/feed': typeof EventsFeedRoute
   '/events/subscriptions': typeof EventsSubscriptionsRoute
@@ -505,6 +520,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/settings': typeof SettingsRoute
   '/events/dlq': typeof EventsDlqRoute
   '/events/feed': typeof EventsFeedRoute
   '/events/subscriptions': typeof EventsSubscriptionsRoute
@@ -535,6 +551,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/settings': typeof SettingsRoute
   '/events/dlq': typeof EventsDlqRoute
   '/events/feed': typeof EventsFeedRoute
   '/events/subscriptions': typeof EventsSubscriptionsRoute
@@ -566,6 +583,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/home'
     | '/login'
+    | '/settings'
     | '/events/dlq'
     | '/events/feed'
     | '/events/subscriptions'
@@ -589,6 +607,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/home'
     | '/login'
+    | '/settings'
     | '/events/dlq'
     | '/events/feed'
     | '/events/subscriptions'
@@ -617,6 +636,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/home'
     | '/login'
+    | '/settings'
     | '/events/dlq'
     | '/events/feed'
     | '/events/subscriptions'
@@ -647,6 +667,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
@@ -659,6 +680,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  SettingsRoute: SettingsRoute,
 }
 
 export const routeTree = rootRoute
@@ -679,7 +701,8 @@ export const routeTree = rootRoute
         "/wallet",
         "/about",
         "/home",
-        "/login"
+        "/login",
+        "/settings"
       ]
     },
     "/": {
@@ -735,6 +758,9 @@ export const routeTree = rootRoute
     },
     "/login": {
       "filePath": "login.tsx"
+    },
+    "/settings": {
+      "filePath": "settings.tsx"
     },
     "/events/dlq": {
       "filePath": "events/dlq.tsx",
