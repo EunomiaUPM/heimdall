@@ -17,12 +17,14 @@ import { Route as HomeImport } from './routes/home'
 import { Route as WalletRouteImport } from './routes/wallet/route'
 import { Route as RequestsRouteImport } from './routes/requests/route'
 import { Route as ParticipantsRouteImport } from './routes/participants/route'
+import { Route as KeystoreRouteImport } from './routes/keystore/route'
 import { Route as IssuedRouteImport } from './routes/issued/route'
 import { Route as EventsRouteImport } from './routes/events/route'
 import { Route as IndexImport } from './routes/index'
 import { Route as WalletIndexImport } from './routes/wallet/index'
 import { Route as RequestsIndexImport } from './routes/requests/index'
 import { Route as ParticipantsIndexImport } from './routes/participants/index'
+import { Route as KeystoreIndexImport } from './routes/keystore/index'
 import { Route as IssuedIndexImport } from './routes/issued/index'
 import { Route as EventsIndexImport } from './routes/events/index'
 import { Route as WalletOidc4vpImport } from './routes/wallet/oidc4vp'
@@ -31,6 +33,9 @@ import { Route as WalletKeysImport } from './routes/wallet/keys'
 import { Route as WalletInfoImport } from './routes/wallet/info'
 import { Route as WalletDidImport } from './routes/wallet/did'
 import { Route as WalletCredentialsImport } from './routes/wallet/credentials'
+import { Route as KeystoreSecretsImport } from './routes/keystore/secrets'
+import { Route as KeystoreParametersImport } from './routes/keystore/parameters'
+import { Route as KeystoreConfigImport } from './routes/keystore/config'
 import { Route as EventsSubscriptionsImport } from './routes/events/subscriptions'
 import { Route as EventsFeedImport } from './routes/events/feed'
 import { Route as EventsDlqImport } from './routes/events/dlq'
@@ -76,6 +81,12 @@ const ParticipantsRouteRoute = ParticipantsRouteImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const KeystoreRouteRoute = KeystoreRouteImport.update({
+  id: '/keystore',
+  path: '/keystore',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const IssuedRouteRoute = IssuedRouteImport.update({
   id: '/issued',
   path: '/issued',
@@ -110,6 +121,12 @@ const ParticipantsIndexRoute = ParticipantsIndexImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ParticipantsRouteRoute,
+} as any)
+
+const KeystoreIndexRoute = KeystoreIndexImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => KeystoreRouteRoute,
 } as any)
 
 const IssuedIndexRoute = IssuedIndexImport.update({
@@ -158,6 +175,24 @@ const WalletCredentialsRoute = WalletCredentialsImport.update({
   id: '/credentials',
   path: '/credentials',
   getParentRoute: () => WalletRouteRoute,
+} as any)
+
+const KeystoreSecretsRoute = KeystoreSecretsImport.update({
+  id: '/secrets',
+  path: '/secrets',
+  getParentRoute: () => KeystoreRouteRoute,
+} as any)
+
+const KeystoreParametersRoute = KeystoreParametersImport.update({
+  id: '/parameters',
+  path: '/parameters',
+  getParentRoute: () => KeystoreRouteRoute,
+} as any)
+
+const KeystoreConfigRoute = KeystoreConfigImport.update({
+  id: '/config',
+  path: '/config',
+  getParentRoute: () => KeystoreRouteRoute,
 } as any)
 
 const EventsSubscriptionsRoute = EventsSubscriptionsImport.update({
@@ -220,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/issued'
       fullPath: '/issued'
       preLoaderRoute: typeof IssuedRouteImport
+      parentRoute: typeof rootRoute
+    }
+    '/keystore': {
+      id: '/keystore'
+      path: '/keystore'
+      fullPath: '/keystore'
+      preLoaderRoute: typeof KeystoreRouteImport
       parentRoute: typeof rootRoute
     }
     '/participants': {
@@ -285,6 +327,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsSubscriptionsImport
       parentRoute: typeof EventsRouteImport
     }
+    '/keystore/config': {
+      id: '/keystore/config'
+      path: '/config'
+      fullPath: '/keystore/config'
+      preLoaderRoute: typeof KeystoreConfigImport
+      parentRoute: typeof KeystoreRouteImport
+    }
+    '/keystore/parameters': {
+      id: '/keystore/parameters'
+      path: '/parameters'
+      fullPath: '/keystore/parameters'
+      preLoaderRoute: typeof KeystoreParametersImport
+      parentRoute: typeof KeystoreRouteImport
+    }
+    '/keystore/secrets': {
+      id: '/keystore/secrets'
+      path: '/secrets'
+      fullPath: '/keystore/secrets'
+      preLoaderRoute: typeof KeystoreSecretsImport
+      parentRoute: typeof KeystoreRouteImport
+    }
     '/wallet/credentials': {
       id: '/wallet/credentials'
       path: '/credentials'
@@ -340,6 +403,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/issued/'
       preLoaderRoute: typeof IssuedIndexImport
       parentRoute: typeof IssuedRouteImport
+    }
+    '/keystore/': {
+      id: '/keystore/'
+      path: '/'
+      fullPath: '/keystore/'
+      preLoaderRoute: typeof KeystoreIndexImport
+      parentRoute: typeof KeystoreRouteImport
     }
     '/participants/': {
       id: '/participants/'
@@ -420,6 +490,24 @@ const IssuedRouteRouteWithChildren = IssuedRouteRoute._addFileChildren(
   IssuedRouteRouteChildren,
 )
 
+interface KeystoreRouteRouteChildren {
+  KeystoreConfigRoute: typeof KeystoreConfigRoute
+  KeystoreParametersRoute: typeof KeystoreParametersRoute
+  KeystoreSecretsRoute: typeof KeystoreSecretsRoute
+  KeystoreIndexRoute: typeof KeystoreIndexRoute
+}
+
+const KeystoreRouteRouteChildren: KeystoreRouteRouteChildren = {
+  KeystoreConfigRoute: KeystoreConfigRoute,
+  KeystoreParametersRoute: KeystoreParametersRoute,
+  KeystoreSecretsRoute: KeystoreSecretsRoute,
+  KeystoreIndexRoute: KeystoreIndexRoute,
+}
+
+const KeystoreRouteRouteWithChildren = KeystoreRouteRoute._addFileChildren(
+  KeystoreRouteRouteChildren,
+)
+
 interface ParticipantsRouteRouteChildren {
   ParticipantsIndexRoute: typeof ParticipantsIndexRoute
   ParticipantsParticipantIdIndexRoute: typeof ParticipantsParticipantIdIndexRoute
@@ -475,6 +563,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/events': typeof EventsRouteRouteWithChildren
   '/issued': typeof IssuedRouteRouteWithChildren
+  '/keystore': typeof KeystoreRouteRouteWithChildren
   '/participants': typeof ParticipantsRouteRouteWithChildren
   '/requests': typeof RequestsRouteRouteWithChildren
   '/wallet': typeof WalletRouteRouteWithChildren
@@ -484,6 +573,9 @@ export interface FileRoutesByFullPath {
   '/events/dlq': typeof EventsDlqRoute
   '/events/feed': typeof EventsFeedRoute
   '/events/subscriptions': typeof EventsSubscriptionsRoute
+  '/keystore/config': typeof KeystoreConfigRoute
+  '/keystore/parameters': typeof KeystoreParametersRoute
+  '/keystore/secrets': typeof KeystoreSecretsRoute
   '/wallet/credentials': typeof WalletCredentialsRoute
   '/wallet/did': typeof WalletDidRoute
   '/wallet/info': typeof WalletInfoRoute
@@ -492,6 +584,7 @@ export interface FileRoutesByFullPath {
   '/wallet/oidc4vp': typeof WalletOidc4vpRoute
   '/events/': typeof EventsIndexRoute
   '/issued/': typeof IssuedIndexRoute
+  '/keystore/': typeof KeystoreIndexRoute
   '/participants/': typeof ParticipantsIndexRoute
   '/requests/': typeof RequestsIndexRoute
   '/wallet/': typeof WalletIndexRoute
@@ -508,6 +601,9 @@ export interface FileRoutesByTo {
   '/events/dlq': typeof EventsDlqRoute
   '/events/feed': typeof EventsFeedRoute
   '/events/subscriptions': typeof EventsSubscriptionsRoute
+  '/keystore/config': typeof KeystoreConfigRoute
+  '/keystore/parameters': typeof KeystoreParametersRoute
+  '/keystore/secrets': typeof KeystoreSecretsRoute
   '/wallet/credentials': typeof WalletCredentialsRoute
   '/wallet/did': typeof WalletDidRoute
   '/wallet/info': typeof WalletInfoRoute
@@ -516,6 +612,7 @@ export interface FileRoutesByTo {
   '/wallet/oidc4vp': typeof WalletOidc4vpRoute
   '/events': typeof EventsIndexRoute
   '/issued': typeof IssuedIndexRoute
+  '/keystore': typeof KeystoreIndexRoute
   '/participants': typeof ParticipantsIndexRoute
   '/requests': typeof RequestsIndexRoute
   '/wallet': typeof WalletIndexRoute
@@ -529,6 +626,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/events': typeof EventsRouteRouteWithChildren
   '/issued': typeof IssuedRouteRouteWithChildren
+  '/keystore': typeof KeystoreRouteRouteWithChildren
   '/participants': typeof ParticipantsRouteRouteWithChildren
   '/requests': typeof RequestsRouteRouteWithChildren
   '/wallet': typeof WalletRouteRouteWithChildren
@@ -538,6 +636,9 @@ export interface FileRoutesById {
   '/events/dlq': typeof EventsDlqRoute
   '/events/feed': typeof EventsFeedRoute
   '/events/subscriptions': typeof EventsSubscriptionsRoute
+  '/keystore/config': typeof KeystoreConfigRoute
+  '/keystore/parameters': typeof KeystoreParametersRoute
+  '/keystore/secrets': typeof KeystoreSecretsRoute
   '/wallet/credentials': typeof WalletCredentialsRoute
   '/wallet/did': typeof WalletDidRoute
   '/wallet/info': typeof WalletInfoRoute
@@ -546,6 +647,7 @@ export interface FileRoutesById {
   '/wallet/oidc4vp': typeof WalletOidc4vpRoute
   '/events/': typeof EventsIndexRoute
   '/issued/': typeof IssuedIndexRoute
+  '/keystore/': typeof KeystoreIndexRoute
   '/participants/': typeof ParticipantsIndexRoute
   '/requests/': typeof RequestsIndexRoute
   '/wallet/': typeof WalletIndexRoute
@@ -560,6 +662,7 @@ export interface FileRouteTypes {
     | '/'
     | '/events'
     | '/issued'
+    | '/keystore'
     | '/participants'
     | '/requests'
     | '/wallet'
@@ -569,6 +672,9 @@ export interface FileRouteTypes {
     | '/events/dlq'
     | '/events/feed'
     | '/events/subscriptions'
+    | '/keystore/config'
+    | '/keystore/parameters'
+    | '/keystore/secrets'
     | '/wallet/credentials'
     | '/wallet/did'
     | '/wallet/info'
@@ -577,6 +683,7 @@ export interface FileRouteTypes {
     | '/wallet/oidc4vp'
     | '/events/'
     | '/issued/'
+    | '/keystore/'
     | '/participants/'
     | '/requests/'
     | '/wallet/'
@@ -592,6 +699,9 @@ export interface FileRouteTypes {
     | '/events/dlq'
     | '/events/feed'
     | '/events/subscriptions'
+    | '/keystore/config'
+    | '/keystore/parameters'
+    | '/keystore/secrets'
     | '/wallet/credentials'
     | '/wallet/did'
     | '/wallet/info'
@@ -600,6 +710,7 @@ export interface FileRouteTypes {
     | '/wallet/oidc4vp'
     | '/events'
     | '/issued'
+    | '/keystore'
     | '/participants'
     | '/requests'
     | '/wallet'
@@ -611,6 +722,7 @@ export interface FileRouteTypes {
     | '/'
     | '/events'
     | '/issued'
+    | '/keystore'
     | '/participants'
     | '/requests'
     | '/wallet'
@@ -620,6 +732,9 @@ export interface FileRouteTypes {
     | '/events/dlq'
     | '/events/feed'
     | '/events/subscriptions'
+    | '/keystore/config'
+    | '/keystore/parameters'
+    | '/keystore/secrets'
     | '/wallet/credentials'
     | '/wallet/did'
     | '/wallet/info'
@@ -628,6 +743,7 @@ export interface FileRouteTypes {
     | '/wallet/oidc4vp'
     | '/events/'
     | '/issued/'
+    | '/keystore/'
     | '/participants/'
     | '/requests/'
     | '/wallet/'
@@ -641,6 +757,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EventsRouteRoute: typeof EventsRouteRouteWithChildren
   IssuedRouteRoute: typeof IssuedRouteRouteWithChildren
+  KeystoreRouteRoute: typeof KeystoreRouteRouteWithChildren
   ParticipantsRouteRoute: typeof ParticipantsRouteRouteWithChildren
   RequestsRouteRoute: typeof RequestsRouteRouteWithChildren
   WalletRouteRoute: typeof WalletRouteRouteWithChildren
@@ -653,6 +770,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EventsRouteRoute: EventsRouteRouteWithChildren,
   IssuedRouteRoute: IssuedRouteRouteWithChildren,
+  KeystoreRouteRoute: KeystoreRouteRouteWithChildren,
   ParticipantsRouteRoute: ParticipantsRouteRouteWithChildren,
   RequestsRouteRoute: RequestsRouteRouteWithChildren,
   WalletRouteRoute: WalletRouteRouteWithChildren,
@@ -674,6 +792,7 @@ export const routeTree = rootRoute
         "/",
         "/events",
         "/issued",
+        "/keystore",
         "/participants",
         "/requests",
         "/wallet",
@@ -699,6 +818,15 @@ export const routeTree = rootRoute
       "children": [
         "/issued/",
         "/issued/$issuedId/"
+      ]
+    },
+    "/keystore": {
+      "filePath": "keystore/route.tsx",
+      "children": [
+        "/keystore/config",
+        "/keystore/parameters",
+        "/keystore/secrets",
+        "/keystore/"
       ]
     },
     "/participants": {
@@ -748,6 +876,18 @@ export const routeTree = rootRoute
       "filePath": "events/subscriptions.tsx",
       "parent": "/events"
     },
+    "/keystore/config": {
+      "filePath": "keystore/config.tsx",
+      "parent": "/keystore"
+    },
+    "/keystore/parameters": {
+      "filePath": "keystore/parameters.tsx",
+      "parent": "/keystore"
+    },
+    "/keystore/secrets": {
+      "filePath": "keystore/secrets.tsx",
+      "parent": "/keystore"
+    },
     "/wallet/credentials": {
       "filePath": "wallet/credentials.tsx",
       "parent": "/wallet"
@@ -779,6 +919,10 @@ export const routeTree = rootRoute
     "/issued/": {
       "filePath": "issued/index.tsx",
       "parent": "/issued"
+    },
+    "/keystore/": {
+      "filePath": "keystore/index.tsx",
+      "parent": "/keystore"
     },
     "/participants/": {
       "filePath": "participants/index.tsx",
