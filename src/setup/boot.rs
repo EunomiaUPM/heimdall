@@ -25,6 +25,7 @@ use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use ymir_boot::BootstrapServiceTrait;
 use ymir_config::traits::ApiConfigTrait;
 use ymir_core::errors::Outcome;
+use ymir_keystore::KeystoreModule;
 use ymir_module_loader::root_context::RootContext;
 use ymir_module_loader::service_composer::ServiceComposer;
 
@@ -69,7 +70,7 @@ impl BootstrapServiceTrait for HeimdallBoot {
     }
 
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-        [Migrator::migrations(), EventsModule::migrations()]
+        [Migrator::migrations(), EventsModule::migrations(), KeystoreModule::migrations()]
             .into_iter()
             .flatten()
             .collect()
@@ -80,13 +81,15 @@ impl BootstrapServiceTrait for HeimdallBoot {
         let events = EventsModule::compose(root);
         let sink = NoopEventSink::or_bus(Some(events.event_bus()));
         let core = Arc::new(
-            CoreBuilder::from_config(config.clone(), root.vault.clone(), sink)
+            CoreBuilder::from_config(config.clone(), root.vault.clone(), sink.clone())
                 .await?
                 .build(),
         );
         let ctx = PlaneContext::new(core, config.get_api_version(), root.validator.clone());
         Ok(ServiceComposer::new()
             .register(events)
+            // The agent's own parameters and secrets; heimdall has no per-user ones.
+            .register(KeystoreModule::compose(config, root, sink).system_only())
             .register(WalletPlane::new(ctx.clone()))
             .register(IssuerPlane::new(ctx.clone()))
             .register(VerifierPlane::new(ctx.clone()))
