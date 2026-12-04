@@ -139,6 +139,367 @@
       }
     },
     "schemas": {
+      "KeystoreNewSecretCommand": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Secret`. Optional on input; another type is refused.",
+            "enum": [
+              "Secret"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^(/[A-Za-z0-9_.-]+)+$",
+            "example": "/connectors/http/token"
+          },
+          "value": {
+            "description": "Secret content, any JSON value."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KeystoreSecretView": {
+        "type": "object",
+        "required": [
+          "key",
+          "version",
+          "value",
+          "createdAt",
+          "updatedAt",
+          "createdBy",
+          "updatedBy"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Secret`. Optional on input; another type is refused.",
+            "enum": [
+              "Secret"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "/connectors/http/token"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "value": {
+            "type": "string",
+            "description": "Always masked.",
+            "enum": [
+              "*****"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          }
+        }
+      },
+      "KeystoreNewParameterCommand": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Parameter`. Optional on input; another type is refused.",
+            "enum": [
+              "Parameter"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^(/[A-Za-z0-9_.-]+)+$",
+            "example": "/connectors/http/base-url"
+          },
+          "value": {
+            "description": "Any JSON value."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KeystoreEditParameterCommand": {
+        "type": "object",
+        "required": [
+          "value",
+          "expectedVersion"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Parameter`. Optional on input; another type is refused.",
+            "enum": [
+              "Parameter"
+            ]
+          },
+          "value": {
+            "description": "Any JSON value."
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KeystoreParameterView": {
+        "type": "object",
+        "required": [
+          "key",
+          "version",
+          "value",
+          "createdAt",
+          "updatedAt",
+          "createdBy",
+          "updatedBy"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Parameter`. Optional on input; another type is refused.",
+            "enum": [
+              "Parameter"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "/connectors/http/base-url"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "value": {
+            "description": "Any JSON value."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          }
+        }
+      },
+      "KeystoreVersionResponse": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Version`. Optional on input; another type is refused.",
+            "enum": [
+              "Version"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "KeystoreEditSecretCommand": {
+        "type": "object",
+        "required": [
+          "value",
+          "expectedVersion"
+        ],
+        "properties": {
+          "@context": {
+            "description": "`https://w3id.org/eunomia/v1/keystore-context.jsonld`. Optional on input, where it is assumed; another context is refused.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "https://w3id.org/eunomia/v1/keystore-context.jsonld"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "@type": {
+            "type": "string",
+            "description": "`Secret`. Optional on input; another type is refused.",
+            "enum": [
+              "Secret"
+            ]
+          },
+          "value": {
+            "description": "New secret content, any JSON value."
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "HeimdallConfig": {
+        "type": "object",
+        "description": "Heimdall's config file: hosts, db, api, connection, oauth, wallet_config, did_config, issue_config, verify_req_config, oid4vp_service and role.",
+        "additionalProperties": true
+      },
       "CertificateInfo": {
         "type": "object",
         "required": [
@@ -1327,6 +1688,506 @@
             "description": "Not root"
           }
         }
+      }
+    },
+    "/keystore/system/parameters": {
+      "get": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "listParameters",
+        "summary": "List parameters",
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "query",
+            "required": false,
+            "description": "Only entries whose key starts with this prefix.",
+            "schema": {
+              "type": "string",
+              "example": "/connectors"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parameters under the prefix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeystoreParameterView"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      },
+      "post": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "createParameter",
+        "summary": "Create a parameter",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeystoreNewParameterCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Parameter created at version 1",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeystoreParameterView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "Version conflict: it changed meanwhile"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      }
+    },
+    "/keystore/system/parameters/{key}": {
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "description": "Entry key without its leading `/`; may contain further `/` segments.",
+          "schema": {
+            "type": "string",
+            "example": "connectors/http/token"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "getParameter",
+        "summary": "Read a parameter",
+        "responses": {
+          "200": {
+            "description": "Parameter with its value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeystoreParameterView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      },
+      "put": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "updateParameter",
+        "summary": "Update a parameter",
+        "description": "Rejected with 409 unless `expectedVersion` is the current version. The agent's own (system) entries; root only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeystoreEditParameterCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Version left by the update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeystoreVersionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Version conflict: it changed meanwhile"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "deleteParameter",
+        "summary": "Delete a parameter",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      }
+    },
+    "/keystore/system/secrets": {
+      "get": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "listSecrets",
+        "summary": "List secrets",
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "query",
+            "required": false,
+            "description": "Only entries whose key starts with this prefix.",
+            "schema": {
+              "type": "string",
+              "example": "/connectors"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Secrets under the prefix, values masked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeystoreSecretView"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      },
+      "post": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "createSecret",
+        "summary": "Create a secret",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeystoreNewSecretCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Secret created at version 1, value masked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeystoreSecretView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "Version conflict: it changed meanwhile"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      }
+    },
+    "/keystore/system/secrets/{key}": {
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "description": "Entry key without its leading `/`; may contain further `/` segments.",
+          "schema": {
+            "type": "string",
+            "example": "connectors/http/token"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "getSecret",
+        "summary": "Read a secret's metadata",
+        "responses": {
+          "200": {
+            "description": "Secret, value masked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeystoreSecretView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      },
+      "put": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "updateSecret",
+        "summary": "Replace a secret's value",
+        "description": "Rejected with 409 unless `expectedVersion` is the current version. The agent's own (system) entries; root only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeystoreEditSecretCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Version left by the update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeystoreVersionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Version conflict: it changed meanwhile"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "deleteSecret",
+        "summary": "Delete a secret",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The agent's own (system) entries; root only."
+      }
+    },
+    "/keystore/config": {
+      "get": {
+        "tags": [
+          "Keystore"
+        ],
+        "operationId": "getApplicationConfig",
+        "summary": "Effective application configuration",
+        "responses": {
+          "200": {
+            "description": "The config file heimdall booted with",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeimdallConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "Internal error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Read-only; secrets are not in it (they live in the vault). Root only."
       }
     },
     "/keystore/live": {

@@ -6,12 +6,9 @@ import {
   Checkbox,
   Input,
   Label,
-  PageHeader,
-  PageLayout,
   customInstance,
 } from "@eunomia/ui";
 import { BadgeCheck, FileKey, Plus, RotateCcw, Save, ShieldCheck, X } from "lucide-react";
-import { IdentityCertificateCard } from "@/components/identity/IdentityCertificate";
 
 /** A credential asked for: a type, any one of several, or `one_of` options (each needs all its types). */
 type VcRequirement = string | string[] | { one_of: (string | string[])[] };
@@ -64,8 +61,8 @@ async function call<T>(url: string, options?: Parameters<typeof customInstance>[
   return res.data as T;
 }
 
-/** The certificate, and the settings that change without a restart (`{api}/keystore/live`) as a form. */
-const Settings = () => {
+/** The settings that change without a restart (`{api}/keystore/live`), as a form. */
+export const RuntimeSettings = () => {
   const [view, setView] = useState<LiveView | null>(null);
   const [draft, setDraft] = useState<HeimdallLive | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -119,13 +116,7 @@ const Settings = () => {
     draft?.clh_config && set("clh_config", { ...draft.clh_config, ...patch });
 
   return (
-    <PageLayout>
-      <PageHeader
-        title="Settings"
-        description="The certificate heimdall uses, and what changes at once without a restart. The rest of the configuration needs one."
-      />
       <div className="w-full space-y-4">
-        <IdentityCertificateCard />
         {error && <p className="text-sm text-destructive">{error}</p>}
         {view && draft && (
           <>
@@ -218,7 +209,6 @@ const Settings = () => {
           </>
         )}
       </div>
-    </PageLayout>
   );
 };
 
@@ -377,5 +367,3 @@ const Requirements = ({ value, onChange }: { value: VcRequirement[]; onChange: (
     </div>
   );
 };
-
-export default Settings;

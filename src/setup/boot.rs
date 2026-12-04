@@ -34,6 +34,7 @@ use crate::config::CoreConfig;
 use crate::config::live::HeimdallLive;
 use crate::core::CoreBuilder;
 use crate::data::Migrator;
+use crate::http::{config_router, ConfigRouter};
 use crate::setup::composition::{
     ApproverPlane, ConsolePlane, FedCatalogPlane, GatekeeperPlane, IssuerPlane, ParticipantsPlane,
     GaiaPlane, PlaneContext, StatusListPlane, VerifierPlane, WalletPlane,
@@ -107,7 +108,10 @@ impl BootstrapServiceTrait for HeimdallBoot {
             .with_identity()
             .with_listener(rebind);
         let live = LiveConfig::new(live, keystore.parameter_store(), HeimdallLive::validate);
-        let keystore = keystore.with_routes(ymir_keystore::routes::live::PREFIX, live.router());
+        let keystore = keystore
+            .with_routes(ymir_keystore::routes::live::PREFIX, live.router())
+            // `{api}/keystore/config`: the config it booted with, read-only.
+            .with_routes(config_router::PREFIX, ConfigRouter::new(config.clone()).router());
         Ok(ServiceComposer::new()
             .register(events)
             // .register(KeystoreModule::compose(config, root, sink).system_only())

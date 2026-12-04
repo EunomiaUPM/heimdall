@@ -12,7 +12,8 @@ import {
   BadgeCheck,
   Loader2,
   ShieldCheck,
-  SlidersHorizontal,
+  KeyRound,
+  // SlidersHorizontal,
   Users,
   Wallet,
 } from "lucide-react";
@@ -110,7 +111,8 @@ function AuthenticatedShell({
           ...(walletActive
             ? [{ title: "Wallet", url: "/admin/wallet/info", section: "/admin/wallet", icon: Wallet }]
             : []),
-          { title: "Settings", url: "/admin/settings", icon: SlidersHorizontal },
+          // { title: "Settings", url: "/admin/settings", icon: SlidersHorizontal },
+          { title: "Keystore", url: "/admin/keystore/parameters", section: "/admin/keystore", icon: KeyRound },
           { title: "Events", url: "/admin/events/feed", section: "/admin/events", icon: Activity },
         ],
       },

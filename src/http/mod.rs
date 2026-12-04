@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+pub mod config_router;
 mod fed_catalog_router;
 mod gaia_router;
 mod gatekeeper_router;
@@ -26,6 +27,7 @@ mod status_list_router;
 mod vcs_router;
 mod verifier_router;
 
+pub use config_router::ConfigRouter;
 pub use fed_catalog_router::FedCatalogRouter;
 pub use gaia_router::GaiaRouter;
 pub use gatekeeper_router::GateKeeperRouter;

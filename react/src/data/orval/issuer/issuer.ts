@@ -29,6 +29,7 @@ import type {
   GetCredentialOffer200,
   GetCredentialOfferParams,
   IssuerCredential200,
+  IssuerNonce200,
   IssuerToken200,
   TokenRequest
 } from '.././model';
@@ -326,5 +327,86 @@ export const useIssuerCredential = <TError = unknown,
         TContext
       > => {
       return useMutation(getIssuerCredentialMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Fresh c_nonce for the proof of possession (OID4VCI 1.0 Nonce Endpoint)
+ */
+export type issuerNonceResponse200 = {
+  data: IssuerNonce200
+  status: 200
+}
+    
+export type issuerNonceResponseSuccess = (issuerNonceResponse200) & {
+  headers: Headers;
+};
+;
+
+export type issuerNonceResponse = (issuerNonceResponseSuccess)
+
+export const getIssuerNonceUrl = () => {
+
+
+  
+
+  return `/issuer/nonce`
+}
+
+export const issuerNonce = async ( options?: RequestInit): Promise<issuerNonceResponse> => {
+  
+  return customInstance<issuerNonceResponse>(getIssuerNonceUrl(),
+  {      
+    ...options,
+    method: 'POST'
+    
+    
+  }
+);}
+
+
+
+
+export const getIssuerNonceMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issuerNonce>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof issuerNonce>>, TError,void, TContext> => {
+
+const mutationKey = ['issuerNonce'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof issuerNonce>>, void> = () => {
+          
+
+          return  issuerNonce(requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IssuerNonceMutationResult = NonNullable<Awaited<ReturnType<typeof issuerNonce>>>
+    
+    export type IssuerNonceMutationError = unknown
+
+    /**
+ * @summary Fresh c_nonce for the proof of possession (OID4VCI 1.0 Nonce Endpoint)
+ */
+export const useIssuerNonce = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issuerNonce>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof issuerNonce>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getIssuerNonceMutationOptions(options), queryClient);
     }
     
