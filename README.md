@@ -161,6 +161,9 @@ To run the complete system (Rust Backend + React Frontend), follow these steps:
    cargo run watch -x "run start -e ./static/environment/config/dev/dev_basic_dataspaces_authority.yaml"
    ```
 
+   `setup` writes only the vault secrets that are missing, from their file or, without it, from its
+   `.example`; `setup --overwrite-secrets` writes them all again, losing what was changed at runtime.
+
    The server will start (default port 1500) and serve the frontend at:
    `http://localhost:1500/admin/home`
 
