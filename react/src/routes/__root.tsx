@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
@@ -7,11 +7,9 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/router-devtools";
 import {
   Activity,
   BadgeCheck,
-  Home as HomeIcon,
   Info,
   Loader2,
   ShieldCheck,
@@ -43,6 +41,13 @@ import { LiveProvider, NotificationBell } from "@eunomia/ui/events";
 import { EVENT_INVALIDATIONS, EventTopics, liveEventsUrl } from "@/lib/eventTopics";
 import { useHeimdallDirectory } from "@/hooks/useHeimdallDirectory";
 import { TestCertificateBanner } from "@/components/identity/IdentityCertificate";
+
+// Dev only, as in ds-agent: a production build neither renders nor bundles the router devtools.
+const TanStackRouterDevtools = import.meta.env.PROD
+  ? () => null
+  : lazy(() =>
+      import("@tanstack/router-devtools").then((m) => ({ default: m.TanStackRouterDevtools })),
+    );
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -89,68 +94,31 @@ function AuthenticatedShell({
   const { resolveParticipant } = useHeimdallDirectory();
   const walletActive = import.meta.env.VITE_WALLET_ACTIVE !== "false";
 
-  const navGroups: NavGroup[] = useMemo(() => {
-    const myAreaItems = [
-      ...(walletActive
-        ? [
-            {
-              title: "My Wallet",
-              url: "/admin/wallet/info",
-              section: "/admin/wallet",
-              icon: Wallet,
-            },
-          ]
-        : []),
+  // Grouped as in ds-agent; the logo goes to the overview, so it has no entry of its own.
+  const navGroups: NavGroup[] = useMemo(
+    () => [
       {
-        title: "Events",
-        url: "/admin/events/feed",
-        section: "/admin/events",
-        icon: Activity,
-      },
-      {
-        title: "Settings",
-        url: "/admin/settings",
-        icon: SlidersHorizontal,
-      },
-      {
-        title: "About",
-        url: "/admin/about",
-        icon: Info,
-      },
-    ];
-
-    return [
-      {
-        title: "General",
+        title: "Authority",
         items: [
-          {
-            title: "Overview",
-            url: "/admin/home",
-            icon: HomeIcon,
-          },
-          {
-            title: "Participants",
-            url: "/admin/participants",
-            icon: Users,
-          },
-          {
-            title: "VC Requests",
-            url: "/admin/requests",
-            icon: ShieldCheck,
-          },
-          {
-            title: "Issued VCs",
-            url: "/admin/issued",
-            icon: BadgeCheck,
-          },
+          { title: "Participants", url: "/admin/participants", icon: Users },
+          { title: "VC Requests", url: "/admin/requests", icon: ShieldCheck },
+          { title: "Issued VCs", url: "/admin/issued", icon: BadgeCheck },
         ],
       },
       {
-        title: "My area",
-        items: myAreaItems,
+        title: "Agent",
+        items: [
+          ...(walletActive
+            ? [{ title: "Wallet", url: "/admin/wallet/info", section: "/admin/wallet", icon: Wallet }]
+            : []),
+          { title: "Settings", url: "/admin/settings", icon: SlidersHorizontal },
+          { title: "Events", url: "/admin/events/feed", section: "/admin/events", icon: Activity },
+          { title: "About", url: "/admin/about", icon: Info },
+        ],
       },
-    ];
-  }, [walletActive]);
+    ],
+    [walletActive],
+  );
 
   return (
     <ParticipantDirectoryProvider value={resolveParticipant}>
@@ -158,7 +126,7 @@ function AuthenticatedShell({
         <SidebarProvider>
           <AppShellSidebar
             productName="Heimdall"
-            homeTo="/admin/home"
+            homeTo="/admin/"
             navGroups={navGroups}
             logoOnDark={eunomiaLogoOrangeLight}
             logoOnLight={eunomiaLogoOrangeDark}
@@ -177,7 +145,9 @@ function AuthenticatedShell({
         </SidebarProvider>
         <Toaster richColors />
         <GlobalLoadingIndicator />
-        <TanStackRouterDevtools />
+        <Suspense>
+          <TanStackRouterDevtools />
+        </Suspense>
       </LiveProvider>
     </ParticipantDirectoryProvider>
   );
