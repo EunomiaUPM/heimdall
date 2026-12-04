@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::config::live::HeimdallLive;
+use ymir_config::live::LiveView;
 use crate::config::traits::{Oid4VpServiceTrait, RoleConfigTrait};
 use crate::config::types::{AuthorityRole, Oid4VpService};
 use crate::config::{CoreConfig, CoreConfigTrait};
@@ -36,7 +38,7 @@ use crate::services::vcs_builder::legal_authority::{
 use crate::services::vcs_builder::{EcoAuthorityBuilder, VcBuilderTrait};
 use ::events::EventSinkTrait;
 use std::sync::Arc;
-use ymir_config::traits::{ApiConfigTrait, HostsConfigTrait, WalletConfigTrait};
+use ymir_config::traits::{ApiConfigTrait, HostsConfigTrait, VerifyReqConfigTrait, WalletConfigTrait};
 use ymir_config::types::HostType;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_issuer::oid4vci_1_0;
@@ -60,7 +62,16 @@ impl CoreBuilder {
     ) -> Outcome<Self> {
         // ===== CONFIG DERIVATIONS =====
 
-        let gnap_config = GnapConfig::from(&config);
+        // The runtime config, when the process installed one (heimdall's composition does).
+        let live = HeimdallLive::installed();
+        let mut gnap_config = GnapConfig::from(&config);
+        if let Some(live) = live {
+            gnap_config = gnap_config.with_live_cert(live.view(|l| l.cert.clone()));
+        }
+        let requested_vcs = match live {
+            Some(live) => live.view(|l| l.vcs_requested.clone()),
+            None => LiveView::fixed(config.get_requested_vcs().to_vec()),
+        };
         let issuer_config = oid4vci_1_0::IssuerConfig::from(&config);
 
         // ===== SERVICES =====
@@ -105,6 +116,7 @@ impl CoreBuilder {
             repo,
             core_config,
             events,
+            requested_vcs,
         );
 
         Ok(Self { core })
@@ -116,6 +128,15 @@ impl CoreBuilder {
 }
 
 impl CoreBuilder {
+    /// The file's label settings, read from the runtime config when there is one.
+    fn clh_config(config: &CoreConfig) -> ClearingHouseAuthorityConfig {
+        let clh = ClearingHouseAuthorityConfig::from(config.clone());
+        match HeimdallLive::installed() {
+            Some(live) => clh.with_live_clh(live.view(|l| l.clh_config.clone())),
+            None => clh,
+        }
+    }
+
     fn vc_builder(config: &CoreConfig) -> Arc<dyn VcBuilderTrait> {
         let role = config.get_role();
         match role {
@@ -124,7 +145,7 @@ impl CoreBuilder {
                 Arc::new(LegalAuthorityVcBuilder::new(config))
             }
             AuthorityRole::ClearingHouse => {
-                let config = ClearingHouseAuthorityConfig::from(config.clone());
+                let config = Self::clh_config(config);
                 Arc::new(ClearingHouseAuthorityVcBuilder::new(config))
             }
             AuthorityRole::DataSpaceAuthority => {
@@ -138,7 +159,7 @@ impl CoreBuilder {
                 let dp_config = DataSpaceAuthorityConfig::from(config.clone());
                 let dp = Arc::new(DataSpaceAuthorityVcBuilder::new(dp_config));
 
-                let config = ClearingHouseAuthorityConfig::from(config.clone());
+                let config = Self::clh_config(config);
                 let clh = Arc::new(ClearingHouseAuthorityVcBuilder::new(config));
 
                 Arc::new(EcoAuthorityBuilder::new(legal, dp, clh))

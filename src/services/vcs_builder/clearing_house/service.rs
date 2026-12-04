@@ -24,7 +24,8 @@ use ymir_vc::{VcType, VcTypeConfig};
 
 use super::super::VcBuilderTrait;
 use super::ClearingHouseAuthorityConfig;
-use crate::config::traits::{ClHConfigTrait, RoleConfigTrait};
+// use crate::config::traits::{ClHConfigTrait, RoleConfigTrait};
+use crate::config::traits::RoleConfigTrait;
 use crate::config::types::AuthorityRole;
 use crate::types::need_field_for_vc;
 use ymir_gaiax::vc_types as gx;
@@ -102,14 +103,20 @@ impl VcBuilderTrait for ClearingHouseAuthorityVcBuilder {
             ));
         }
 
+        // One snapshot of the label settings (runtime or file) for the whole credential.
+        let clh = self.config.clh();
         let cred_subj = GxLabelCredSubject {
             id: format!("{}#cs", issuance.credential_id),
-            label_level: (*vc_config.vc_type() == gx::LABEL)
-                .then(|| self.config.get_label_level().to_string()),
-            engine_version: self.config.get_engine_version().to_string(),
-            rules_version: self.config.get_rules_version().to_string(),
+            // label_level: (*vc_config.vc_type() == gx::LABEL)
+            //     .then(|| self.config.get_label_level().to_string()),
+            // engine_version: self.config.get_engine_version().to_string(),
+            // rules_version: self.config.get_rules_version().to_string(),
+            label_level: (*vc_config.vc_type() == gx::LABEL).then(|| clh.label_level.clone()),
+            engine_version: clh.engine_version.clone(),
+            rules_version: clh.rules_version.clone(),
             compliant_credentials,
-            validated_criteria: vec![self.config.get_validated_criteria().to_string()],
+            // validated_criteria: vec![self.config.get_validated_criteria().to_string()],
+            validated_criteria: vec![clh.validated_criteria.clone()],
         };
 
         let credential_subject = serde_json::to_value(&cred_subj)?;

@@ -139,6 +139,133 @@
       }
     },
     "schemas": {
+      "CertificateInfo": {
+        "type": "object",
+        "required": [
+          "subject",
+          "issuer",
+          "fingerprint",
+          "selfSigned",
+          "isTest",
+          "testKept"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "notBefore": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "notAfter": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "SHA-256 of the DER, base64url"
+          },
+          "organizationIdentifier": {
+            "type": "string",
+            "nullable": true,
+            "description": "ETSI EN 319 412-1 legal person identifier"
+          },
+          "selfSigned": {
+            "type": "boolean"
+          },
+          "isTest": {
+            "type": "boolean"
+          },
+          "testKept": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CertificateUpload": {
+        "type": "object",
+        "required": [
+          "certificate",
+          "privateKey"
+        ],
+        "properties": {
+          "certificate": {
+            "type": "string",
+            "description": "PEM certificate"
+          },
+          "privateKey": {
+            "type": "string",
+            "description": "Its PEM private key; never returned"
+          }
+        }
+      },
+      "HeimdallLiveConfig": {
+        "type": "object",
+        "description": "What changes at runtime in heimdall; the rest of the config needs a restart.",
+        "required": [
+          "cert",
+          "vcs_requested"
+        ],
+        "properties": {
+          "cert": {
+            "type": "object",
+            "properties": {
+              "is_cert_allowed": {
+                "type": "boolean"
+              },
+              "auto_approve_cert": {
+                "type": "boolean"
+              }
+            }
+          },
+          "vcs_requested": {
+            "type": "array",
+            "items": {},
+            "description": "Credentials asked to participants, as verify_req_config.vcs_requested"
+          },
+          "clh_config": {
+            "type": "object",
+            "nullable": true,
+            "description": "What the label says, as issue_config.clh_config; null when this role issues no label"
+          }
+        }
+      },
+      "HeimdallLiveConfigView": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/HeimdallLiveConfig"
+          },
+          "version": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Null while the values are still the config file's"
+          }
+        }
+      },
+      "HeimdallLiveConfigEdit": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/HeimdallLiveConfig"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Version it replaces; absent or null the first time"
+          }
+        }
+      },
       "IssuedVcDto": {
         "type": "object",
         "properties": {
@@ -1092,6 +1219,193 @@
     }
   },
   "paths": {
+    "/keystore/identity/certificate": {
+      "get": {
+        "operationId": "getIdentityCertificate",
+        "summary": "The certificate heimdall uses",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Subject, issuer, validity, fingerprint and whether it is one of the example certificates of the repos. Root only.",
+        "responses": {
+          "200": {
+            "description": "The certificate in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putIdentityCertificate",
+        "summary": "Replace the certificate and its private key",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Both in PEM. Heimdall checks that the certificate holds this key and is valid now, writes them where the boot loaded the old ones (VAULT_APP_CERT, VAULT_APP_PRIV_KEY) and records the change as the system parameter /identity/certificate; on its audit event the wallet gets a new key and a DID over it. Root only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The certificate in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          },
+          "400": {
+            "description": "Not valid, or the certificate is not of this key"
+          }
+        }
+      }
+    },
+    "/keystore/identity/certificate/keep-test": {
+      "post": {
+        "operationId": "keepTestCertificate",
+        "summary": "Keep the test certificate",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The console stops asking to replace it. Root only.",
+        "responses": {
+          "200": {
+            "description": "The certificate in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          }
+        }
+      }
+    },
+    "/keystore/live": {
+      "get": {
+        "operationId": "getRuntimeConfig",
+        "summary": "Settings that change without a restart",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The values in use and, once saved, their version. Saved as the system parameter /config/live of the keystore; until then, the config file's. Root only. The keystore also serves the agent's own parameters and secrets under /keystore/system/parameters and /keystore/system/secrets (root only).",
+        "responses": {
+          "200": {
+            "description": "The runtime settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeimdallLiveConfigView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putRuntimeConfig",
+        "summary": "Change the settings that apply without a restart",
+        "tags": [
+          "Keystore"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The whole value is validated, saved (audited) and applied at once. expectedVersion is the version it replaces, absent the first time. Root only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeimdallLiveConfigEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The runtime settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeimdallLiveConfigView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          },
+          "400": {
+            "description": "Not valid, or expectedVersion is not the saved one (changed meanwhile)"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "getHealth",

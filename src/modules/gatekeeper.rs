@@ -130,7 +130,8 @@ pub trait GatekeeperModule:
                     grant_request.interact,
                     grant_request.client,
                 )?;
-                let vcs = self.config().get_requested_vcs().to_vec();
+                // let vcs = self.config().get_requested_vcs().to_vec();
+                let vcs = self.requested_vcs();
                 let verification = self.verifier().build_vp_plan(&grant.id, &vcs)?;
 
                 let ver_model = self.repo().recv_verification().create(verification).await?;

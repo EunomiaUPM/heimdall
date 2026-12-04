@@ -16,6 +16,8 @@
  */
 
 use crate::config::CoreConfigTrait;
+use ymir_config::live::LiveView;
+use ymir_vc::VcRequirement;
 use crate::modules::{
     ApproverModule, FedCatalogModule, GaiaModule, GatekeeperModule, IssuerModule, OrchestratorTrait,
     ParticipantModule, StatusListModule, VerifierModule,
@@ -43,6 +45,7 @@ pub struct Core {
     repo: Arc<dyn RepoTrait>,
     config: Arc<dyn CoreConfigTrait>,
     events: Arc<dyn EventsTrait>,
+    requested_vcs: LiveView<Vec<VcRequirement>>,
 }
 
 impl Core {
@@ -55,6 +58,7 @@ impl Core {
         repo: Arc<dyn RepoTrait>,
         config: Arc<dyn CoreConfigTrait>,
         events: Arc<dyn EventsTrait>,
+        requested_vcs: LiveView<Vec<VcRequirement>>,
     ) -> Self {
         Self {
             wallet,
@@ -65,6 +69,7 @@ impl Core {
             repo,
             config,
             events,
+            requested_vcs,
         }
     }
 }
@@ -114,6 +119,9 @@ impl HasEvents for Core {
 impl HasConfig for Core {
     fn config(&self) -> Arc<dyn CoreConfigTrait> {
         self.config.clone()
+    }
+    fn requested_vcs(&self) -> Vec<VcRequirement> {
+        self.requested_vcs.get()
     }
 }
 

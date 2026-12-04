@@ -66,7 +66,8 @@ pub trait GaiaModule:
         }
         let vp = Jwt::<VpPayload>::parse(vp_token)?;
         let claimed = vp.kid()?.did().id().to_string();
-        let requested = self.config().get_requested_vcs().to_vec();
+        // let requested = self.config().get_requested_vcs().to_vec();
+        let requested = self.requested_vcs();
         let own = self.wallet().get_identity().read().await.did().id().to_string();
 
         let mut grant = self

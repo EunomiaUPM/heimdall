@@ -21,6 +21,7 @@ use crate::services::repo::RepoTrait;
 use crate::services::vcs_builder::VcBuilderTrait;
 use std::sync::Arc;
 use crate::config::CoreConfigTrait;
+use ymir_vc::VcRequirement;
 
 pub trait HasRepo {
     fn repo(&self) -> Arc<dyn RepoTrait>;
@@ -36,6 +37,8 @@ pub trait HasVcBuilder {
 
 pub trait HasConfig {
     fn config(&self) -> Arc<dyn CoreConfigTrait>;
+    /// The credentials asked to participants: the runtime ones, else the file's.
+    fn requested_vcs(&self) -> Vec<VcRequirement>;
 }
 
 pub trait HasEvents {

@@ -16,7 +16,8 @@
  */
 
 use ymir_config::traits::{ApiConfigTrait, HostsConfigTrait, VerifyReqConfigTrait};
-use ymir_config::types::CommonHostsConfig;
+use ymir_config::live::LiveView;
+use ymir_config::types::{CertConfig, CommonHostsConfig};
 
 use crate::config::traits::RoleConfigTrait;
 use crate::config::types::AuthorityRole;
@@ -26,8 +27,10 @@ pub struct GnapConfig {
     hosts: CommonHostsConfig,
     role: AuthorityRole,
     api_path: String,
-    is_cert_allowed: bool,
-    auto_approve_cert: bool,
+    // is_cert_allowed: bool,
+    // auto_approve_cert: bool,
+    /// The file's, or the runtime one.
+    cert: LiveView<CertConfig>,
 }
 
 impl From<&CoreConfig> for GnapConfig {
@@ -36,8 +39,9 @@ impl From<&CoreConfig> for GnapConfig {
             hosts: config.hosts().clone(),
             role: config.get_role().clone(),
             api_path: config.get_api_version(),
-            is_cert_allowed: config.is_cert_allowed(),
-            auto_approve_cert: config.auto_approve_cert(),
+            // is_cert_allowed: config.is_cert_allowed(),
+            // auto_approve_cert: config.auto_approve_cert(),
+            cert: LiveView::fixed(config.verify_req_config().cert.clone()),
         }
     }
 }
@@ -59,9 +63,14 @@ impl GnapConfig {
         self.api_path.clone()
     }
     pub fn is_cert_allowed(&self) -> bool {
-        self.is_cert_allowed
+        self.cert.get().is_cert_allowed
     }
     pub fn auto_approve_cert(&self) -> bool {
-        self.auto_approve_cert
+        self.cert.get().auto_approve_cert
+    }
+    /// Reads the certificate settings from the runtime config.
+    pub fn with_live_cert(mut self, cert: LiveView<CertConfig>) -> Self {
+        self.cert = cert;
+        self
     }
 }
