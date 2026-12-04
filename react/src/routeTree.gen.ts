@@ -14,7 +14,6 @@ import { Route as rootRoute } from './routes/__root'
 import { Route as SettingsImport } from './routes/settings'
 import { Route as LoginImport } from './routes/login'
 import { Route as HomeImport } from './routes/home'
-import { Route as AboutImport } from './routes/about'
 import { Route as WalletRouteImport } from './routes/wallet/route'
 import { Route as RequestsRouteImport } from './routes/requests/route'
 import { Route as ParticipantsRouteImport } from './routes/participants/route'
@@ -56,12 +55,6 @@ const LoginRoute = LoginImport.update({
 const HomeRoute = HomeImport.update({
   id: '/home',
   path: '/home',
-  getParentRoute: () => rootRoute,
-} as any)
-
-const AboutRoute = AboutImport.update({
-  id: '/about',
-  path: '/about',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -248,13 +241,6 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
-      parentRoute: typeof rootRoute
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutImport
       parentRoute: typeof rootRoute
     }
     '/home': {
@@ -492,7 +478,6 @@ export interface FileRoutesByFullPath {
   '/participants': typeof ParticipantsRouteRouteWithChildren
   '/requests': typeof RequestsRouteRouteWithChildren
   '/wallet': typeof WalletRouteRouteWithChildren
-  '/about': typeof AboutRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
@@ -517,7 +502,6 @@ export interface FileRoutesByFullPath {
 
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
@@ -548,7 +532,6 @@ export interface FileRoutesById {
   '/participants': typeof ParticipantsRouteRouteWithChildren
   '/requests': typeof RequestsRouteRouteWithChildren
   '/wallet': typeof WalletRouteRouteWithChildren
-  '/about': typeof AboutRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
@@ -580,7 +563,6 @@ export interface FileRouteTypes {
     | '/participants'
     | '/requests'
     | '/wallet'
-    | '/about'
     | '/home'
     | '/login'
     | '/settings'
@@ -604,7 +586,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
     | '/home'
     | '/login'
     | '/settings'
@@ -633,7 +614,6 @@ export interface FileRouteTypes {
     | '/participants'
     | '/requests'
     | '/wallet'
-    | '/about'
     | '/home'
     | '/login'
     | '/settings'
@@ -664,7 +644,6 @@ export interface RootRouteChildren {
   ParticipantsRouteRoute: typeof ParticipantsRouteRouteWithChildren
   RequestsRouteRoute: typeof RequestsRouteRouteWithChildren
   WalletRouteRoute: typeof WalletRouteRouteWithChildren
-  AboutRoute: typeof AboutRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
   SettingsRoute: typeof SettingsRoute
@@ -677,7 +656,6 @@ const rootRouteChildren: RootRouteChildren = {
   ParticipantsRouteRoute: ParticipantsRouteRouteWithChildren,
   RequestsRouteRoute: RequestsRouteRouteWithChildren,
   WalletRouteRoute: WalletRouteRouteWithChildren,
-  AboutRoute: AboutRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
   SettingsRoute: SettingsRoute,
@@ -699,7 +677,6 @@ export const routeTree = rootRoute
         "/participants",
         "/requests",
         "/wallet",
-        "/about",
         "/home",
         "/login",
         "/settings"
@@ -749,9 +726,6 @@ export const routeTree = rootRoute
         "/wallet/oidc4vp",
         "/wallet/"
       ]
-    },
-    "/about": {
-      "filePath": "about.tsx"
     },
     "/home": {
       "filePath": "home.tsx"

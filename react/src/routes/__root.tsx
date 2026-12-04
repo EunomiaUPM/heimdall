@@ -10,7 +10,6 @@ import {
 import {
   Activity,
   BadgeCheck,
-  Info,
   Loader2,
   ShieldCheck,
   SlidersHorizontal,
@@ -113,7 +112,6 @@ function AuthenticatedShell({
             : []),
           { title: "Settings", url: "/admin/settings", icon: SlidersHorizontal },
           { title: "Events", url: "/admin/events/feed", section: "/admin/events", icon: Activity },
-          { title: "About", url: "/admin/about", icon: Info },
         ],
       },
     ],
