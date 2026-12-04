@@ -25,7 +25,7 @@ const Settings = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = () =>
     customInstance<{ status: number; data: LiveView }>(URL, { method: "GET" })
       .then((res) => {
         if (res.status !== 200) {
@@ -36,9 +36,13 @@ const Settings = () => {
         setText(JSON.stringify(res.data.value, null, 2));
       })
       .catch(() => setError("The settings could not be read"));
+
+  useEffect(() => {
+    load();
   }, []);
 
-  const save = async () => {
+  /** Saves over `expectedVersion` (the one loaded, unless saving over a newer one). */
+  const save = async (expectedVersion: number | null = view?.version ?? null) => {
     let value: unknown;
     try {
       value = JSON.parse(text);
@@ -50,7 +54,7 @@ const Settings = () => {
     try {
       const res = await customInstance<{ status: number; data: unknown }>(URL, {
         method: "PUT",
-        data: { value, expectedVersion: view?.version ?? null },
+        data: { value, expectedVersion },
       });
       if (res.status < 200 || res.status >= 300) {
         const body = (res.data ?? {}) as { details?: string | null; message?: string | null };
@@ -61,7 +65,23 @@ const Settings = () => {
       setText(JSON.stringify(saved.value, null, 2));
       toast.success(`Settings saved (version ${saved.version})`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The settings were not saved");
+      const message = err instanceof Error ? err.message : "";
+      if (/changed meanwhile/i.test(message)) {
+        toast.error("It changed meanwhile", {
+          description: "Someone saved it after you opened it.",
+          duration: 20000,
+          action: {
+            label: "Save anyway",
+            onClick: async () => {
+              const res = await customInstance<{ status: number; data: LiveView }>(URL, { method: "GET" });
+              if (res.status === 200) save(res.data.version);
+            },
+          },
+          cancel: { label: "Reload", onClick: () => load() },
+        });
+      } else {
+        toast.error(message || "The settings were not saved");
+      }
     } finally {
       setIsSaving(false);
     }
@@ -96,7 +116,7 @@ const Settings = () => {
                     <RotateCcw className="mr-1 h-3.5 w-3.5" />
                     Undo
                   </Button>
-                  <Button size="sm" disabled={!changed || isSaving} onClick={save}>
+                  <Button size="sm" disabled={!changed || isSaving} onClick={() => save()}>
                     <Save className="mr-1 h-3.5 w-3.5" />
                     Save
                   </Button>
