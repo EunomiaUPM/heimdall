@@ -25,7 +25,7 @@ use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use ymir_boot::BootstrapServiceTrait;
 use ymir_config::traits::ApiConfigTrait;
 use ymir_core::errors::Outcome;
-use ymir_keystore::{IDENTITY_KEY, KeystoreListener, KeystoreModule, LiveConfig, anchors_listener, load_anchors};
+use ymir_keystore::{IDENTITY_KEY, KeystoreListener, KeystoreModule, LiveConfig, TrustListWorker, anchors_listeners, load_anchors};
 use ymir_trust::{CertTrust, ChainValidator, LiveAnchors};
 use ymir_wallet_client::HasWallet;
 use ymir_module_loader::root_context::RootContext;
@@ -90,7 +90,7 @@ impl BootstrapServiceTrait for HeimdallBoot {
         let live = HeimdallLive::install(
             LiveConfig::saved_or(&*parameters, HeimdallLive::validate, from_file).await,
         );
-        // Trust anchors from the system parameter `/trust/anchors`, reloaded when it changes.
+        // Trust anchors: `/trust/anchors` (by hand) and `/trust/eu-list` (the EU lists), reloaded on change.
         let anchors = Arc::new(LiveAnchors::default());
         if let Err(e) = load_anchors(&*parameters, &anchors).await {
             tracing::warn!(error = %e, "Trust anchors not read; none for now");
@@ -115,7 +115,14 @@ impl BootstrapServiceTrait for HeimdallBoot {
             // .with_identity()
             .with_identity_trust(trust)
             .with_listener(rebind)
-            .with_listener(anchors_listener(events.event_bus(), parameters, anchors));
+            .with_trust_list(TrustListWorker::new(
+                events.event_bus(),
+                parameters.clone(),
+                live.view(|l| l.trust_list.clone()),
+            ));
+        let keystore = anchors_listeners(events.event_bus(), parameters, anchors)
+            .into_iter()
+            .fold(keystore, KeystoreModule::with_listener);
         let live = LiveConfig::new(live, keystore.parameter_store(), HeimdallLive::validate);
         let keystore = keystore
             .with_routes(ymir_keystore::routes::live::PREFIX, live.router())

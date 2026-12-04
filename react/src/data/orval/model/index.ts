@@ -51,6 +51,7 @@ export * from './heimdallLiveConfigCert';
 export * from './heimdallLiveConfigCertMode';
 export * from './heimdallLiveConfigClhConfig';
 export * from './heimdallLiveConfigEdit';
+export * from './heimdallLiveConfigTrustList';
 export * from './heimdallLiveConfigView';
 export * from './issuanceDto.ts';
 export * from './issuanceDto';
