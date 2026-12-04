@@ -25,7 +25,8 @@ use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use ymir_boot::BootstrapServiceTrait;
 use ymir_config::traits::ApiConfigTrait;
 use ymir_core::errors::Outcome;
-use ymir_keystore::{KeystoreModule, LiveConfig};
+use ymir_keystore::{IDENTITY_KEY, KeystoreListener, KeystoreModule, LiveConfig};
+use ymir_wallet_client::HasWallet;
 use ymir_module_loader::root_context::RootContext;
 use ymir_module_loader::service_composer::ServiceComposer;
 
@@ -92,10 +93,19 @@ impl BootstrapServiceTrait for HeimdallBoot {
                 .await?
                 .build(),
         );
+        // When the certificate changes (`{api}/keystore/identity`), the wallet takes the new key.
+        let wallet = core.wallet();
+        let rebind = KeystoreListener::new("identity-rebind", events.event_bus(), IDENTITY_KEY, move || {
+            let wallet = wallet.clone();
+            async move { wallet.rebind_identity().await }
+        });
         let ctx = PlaneContext::new(core, config.get_api_version(), root.validator.clone());
         // The agent's own parameters and secrets (heimdall has no per-user ones) and, under
         // `{api}/keystore/live`, the runtime config.
-        let keystore = KeystoreModule::compose(config, root, sink).system_only();
+        let keystore = KeystoreModule::compose(config, root, sink)
+            .system_only()
+            .with_identity()
+            .with_listener(rebind);
         let live = LiveConfig::new(live, keystore.parameter_store(), HeimdallLive::validate);
         let keystore = keystore.with_routes(ymir_keystore::routes::live::PREFIX, live.router());
         Ok(ServiceComposer::new()

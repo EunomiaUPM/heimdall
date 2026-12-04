@@ -11,6 +11,7 @@ import {
   customInstance,
 } from "@eunomia/ui";
 import { RotateCcw, Save } from "lucide-react";
+import { IdentityCertificateCard } from "@/components/identity/IdentityCertificate";
 
 /** What `GET /keystore/live` answers: the values in use and, once saved, their version. */
 type LiveView = { value: Record<string, unknown>; version: number | null };
@@ -74,6 +75,7 @@ const Settings = () => {
         title="Settings"
         description="What changes at once, without a restart: certificates in GNAP, the credentials asked to participants and what the label says. The rest of the configuration needs one."
       />
+      <IdentityCertificateCard />
       <Card>
         <CardContent className="space-y-3 pt-6">
           {error ? (

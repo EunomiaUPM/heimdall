@@ -42,6 +42,7 @@ import {
 import { LiveProvider, NotificationBell } from "@eunomia/ui/events";
 import { EVENT_INVALIDATIONS, EventTopics, liveEventsUrl } from "@/lib/eventTopics";
 import { useHeimdallDirectory } from "@/hooks/useHeimdallDirectory";
+import { TestCertificateBanner } from "@/components/identity/IdentityCertificate";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -169,6 +170,7 @@ function AuthenticatedShell({
               rightActionsSlot={<NotificationBell topics={EventTopics} feedTo="/events/feed" />}
             />
             <div className="flex flex-1 flex-col gap-4 p-8 items-start justify-start w-full h-full min-w-0">
+              <TestCertificateBanner />
               <Outlet />
             </div>
           </SidebarInset>
