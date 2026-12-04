@@ -1401,10 +1401,7 @@
             "description": "Not root"
           },
           "400": {
-            "description": "Not valid"
-          },
-          "409": {
-            "description": "Changed meanwhile (stale expectedVersion)"
+            "description": "Not valid, or expectedVersion is not the saved one (changed meanwhile)"
           }
         }
       }
