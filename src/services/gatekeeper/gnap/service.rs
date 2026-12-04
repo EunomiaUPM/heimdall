@@ -270,8 +270,9 @@ impl GateKeeperTrait for GnapGateKeeperService {
         Ok(())
     }
 
-    /// A client certificate has to reach a trust anchor in strict mode; in light mode it is only
-    /// logged. The issuance takes its numbers from this same certificate.
+    /// In strict mode a client certificate has to reach a trust anchor and be an EU qualified one
+    /// of an organisation (seal or representative); in light mode it is only logged. The issuance
+    /// takes its numbers from this same certificate.
     async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<()> {
         let KeyMaterial::Cert { cert } = &grant_request.client.key.material else {
             return Ok(());
@@ -280,13 +281,22 @@ impl GateKeeperTrait for GnapGateKeeperService {
             return Ok(());
         };
         let chain = Certificate::chain_from_pem(cert)?;
-        match (trust.check(&chain).await, self.config.cert_mode()) {
+        let checked = trust
+            .check(&chain)
+            .await
+            .and_then(|d| d.require_qualified_organisation().map(|_| d));
+        match (checked, self.config.cert_mode()) {
             (Ok(decision), _) => {
-                info!(subject = %decision.subject, anchor = %decision.anchor, "Client certificate trusted");
+                info!(
+                    subject = %decision.subject,
+                    anchor = %decision.anchor,
+                    qc_types = ?decision.profile.qc_types,
+                    "Client certificate trusted"
+                );
                 Ok(())
             }
             (Err(e), TrustMode::Light) => {
-                warn!(reason = %e.reason(), "Client certificate reaches no trust anchor (light mode: accepted)");
+                warn!(reason = %e.reason(), "Client certificate not trusted (light mode: accepted)");
                 Ok(())
             }
             (Err(e), TrustMode::Strict) => Err(Errors::forbidden(

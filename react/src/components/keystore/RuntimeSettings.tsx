@@ -187,7 +187,7 @@ export const RuntimeSettings = () => {
                 checked={draft.cert.mode === "strict"}
                 disabled={!draft.cert.is_cert_allowed}
                 label="Strict: only from a trust anchor"
-                hint="Its chain has to reach a trust anchor (the EU trusted lists below, or /trust/anchors in Keystore → Parameters). Otherwise any certificate within its dates is accepted and the chain is only logged."
+                hint="An EU qualified certificate of an organisation (seal or representative) whose chain reaches a trust anchor: the EU trusted lists below, or /trust/anchors in Keystore → Parameters. Otherwise any certificate within its dates is accepted and why it is not trusted is only logged."
                 onChange={(on) => set("cert", { ...draft.cert, mode: on ? "strict" : "light" })}
               />
             </Section>
