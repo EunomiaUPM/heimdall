@@ -76,6 +76,7 @@ pub trait GatekeeperModule:
         headers: &HeaderMap,
     ) -> Outcome<GrantResponse> {
         let grant_request = self.gatekeeper().validate_grant(&payload, &headers)?;
+        self.gatekeeper().check_cert(&grant_request).await?;
         let response = self
             .gatekeeper()
             .manage_grant(grant_request.interact.as_ref())?;

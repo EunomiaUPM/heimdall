@@ -22,7 +22,7 @@ type ClhConfig = {
 
 /** What changes at runtime in heimdall (`HeimdallLive`). */
 type HeimdallLive = {
-  cert: { is_cert_allowed: boolean; auto_approve_cert: boolean };
+  cert: { is_cert_allowed: boolean; auto_approve_cert: boolean; mode?: "light" | "strict" };
   vcs_requested: VcRequirement[];
   clh_config: ClhConfig | null;
 };
@@ -156,7 +156,7 @@ export const RuntimeSettings = () => {
                 label="Accept a certificate"
                 hint="A client may identify itself with its X.509 certificate."
                 onChange={(on) =>
-                  set("cert", { is_cert_allowed: on, auto_approve_cert: on && draft.cert.auto_approve_cert })
+                  set("cert", { ...draft.cert, is_cert_allowed: on, auto_approve_cert: on && draft.cert.auto_approve_cert })
                 }
               />
               <Toggle
@@ -165,6 +165,13 @@ export const RuntimeSettings = () => {
                 label="Approve it without an operator"
                 hint="Otherwise the grant waits in VC Requests."
                 onChange={(on) => set("cert", { ...draft.cert, auto_approve_cert: on })}
+              />
+              <Toggle
+                checked={draft.cert.mode === "strict"}
+                disabled={!draft.cert.is_cert_allowed}
+                label="Strict: only from a trust anchor"
+                hint="Its chain has to reach a trust anchor (Keystore → Parameters, /trust/anchors). Otherwise any certificate within its dates is accepted and the chain is only logged."
+                onChange={(on) => set("cert", { ...draft.cert, mode: on ? "strict" : "light" })}
               />
             </Section>
 

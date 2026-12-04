@@ -24,6 +24,10 @@ export type CertificateInfo = {
   organizationIdentifier: string | null;
   selfSigned: boolean;
   isTest: boolean;
+  /** The trust anchor its chain reaches. */
+  trustedBy?: string;
+  /** Why its chain reaches no trust anchor. */
+  untrusted?: string;
   testKept: boolean;
 };
 
@@ -172,6 +176,8 @@ export const IdentityCertificateCard = () => {
           <p className="text-sm font-semibold">Certificate</p>
           {info.isTest && <Badge variant="outline">test certificate</Badge>}
           {info.selfSigned && <Badge variant="outline">self-signed</Badge>}
+          {info.trustedBy && <Badge variant="default">trusted</Badge>}
+          {info.untrusted && <Badge variant="outline">not from a trust anchor</Badge>}
         </div>
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
           <Upload className="mr-1 h-3.5 w-3.5" />
@@ -183,6 +189,8 @@ export const IdentityCertificateCard = () => {
         Issued by {info.issuer} · valid until {until}
         {info.organizationIdentifier ? ` · ${info.organizationIdentifier}` : ""}
       </p>
+      {info.trustedBy && <p className="text-xs text-muted-foreground">Trust anchor: {info.trustedBy}</p>}
+      {info.untrusted && <p className="text-xs text-muted-foreground">Not trusted: {info.untrusted}</p>}
       <CertificateUploadDialog open={open} onClose={() => setOpen(false)} onDone={setInfo} />
     </div>
   );

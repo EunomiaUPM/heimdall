@@ -544,6 +544,14 @@
           },
           "testKept": {
             "type": "boolean"
+          },
+          "trustedBy": {
+            "type": "string",
+            "description": "The trust anchor the certificate chain reaches (/trust/anchors); absent when it reaches none"
+          },
+          "untrusted": {
+            "type": "string",
+            "description": "Why the certificate chain reaches no trust anchor"
           }
         }
       },
@@ -580,6 +588,12 @@
               },
               "auto_approve_cert": {
                 "type": "boolean"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["light", "strict"],
+                "default": "light",
+                "description": "light: dates only, the chain is only logged; strict: the chain has to reach a trust anchor (system parameter /trust/anchors)"
               }
             }
           },

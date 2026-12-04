@@ -45,6 +45,8 @@ pub trait GateKeeperTrait: Send + Sync + 'static {
         payload: &Bytes,
         headers: &HeaderMap,
     ) -> Outcome<()>;
+    /// Whether a client certificate is trusted, by the mode of the runtime config.
+    async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<()>;
     fn manage_grant(&self, interact: Option<&InteractRequest>) -> Outcome<GrantResponseManager>;
     async fn finish_interaction(
         &self,

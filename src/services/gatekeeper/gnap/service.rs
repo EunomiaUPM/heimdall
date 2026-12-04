@@ -18,10 +18,12 @@
 use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
-use tracing::info;
+use std::sync::Arc;
+
+use tracing::{info, warn};
 use ymir_crypto::capabilities::HttpSig;
 use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::HostType;
+use ymir_config::types::{HostType, TrustMode};
 use ymir_data::entities::received::{grant, interaction};
 use ymir_data::entities::shared::participant;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
@@ -41,6 +43,7 @@ use ymir_vc::Rejection;
 use ymir_http::routes::base;
 use ymir_core::utils::{create_opaque_token, http_client, json_headers, trim_4_base};
 use ymir_http::extract::extract_gnap_token;
+use ymir_trust::CertTrust;
 
 use super::GnapConfig;
 use crate::http::routes::gate;
@@ -49,11 +52,18 @@ use crate::types::GrantResponseManager;
 
 pub struct GnapGateKeeperService {
     config: GnapConfig,
+    /// Checks the chain of a client certificate; without it, only its dates are.
+    trust: Option<Arc<dyn CertTrust>>,
 }
 
 impl GnapGateKeeperService {
     pub fn new(config: GnapConfig) -> Self {
-        GnapGateKeeperService { config }
+        GnapGateKeeperService { config, trust: None }
+    }
+
+    pub fn with_trust(mut self, trust: Arc<dyn CertTrust>) -> Self {
+        self.trust = Some(trust);
+        self
     }
 }
 
@@ -258,6 +268,32 @@ impl GateKeeperTrait for GnapGateKeeperService {
         }
 
         Ok(())
+    }
+
+    /// A client certificate has to reach a trust anchor in strict mode; in light mode it is only
+    /// logged. The issuance takes its numbers from this same certificate.
+    async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<()> {
+        let KeyMaterial::Cert { cert } = &grant_request.client.key.material else {
+            return Ok(());
+        };
+        let Some(trust) = &self.trust else {
+            return Ok(());
+        };
+        let chain = Certificate::chain_from_pem(cert)?;
+        match (trust.check(&chain).await, self.config.cert_mode()) {
+            (Ok(decision), _) => {
+                info!(subject = %decision.subject, anchor = %decision.anchor, "Client certificate trusted");
+                Ok(())
+            }
+            (Err(e), TrustMode::Light) => {
+                warn!(reason = %e.reason(), "Client certificate reaches no trust anchor (light mode: accepted)");
+                Ok(())
+            }
+            (Err(e), TrustMode::Strict) => Err(Errors::forbidden(
+                format!("Client certificate not trusted: {}", e.reason()),
+                None,
+            )),
+        }
     }
 
     fn manage_grant(&self, interact: Option<&InteractRequest>) -> Outcome<GrantResponseManager> {

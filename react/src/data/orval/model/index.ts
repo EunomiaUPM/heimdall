@@ -48,6 +48,7 @@ export * from './grantStatus';
 export * from './heimdallConfig';
 export * from './heimdallLiveConfig';
 export * from './heimdallLiveConfigCert';
+export * from './heimdallLiveConfigCertMode';
 export * from './heimdallLiveConfigClhConfig';
 export * from './heimdallLiveConfigEdit';
 export * from './heimdallLiveConfigView';
