@@ -42,7 +42,7 @@ impl FromStr for AuthorityRole {
             "DataSpaceAuthority" => Ok(Self::DataSpaceAuthority),
             "DataspaceAuthority" => Ok(Self::DataSpaceAuthority),
             "EcoAuthority" => Ok(Self::EcoAuthority),
-            _ => Err(Errors::parse("Invalid Authority Role", None)),
+            _ => Err(Errors::parse("Invalid Authority Role")),
         }
     }
 }

@@ -47,7 +47,6 @@ pub trait ApproverModule: HasRepo + HasGateKeeper + HasEvents + Send + Sync + 's
             grant.ended_at = Some(Utc::now());
             Err(Errors::crazy(
                 "Petition rejected due to internal decisions",
-                None,
             ))
         };
         let grant = self.repo().recv_grant().update(grant).await?;

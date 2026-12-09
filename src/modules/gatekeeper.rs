@@ -83,7 +83,6 @@ pub trait GatekeeperModule:
                 self.events().certificate("refused", &notice).await;
                 return Err(Errors::forbidden(
                     format!("Client certificate not trusted: {}", notice.reason),
-                    None,
                 ));
             }
             CertCheck::None | CertCheck::Trusted => {}

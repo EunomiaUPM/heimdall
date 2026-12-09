@@ -175,7 +175,7 @@ impl CoreBuilder {
     ) -> Outcome<Arc<dyn WalletTrait>> {
         let services = Self::authority_services(config);
         match config.get_wallet() {
-            WalletInstance::WaltId => Err(Errors::not_impl("Waltid is a legacy option", None)),
+            WalletInstance::WaltId => Err(Errors::not_impl("Waltid is a legacy option")),
             WalletInstance::Fafnir => {
                 let fafnir_config = FafnirConfig::from(config);
                 let fafnir = FafnirService::new(fafnir_config, vault.clone(), services).await?;

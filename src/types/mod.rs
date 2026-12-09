@@ -27,7 +27,6 @@ pub fn need_field_for_vc<T>(opt: Option<T>) -> Outcome<T> {
     opt.ok_or_else(|| {
         Errors::unauthorized(
             "The authentication process is insufficient to receive this credential",
-            None,
         )
     })
 }

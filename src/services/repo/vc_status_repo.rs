@@ -105,7 +105,7 @@ impl VcStatusRepoTrait for VcStatusPostgresRepo {
                 Err(e) => return Err(db_err(e)),
             }
         }
-        Err(Errors::db("Unable to allocate a status list index", None))
+        Err(Errors::db("Unable to allocate a status list index"))
     }
 
     async fn get_all(&self) -> Outcome<Vec<Model>> {
@@ -123,7 +123,7 @@ impl VcStatusRepoTrait for VcStatusPostgresRepo {
             .await
             .map_err(db_err)?
             .ok_or_else(|| {
-                Errors::missing_resource(issuance_id, "No issued credential for this id", None)
+                Errors::missing_resource(issuance_id, "No issued credential for this id")
             })
     }
 
@@ -164,5 +164,5 @@ impl VcStatusRepoTrait for VcStatusPostgresRepo {
 }
 
 fn db_err(e: DbErr) -> Errors {
-    Errors::db("Error accessing vc_status", Some(Box::new(e)))
+    Errors::db("Error accessing vc_status").with_source(e)
 }

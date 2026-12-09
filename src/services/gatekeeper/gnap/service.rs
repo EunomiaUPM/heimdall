@@ -75,7 +75,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
             Errors::format(
                 BadFormat::Received,
                 "Missing field class_id (used for nick) in the petition",
-                None,
             )
         })?;
 
@@ -99,7 +98,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
             Errors::format(
                 BadFormat::Received,
                 "Petition malformed, interact field expected",
-                None,
             )
         })?;
 
@@ -107,7 +105,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
             Errors::format(
                 BadFormat::Received,
                 "Petition malformed. Expected inclusion of finish indicator in request",
-                None,
             )
         })?;
 
@@ -115,7 +112,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
             FinishMethod::Other(other) => {
                 return Err(Errors::not_impl(
                     format!("Interact method {other} not supported"),
-                    None,
                 ))
             }
             supported => supported,
@@ -125,14 +121,12 @@ impl GateKeeperTrait for GnapGateKeeperService {
             Errors::format(
                 BadFormat::Received,
                 "Petition malformed. Expected inclusion of a callback uri in request",
-                None,
             )
         })?;
 
         if let Some(HashMethod::Other(other)) = &finish.hash_method {
             return Err(Errors::not_impl(
                 format!("Unsupported hash method {other}"),
-                None,
             ));
         }
 
@@ -188,7 +182,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
             other => {
                 return Err(Errors::not_impl(
                     format!("Proof method {} not implemented", other),
-                    None,
                 ))
             }
         }
@@ -253,7 +246,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
                     "Interact reference '{}' does not match '{}'",
                     ref_body.interact_ref, interaction.interact_ref
                 ),
-                None,
             ));
         }
 
@@ -264,7 +256,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
                     "Token '{}' does not match '{}'",
                     token, interaction.continuation_token
                 ),
-                None,
             ));
         }
 
@@ -337,7 +328,6 @@ impl GateKeeperTrait for GnapGateKeeperService {
             }
             _ if !self.config.is_cert_allowed() => Err(Errors::forbidden(
                 "Certificate-only grants are not allowed by this Authority",
-                None,
             )),
             _ if self.config.auto_approve_cert() => Ok(GrantResponseManager::Approved),
             _ => Ok(GrantResponseManager::Processing),
