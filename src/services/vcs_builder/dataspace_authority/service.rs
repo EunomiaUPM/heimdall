@@ -51,7 +51,6 @@ impl VcBuilderTrait for DataSpaceAuthorityVcBuilder {
         if !role.available_credentials().contains(vc_config.vc_type()) {
             return Err(Errors::unauthorized(
                 format!("As a {} we cannot issue {}", role, vc_config),
-                None,
             ));
         }
 

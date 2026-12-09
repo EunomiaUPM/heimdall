@@ -71,7 +71,6 @@ impl VcBuilderTrait for EcoAuthorityBuilder {
         } else {
             Err(Errors::unauthorized(
                 format!("Cannot issue vc type: {}", vc_config.vc_type()),
-                None,
             ))
         }
     }

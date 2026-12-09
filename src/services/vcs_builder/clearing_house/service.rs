@@ -58,7 +58,6 @@ impl VcBuilderTrait for ClearingHouseAuthorityVcBuilder {
         if !role.available_credentials().contains(vc_config.vc_type()) {
             return Err(Errors::unauthorized(
                 format!("As a {} we cannot issue {}", role, vc_config),
-                None,
             ));
         }
 
@@ -87,19 +86,16 @@ impl VcBuilderTrait for ClearingHouseAuthorityVcBuilder {
         if !has_legal_person {
             return Err(Errors::forbidden(
                 "Missing required credential: LegalPerson",
-                None,
             ));
         }
         if !has_terms {
             return Err(Errors::forbidden(
                 "Missing required credential: Issuer (Gaia-X terms and conditions)",
-                None,
             ));
         }
         if !has_registration {
             return Err(Errors::forbidden(
                 "Missing required credential: any LegalRegistrationNumber (VatID, LeiCode, TaxID, ...)",
-                None,
             ));
         }
 
@@ -136,7 +132,7 @@ impl ClearingHouseAuthorityVcBuilder {
         let vc_type = doc
             .iter()
             .find(|t| t.as_str() != "VerifiableCredential")
-            .ok_or_else(|| Errors::unauthorized("Credential type missing", None))?;
+            .ok_or_else(|| Errors::unauthorized("Credential type missing"))?;
 
         Ok(CompliantCredential {
             id,
