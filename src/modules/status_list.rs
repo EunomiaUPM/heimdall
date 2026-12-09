@@ -76,7 +76,6 @@ pub trait StatusListModule:
                 return Err(Errors::missing_resource(
                     purpose,
                     "Unknown status list purpose",
-                    None,
                 ));
             }
         };
@@ -84,7 +83,6 @@ pub trait StatusListModule:
             return Err(Errors::missing_resource(
                 list_no.to_string(),
                 "Unknown status list",
-                None,
             ));
         }
 
@@ -165,7 +163,7 @@ pub trait StatusListModule:
         user.ensure_handles(&grant.role, &id)?;
         let mut status = self.repo().vc_status().get_by_issuance(&id).await?;
         if status.revoked_at.is_some() {
-            return Err(Errors::forbidden("The credential is revoked", None));
+            return Err(Errors::forbidden("The credential is revoked"));
         }
 
         match change {

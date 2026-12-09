@@ -69,7 +69,6 @@ impl VcBuilderTrait for LegalAuthorityVcBuilder {
         if !role.available_credentials().contains(vc_config.vc_type()) {
             return Err(Errors::forbidden(
                 format!("As a {} we cannot issue {}", role, vc_config),
-                None,
             ));
         }
 
@@ -112,13 +111,12 @@ impl VcBuilderTrait for LegalAuthorityVcBuilder {
             };
             serde_json::to_value(&v)?
         } else if *t == gx::EORI {
-            return Err(Errors::not_impl("EORI is not impl yet", None));
+            return Err(Errors::not_impl("EORI is not impl yet"));
         } else if *t == gx::EUID {
-            return Err(Errors::not_impl("EUID is not impl yet", None));
+            return Err(Errors::not_impl("EUID is not impl yet"));
         } else {
             return Err(Errors::forbidden(
                 format!("As a {} we cannot issue {}", role, vc_config),
-                None,
             ));
         };
 

@@ -41,7 +41,6 @@ pub trait VcBuilderTrait: RoleConfigTrait + Send + Sync + 'static {
                 Errors::format(
                     BadFormat::Received,
                     "Unable to retrieve credential subject id",
-                    None,
                 )
             })?
             .to_string();

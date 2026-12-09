@@ -55,7 +55,7 @@ impl HeimdallLive {
     }
 
     pub fn validate(&self) -> Outcome<()> {
-        let bad = |why: &str| Err(Errors::format(BadFormat::Received, why.to_string(), None));
+        let bad = |why: &str| Err(Errors::format(BadFormat::Received, why.to_string()));
         if self.cert.auto_approve_cert && !self.cert.is_cert_allowed {
             return bad("auto_approve_cert needs is_cert_allowed");
         }

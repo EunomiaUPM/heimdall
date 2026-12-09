@@ -62,7 +62,7 @@ pub trait GaiaModule:
         if ![gx::LABEL, gx::PARTICIPANT_COMPLIANCE].contains(vc_type.vc_type())
             || !issued.contains(vc_type.vc_type())
         {
-            return Err(Errors::forbidden(format!("{vc_type} is not issued here"), None));
+            return Err(Errors::forbidden(format!("{vc_type} is not issued here")));
         }
         let vp = Jwt::<VpPayload>::parse(vp_token)?;
         let claimed = vp.kid()?.did().id().to_string();
@@ -197,10 +197,10 @@ async fn verify_standalone(
     let vp = Verifier::verify_enveloped(vp, None).await?;
     validate_vp_holder(&vp)?;
     if vp.claims().exp().is_some_and(|exp| exp < Utc::now().timestamp()) {
-        return Err(Errors::forbidden("The presentation has expired", None));
+        return Err(Errors::forbidden("The presentation has expired"));
     }
     if vp.claims().vp_doc().id.is_empty() {
-        return Err(Errors::forbidden("The presentation has no id", None));
+        return Err(Errors::forbidden("The presentation has no id"));
     }
     let holder = vp.kid()?.did().clone();
 
@@ -219,7 +219,7 @@ async fn verify_standalone(
         })
         .collect();
     if let Some(wanted) = requested.iter().find(|wanted| !wanted.is_met_by(&types)) {
-        return Err(Errors::forbidden(format!("Missing required credential: {wanted}"), None));
+        return Err(Errors::forbidden(format!("Missing required credential: {wanted}")));
     }
     Ok((holder, jwts))
 }

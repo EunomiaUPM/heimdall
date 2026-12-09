@@ -78,13 +78,13 @@ pub trait IssuerModule:
                     .issuance()
                     .get_by_pre_auth_code(&payload.pre_authorized_code)
                     .await
-                    .map_err(|_| Errors::forbidden("pre_auth_code does not match", None))?;
+                    .map_err(|_| Errors::forbidden("pre_auth_code does not match"))?;
                 Ok(self.issuer().get_token(&model))
             }
             OidcGrantType::AuthorizationCode
             | OidcGrantType::RefreshToken
             | OidcGrantType::ClientCredentials
-            | OidcGrantType::Other(_) => Err(Errors::not_impl("unsupported grant type", None)),
+            | OidcGrantType::Other(_) => Err(Errors::not_impl("unsupported grant type")),
         }
     }
 
