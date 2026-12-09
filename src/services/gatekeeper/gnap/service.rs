@@ -18,10 +18,12 @@
 use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
-use tracing::info;
+use std::sync::Arc;
+
+use tracing::{info, warn};
 use ymir_crypto::capabilities::HttpSig;
 use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::HostType;
+use ymir_config::types::{HostType, RevocationUnknown, TrustMode};
 use ymir_data::entities::received::{grant, interaction};
 use ymir_data::entities::shared::participant;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
@@ -34,26 +36,35 @@ use ymir_gnap::{
     RejectedCallbackBody,
 };
 use ymir_core::types::http::HttpBody;
-use ymir_crypto::keys::{Certificate, DbKeySource, KeySource, PublicKey};
+use ymir_crypto::keys::{Certificate, DbKeySource, KeySource, PublicKey, oid};
 use ymir_core::types::oauth::RolePath;
 use ymir_core::types::participants::{ParticipantType, Visibility};
 use ymir_vc::Rejection;
 use ymir_http::routes::base;
 use ymir_core::utils::{create_opaque_token, http_client, json_headers, trim_4_base};
 use ymir_http::extract::extract_gnap_token;
+use ymir_trust::CertTrust;
 
 use super::GnapConfig;
 use crate::http::routes::gate;
 use crate::services::gatekeeper::GateKeeperTrait;
+use crate::services::gatekeeper::gatekeeper_trait::{CertCheck, CertNotice};
 use crate::types::GrantResponseManager;
 
 pub struct GnapGateKeeperService {
     config: GnapConfig,
+    /// Checks the chain of a client certificate; without it, only its dates are.
+    trust: Option<Arc<dyn CertTrust>>,
 }
 
 impl GnapGateKeeperService {
     pub fn new(config: GnapConfig) -> Self {
-        GnapGateKeeperService { config }
+        GnapGateKeeperService { config, trust: None }
+    }
+
+    pub fn with_trust(mut self, trust: Arc<dyn CertTrust>) -> Self {
+        self.trust = Some(trust);
+        self
     }
 }
 
@@ -249,6 +260,65 @@ impl GateKeeperTrait for GnapGateKeeperService {
         }
 
         Ok(())
+    }
+
+    /// In strict mode a client certificate has to reach a trust anchor and be an EU qualified one
+    /// of an organisation (seal or representative); when its revocation cannot be checked,
+    /// `revocation_unknown` says. Light mode accepts it and says why it is not trusted. A revoked
+    /// one is refused in both. The issuance takes its numbers from this same certificate.
+    async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<CertCheck> {
+        let KeyMaterial::Cert { cert } = &grant_request.client.key.material else {
+            return Ok(CertCheck::None);
+        };
+        let Some(trust) = &self.trust else {
+            return Ok(CertCheck::None);
+        };
+        let chain = Certificate::chain_from_pem(cert)?;
+        let leaf = &chain[0];
+        let mode = self.config.cert_mode();
+        let notice = |reason: &str| CertNotice {
+            subject: leaf.subject(),
+            organization_identifier: leaf.subject_attr(oid::ORGANIZATION_IDENTIFIER),
+            reason: reason.to_string(),
+            mode,
+        };
+        // Strict refuses what light only logs.
+        let by_mode = |reason: &str| {
+            warn!(reason, ?mode, "Client certificate not trusted");
+            match mode {
+                TrustMode::Light => CertCheck::Accepted(notice(reason)),
+                TrustMode::Strict => CertCheck::Refused(notice(reason)),
+            }
+        };
+        let decision = match trust.check(&chain).await {
+            Ok(decision) => decision,
+            Err(e) => return Ok(by_mode(e.reason())),
+        };
+        // A revoked certificate is refused in every mode.
+        if let Err(e) = decision.require_not_revoked() {
+            warn!(reason = e.reason(), "Client certificate revoked");
+            return Ok(CertCheck::Refused(notice(e.reason())));
+        }
+        if let Err(e) = decision.require_qualified_organisation() {
+            return Ok(by_mode(e.reason()));
+        }
+        if let Err(e) = decision.require_known_revocation() {
+            return Ok(match self.config.revocation_unknown() {
+                RevocationUnknown::Refuse => by_mode(e.reason()),
+                RevocationUnknown::Accept => {
+                    warn!(reason = e.reason(), "Client certificate accepted without its revocation checked");
+                    CertCheck::Accepted(notice(e.reason()))
+                }
+            });
+        }
+        info!(
+            subject = %decision.subject,
+            anchor = %decision.anchor,
+            qc_types = ?decision.profile.qc_types,
+            revocation = ?decision.revocation,
+            "Client certificate trusted"
+        );
+        Ok(CertCheck::Trusted)
     }
 
     fn manage_grant(&self, interact: Option<&InteractRequest>) -> Outcome<GrantResponseManager> {

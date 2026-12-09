@@ -7,6 +7,7 @@
  */
 import type { HeimdallLiveConfigCert } from './heimdallLiveConfigCert';
 import type { HeimdallLiveConfigClhConfig } from './heimdallLiveConfigClhConfig';
+import type { HeimdallLiveConfigTrustList } from './heimdallLiveConfigTrustList';
 
 /**
  * What changes at runtime in heimdall; the rest of the config needs a restart.
@@ -20,4 +21,6 @@ export interface HeimdallLiveConfig {
    * @nullable
    */
   clh_config?: HeimdallLiveConfigClhConfig;
+  /** Which services of the EU trusted lists (ETSI TS 119 612) are trust anchors; kept as the system parameter /trust/eu-list, read daily and on each change */
+  trust_list?: HeimdallLiveConfigTrustList;
 }

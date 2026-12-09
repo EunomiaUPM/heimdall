@@ -23,7 +23,7 @@ use arc_swap::ArcSwap;
 use serde::{Deserialize, Serialize};
 use ymir_config::live::Live;
 use ymir_config::traits::VerifyReqConfigTrait;
-use ymir_config::types::CertConfig;
+use ymir_config::types::{CertConfig, TrustListConfig};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_vc::VcRequirement;
 
@@ -40,6 +40,9 @@ pub struct HeimdallLive {
     pub vcs_requested: Vec<VcRequirement>,
     /// What the label says (`issue_config.clh_config`); `None` when this role issues no label.
     pub clh_config: Option<ClHBuilderConfig>,
+    /// Which services of the EU trusted lists are trust anchors (not in the config file).
+    #[serde(default)]
+    pub trust_list: TrustListConfig,
 }
 
 static LIVE: OnceLock<ArcSwap<HeimdallLive>> = OnceLock::new();
@@ -51,6 +54,7 @@ impl HeimdallLive {
             cert: config.verify_req_config().cert.clone(),
             vcs_requested: config.get_requested_vcs().to_vec(),
             clh_config: config.issue_config().clh_config.clone(),
+            trust_list: TrustListConfig::default(),
         }
     }
 
@@ -58,6 +62,13 @@ impl HeimdallLive {
         let bad = |why: &str| Err(Errors::format(BadFormat::Received, why.to_string()));
         if self.cert.auto_approve_cert && !self.cert.is_cert_allowed {
             return bad("auto_approve_cert needs is_cert_allowed");
+        }
+        let list = &self.trust_list;
+        if list.enabled && (!list.lotl_url.starts_with("https://") || list.countries.is_empty()) {
+            return bad("trust_list needs an https LOTL URL and at least one country");
+        }
+        if list.enabled && list.service_types.is_empty() {
+            return bad("trust_list needs at least one service type");
         }
         if let Some(clh) = &self.clh_config {
             if clh.engine_version.trim().is_empty() || clh.rules_version.trim().is_empty() {

@@ -16,6 +16,8 @@
  */
 
 use crate::types::GrantResponseManager;
+use serde::Serialize;
+use ymir_config::types::TrustMode;
 use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
@@ -26,6 +28,26 @@ use ymir_gnap::grant_request::client::Client;
 use ymir_gnap::grant_request::interact::InteractRequest;
 use ymir_gnap::grant_request::GrantRequest;
 use ymir_gnap::InteractionFinishResponse;
+
+/// What came of the client certificate of a grant.
+pub enum CertCheck {
+    /// No certificate, or no trust check set up.
+    None,
+    Trusted,
+    /// Accepted though not trusted: light mode, or strict with its revocation not checked and
+    /// that accepted.
+    Accepted(CertNotice),
+    Refused(CertNotice),
+}
+
+/// Why a client certificate is not trusted, as the event says it.
+#[derive(Serialize, Clone, Debug)]
+pub struct CertNotice {
+    pub subject: String,
+    pub organization_identifier: Option<String>,
+    pub reason: String,
+    pub mode: TrustMode,
+}
 
 #[async_trait]
 pub trait GateKeeperTrait: Send + Sync + 'static {
@@ -45,6 +67,8 @@ pub trait GateKeeperTrait: Send + Sync + 'static {
         payload: &Bytes,
         headers: &HeaderMap,
     ) -> Outcome<()>;
+    /// Whether a client certificate is trusted, by the mode of the runtime config.
+    async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<CertCheck>;
     fn manage_grant(&self, interact: Option<&InteractRequest>) -> Outcome<GrantResponseManager>;
     async fn finish_interaction(
         &self,

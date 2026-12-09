@@ -8,7 +8,7 @@ import {
   Label,
   customInstance,
 } from "@eunomia/ui";
-import { BadgeCheck, FileKey, Plus, RotateCcw, Save, ShieldCheck, X } from "lucide-react";
+import { BadgeCheck, FileKey, Landmark, Plus, RotateCcw, Save, ShieldCheck, X } from "lucide-react";
 
 /** A credential asked for: a type, any one of several, or `one_of` options (each needs all its types). */
 type VcRequirement = string | string[] | { one_of: (string | string[])[] };
@@ -20,11 +20,33 @@ type ClhConfig = {
   validated_criteria: string;
 };
 
+/** Which services of the EU trusted lists are trust anchors. */
+type TrustListConfig = {
+  enabled: boolean;
+  lotl_url: string;
+  countries: string[];
+  providers: string[];
+  service_types: string[];
+};
+
 /** What changes at runtime in heimdall (`HeimdallLive`). */
 type HeimdallLive = {
-  cert: { is_cert_allowed: boolean; auto_approve_cert: boolean };
+  cert: {
+    is_cert_allowed: boolean;
+    auto_approve_cert: boolean;
+    mode?: "light" | "strict";
+    revocation_unknown?: "refuse" | "accept";
+  };
   vcs_requested: VcRequirement[];
   clh_config: ClhConfig | null;
+  trust_list?: TrustListConfig;
+};
+
+/** What `/trust/eu-list` keeps: the lists last read and the anchors taken from them. */
+type StoredTrustList = {
+  fetchedAt: string;
+  lists: { country: string; sequence: number | null; issued: string | null; anchors: number }[];
+  anchors: unknown[];
 };
 
 /** What `GET /keystore/live` answers: the values in use and, once saved, their version. */
@@ -156,7 +178,7 @@ export const RuntimeSettings = () => {
                 label="Accept a certificate"
                 hint="A client may identify itself with its X.509 certificate."
                 onChange={(on) =>
-                  set("cert", { is_cert_allowed: on, auto_approve_cert: on && draft.cert.auto_approve_cert })
+                  set("cert", { ...draft.cert, is_cert_allowed: on, auto_approve_cert: on && draft.cert.auto_approve_cert })
                 }
               />
               <Toggle
@@ -166,7 +188,25 @@ export const RuntimeSettings = () => {
                 hint="Otherwise the grant waits in VC Requests."
                 onChange={(on) => set("cert", { ...draft.cert, auto_approve_cert: on })}
               />
+              <Toggle
+                checked={draft.cert.mode === "strict"}
+                disabled={!draft.cert.is_cert_allowed}
+                label="Strict: only from a trust anchor"
+                hint="An EU qualified certificate of an organisation (seal or representative) whose chain reaches a trust anchor: the EU trusted lists below, or /trust/anchors in Keystore → Parameters. Otherwise any certificate within its dates is accepted and why it is not trusted is only logged."
+                onChange={(on) => set("cert", { ...draft.cert, mode: on ? "strict" : "light" })}
+              />
+              <Toggle
+                checked={draft.cert.revocation_unknown === "accept"}
+                disabled={!draft.cert.is_cert_allowed || draft.cert.mode !== "strict"}
+                label="Strict: accept it when revocation cannot be checked"
+                hint="Revocation is asked to the issuer (OCSP, else its CRL). Off, a certificate whose issuer does not answer is refused; a revoked one always is."
+                onChange={(on) => set("cert", { ...draft.cert, revocation_unknown: on ? "accept" : "refuse" })}
+              />
             </Section>
+
+            {draft.trust_list && (
+              <TrustListSection value={draft.trust_list} onChange={(v) => set("trust_list", v)} />
+            )}
 
             <Section
               icon={ShieldCheck}
@@ -269,6 +309,95 @@ const Toggle = ({
     </span>
   </label>
 );
+
+/** The anchors from the EU trusted lists: the filter, and what was read last. */
+const TrustListSection = ({ value, onChange }: { value: TrustListConfig; onChange: (v: TrustListConfig) => void }) => {
+  const [stored, setStored] = useState<StoredTrustList | null>(null);
+  useEffect(() => {
+    call<{ value: StoredTrustList }>("/keystore/system/parameters/trust/eu-list", { method: "GET" })
+      .then((p) => setStored(p.value))
+      .catch(() => setStored(null));
+  }, []);
+  const set = (patch: Partial<TrustListConfig>) => onChange({ ...value, ...patch });
+  return (
+    <Section
+      icon={Landmark}
+      title="Trust anchors from the EU trusted lists"
+      text="The certification authorities the lists give as qualified and granted. Read daily and on each change here."
+    >
+      <Toggle
+        checked={value.enabled}
+        label="Take anchors from the trusted lists"
+        hint="Off, only the anchors set by hand (/trust/anchors) count."
+        onChange={(on) => set({ enabled: on })}
+      />
+      {value.enabled && (
+        <>
+          <Field label="Countries" hint="As the EU list names them: ES, FR, DE… (Greece is EL).">
+            <Tags value={value.countries} upper onChange={(countries) => set({ countries })} placeholder="ES" />
+          </Field>
+          <Field label="Providers" hint="Part of their name in the list, e.g. FNMT-RCM. Empty, all of them.">
+            <Tags value={value.providers} onChange={(providers) => set({ providers })} placeholder="FNMT-RCM" />
+          </Field>
+          <Field label="Service types" hint="CA/QC: authorities issuing qualified certificates.">
+            <Tags value={value.service_types} upper onChange={(service_types) => set({ service_types })} placeholder="CA/QC" />
+          </Field>
+          <Field label="List of trusted lists (LOTL)">
+            <Input className="font-mono text-xs" value={value.lotl_url} onChange={(e) => set({ lotl_url: e.target.value })} />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">
+            {stored
+              ? `${stored.anchors.length} anchors · ${stored.lists
+                  .map((l) => `${l.country} list ${l.sequence ?? "?"} of ${l.issued ? new Date(l.issued).toLocaleDateString() : "?"}`)
+                  .join(", ")} · read ${new Date(stored.fetchedAt).toLocaleString()}`
+              : "Not read yet."}{" "}
+            The signature of the lists is not checked yet: the download over HTTPS is trusted.
+          </p>
+        </>
+      )}
+    </Section>
+  );
+};
+
+/** A list of short values as chips, added with Enter. */
+const Tags = ({
+  value,
+  onChange,
+  placeholder,
+  upper,
+}: {
+  value: string[];
+  onChange: (v: string[]) => void;
+  placeholder?: string;
+  upper?: boolean;
+}) => {
+  const [text, setText] = useState("");
+  const add = () => {
+    const t = upper ? text.trim().toUpperCase() : text.trim();
+    if (t && !value.includes(t)) onChange([...value, t]);
+    setText("");
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {value.map((t) => (
+        <TypeChip key={t} type={t} onRemove={() => onChange(value.filter((x) => x !== t))} />
+      ))}
+      <Input
+        className="h-7 w-32 text-xs"
+        value={text}
+        placeholder={placeholder}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            add();
+          }
+        }}
+        onBlur={add}
+      />
+    </div>
+  );
+};
 
 const TypeChip = ({ type, onRemove }: { type: string; onRemove?: () => void }) => (
   <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-mono">

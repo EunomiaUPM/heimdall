@@ -5,8 +5,14 @@
  * OpenAPI specification for Heimdall SSI Authority, GNAP GateKeeper, OID4VCI Issuer, OID4VP Verifier, Approver Console, and Embedded Wallet.
  * OpenAPI spec version: 1.0.0
  */
+import type { HeimdallLiveConfigCertMode } from './heimdallLiveConfigCertMode';
+import type { HeimdallLiveConfigCertRevocationUnknown } from './heimdallLiveConfigCertRevocationUnknown';
 
 export type HeimdallLiveConfigCert = {
   is_cert_allowed?: boolean;
   auto_approve_cert?: boolean;
+  /** light: dates only, the chain is only logged; strict: the chain has to reach a trust anchor (system parameter /trust/anchors) */
+  mode?: HeimdallLiveConfigCertMode;
+  /** Strict mode, when the revocation of the certificate cannot be checked (no OCSP answer, no CRL); a revoked one is refused */
+  revocation_unknown?: HeimdallLiveConfigCertRevocationUnknown;
 };

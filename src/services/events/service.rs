@@ -17,13 +17,17 @@
 
 use std::sync::Arc;
 
-use ::events::{EventCategory, EventContext, EventPayload, EventSinkTrait, Topic, TypedEventSink};
+use ::events::{EventCategory, EventContext, EventPayload, EventSeverity, EventSinkTrait, Topic, TypedEventSink};
 use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
 use ymir_data::entities::received::{grant, interaction, verification};
 use ymir_data::entities::shared::{issuance, participant};
+use ymir_core::types::oauth::RolePath;
+use ymir_core::types::participants::Visibility;
 use ymir_oauth::Owner;
+
+use crate::services::gatekeeper::gatekeeper_trait::CertNotice;
 
 use crate::data::entities::vc_status;
 
@@ -81,8 +85,48 @@ impl EventPayload for HeimdallEvent {
     }
 }
 
+/// A heimdall record that warns: the same, at warning severity.
+#[derive(Serialize)]
+struct HeimdallWarning {
+    #[serde(skip)]
+    topic: Topic,
+    #[serde(flatten)]
+    record: Value,
+}
+
+impl EventPayload for HeimdallWarning {
+    const TOPIC: &'static str = "heimdall:warning";
+    const PAYLOAD_TYPE: &'static str = "heimdall.warning.v1";
+    const CATEGORY: EventCategory = EventCategory::AuditLifecycle;
+    const CRATE_NAME: &'static str = "heimdall";
+
+    fn topic(&self) -> Topic {
+        self.topic.clone()
+    }
+
+    fn severity(&self) -> EventSeverity {
+        EventSeverity::Warn
+    }
+}
+
 #[async_trait]
 impl EventsTrait for EventsService {
+    async fn certificate(&self, action: &str, notice: &CertNotice) {
+        let topic = format!("{EVENT_PREFIX}certificate:{action}");
+        let event = match (Topic::new(&topic), serde_json::to_value(notice)) {
+            (Ok(topic), Ok(record)) => HeimdallWarning { topic, record },
+            _ => {
+                tracing::warn!("Failed to build event {topic}");
+                return;
+            }
+        };
+        // Before any grant exists: the role that handles grants sees it.
+        let ctx = EventContext::for_owner(Owner::team(RolePath::root(), Visibility::Public));
+        if let Err(e) = self.sink.emit(&ctx, &event).await {
+            tracing::warn!("Failed to emit event {topic}: {e}");
+        }
+    }
+
     async fn grant(&self, grant: &grant::Model, action: &str) {
         let payload = GrantEvent::from(grant);
         self.emit(grant, "grant", action, &payload).await;

@@ -544,6 +544,14 @@
           },
           "testKept": {
             "type": "boolean"
+          },
+          "trustedBy": {
+            "type": "string",
+            "description": "The trust anchor the certificate chain reaches (/trust/anchors); absent when it reaches none"
+          },
+          "untrusted": {
+            "type": "string",
+            "description": "Why the certificate chain reaches no trust anchor"
           }
         }
       },
@@ -580,6 +588,18 @@
               },
               "auto_approve_cert": {
                 "type": "boolean"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["light", "strict"],
+                "default": "light",
+                "description": "light: dates only, the chain is only logged; strict: the chain has to reach a trust anchor (system parameter /trust/anchors)"
+              },
+              "revocation_unknown": {
+                "type": "string",
+                "enum": ["refuse", "accept"],
+                "default": "refuse",
+                "description": "Strict mode, when the revocation of the certificate cannot be checked (no OCSP answer, no CRL); a revoked one is refused"
               }
             }
           },
@@ -592,6 +612,17 @@
             "type": "object",
             "nullable": true,
             "description": "What the label says, as issue_config.clh_config; null when this role issues no label"
+          },
+          "trust_list": {
+            "type": "object",
+            "description": "Which services of the EU trusted lists (ETSI TS 119 612) are trust anchors; kept as the system parameter /trust/eu-list, read daily and on each change",
+            "properties": {
+              "enabled": { "type": "boolean", "default": true },
+              "lotl_url": { "type": "string", "default": "https://ec.europa.eu/tools/lotl/eu-lotl.xml" },
+              "countries": { "type": "array", "items": { "type": "string" }, "default": ["ES"], "description": "As the LOTL names them (Greece is EL)" },
+              "providers": { "type": "array", "items": { "type": "string" }, "description": "Part of the provider name in the list; empty, all" },
+              "service_types": { "type": "array", "items": { "type": "string" }, "default": ["CA/QC"], "description": "End of the ETSI service type URI" }
+            }
           }
         }
       },

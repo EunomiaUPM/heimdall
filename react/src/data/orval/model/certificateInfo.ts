@@ -23,4 +23,8 @@ export interface CertificateInfo {
   selfSigned: boolean;
   isTest: boolean;
   testKept: boolean;
+  /** The trust anchor the certificate chain reaches (/trust/anchors); absent when it reaches none */
+  trustedBy?: string;
+  /** Why the certificate chain reaches no trust anchor */
+  untrusted?: string;
 }

@@ -49,6 +49,7 @@ use ymir_wallet_client::fafnir::{FafnirConfig, FafnirService};
 use ymir_wallet_client::WalletTrait;
 use ymir_crypto::dids::{DidService, DidServiceType};
 use ymir_wallet_client::types::WalletInstance;
+use ymir_trust::CertTrust;
 
 pub struct CoreBuilder {
     core: Core,
@@ -59,6 +60,7 @@ impl CoreBuilder {
         config: CoreConfig,
         vault: Arc<VaultService>,
         sink: Arc<dyn EventSinkTrait>,
+        trust: Arc<dyn CertTrust>,
     ) -> Outcome<Self> {
         // ===== CONFIG DERIVATIONS =====
 
@@ -82,7 +84,7 @@ impl CoreBuilder {
         let wallet = Self::wallet(&config, vault.clone()).await?;
         let arc_identity = wallet.get_identity();
 
-        let gatekeeper = Arc::new(GnapGateKeeperService::new(gnap_config));
+        let gatekeeper = Arc::new(GnapGateKeeperService::new(gnap_config).with_trust(trust));
         let issuer = Arc::new(oid4vci_1_0::IssuerService::new(
             issuer_config,
             vault.clone(),
