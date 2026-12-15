@@ -1,3 +1,4 @@
+import { DisclosurePanel, DisclosureArrow, useSectionExpansion } from "@eunomia/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   useGetApplicationConfig,
@@ -12,7 +13,7 @@ import { cn } from "@eunomia/ui";
 import { toast } from "sonner";
 import { RuntimeSettings } from "@/components/keystore/RuntimeSettings";
 import { IdentityCertificateCard } from "@/components/identity/IdentityCertificate";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useId } from "react";
 import {
   Server,
   Layers,
@@ -169,7 +170,10 @@ function isUrl(str: string): boolean {
 }
 
 function isFilePath(str: string): boolean {
-  return typeof str === "string" && (str.startsWith("./") || str.startsWith("../") || str.startsWith("/"));
+  return (
+    typeof str === "string" &&
+    (str.startsWith("./") || str.startsWith("../") || str.startsWith("/"))
+  );
 }
 
 function copyToClipboard(text: string, label: string = "Copied to clipboard") {
@@ -254,9 +258,7 @@ function CodeBlock({
             <div className="w-2.5 h-2.5 rounded-full bg-success-500/60" />
           </div>
           {title && (
-            <span className="text-muted-foreground font-medium pl-2 text-2xs">
-              {title}.json
-            </span>
+            <span className="text-muted-foreground font-medium pl-2 text-2xs">{title}.json</span>
           )}
           <span className="text-muted-foreground text-2xs">
             ({lines.length} lines • {(new Blob([jsonString]).size / 1024).toFixed(1)} KB)
@@ -342,9 +344,7 @@ function FormattedValue({
   const sensitive = isSensitiveKey(propKey);
 
   if (value === null || value === undefined) {
-    return (
-      <span className="font-mono text-xs italic text-muted-foreground select-none">null</span>
-    );
+    return <span className="font-mono text-xs italic text-muted-foreground select-none">null</span>;
   }
 
   if (typeof value === "boolean") {
@@ -455,17 +455,11 @@ function FormattedValue({
     }
 
     return (
-      <span className="font-mono text-xs text-muted-foreground">
-        Array ({value.length} items)
-      </span>
+      <span className="font-mono text-xs text-muted-foreground">Array ({value.length} items)</span>
     );
   }
 
-  return (
-    <span className="font-mono text-xs text-muted-foreground">
-      {JSON.stringify(value)}
-    </span>
-  );
+  return <span className="font-mono text-xs text-muted-foreground">{JSON.stringify(value)}</span>;
 }
 
 // =============================================================================
@@ -483,13 +477,14 @@ function SubObjectPanel({
   searchQuery?: string;
   depth?: number;
 }) {
+  const panelId = useId();
   const [open, setOpen] = useState(false);
   const entries = Object.entries(data);
 
   return (
     <div
       className={cn(
-        "rounded-xl border transition-all overflow-hidden",
+        "rounded-xl border transition-colors overflow-hidden",
         depth === 1
           ? "border-line bg-surface-1 backdrop-blur-sm shadow-xs"
           : "border-line bg-ink/[0.02]",
@@ -498,6 +493,8 @@ function SubObjectPanel({
       {/* Sub-panel header */}
       <button
         type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-ink/[0.04] transition-colors border-b border-line"
       >
@@ -506,19 +503,22 @@ function SubObjectPanel({
             <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
             <HighlightText text={subKey} query={searchQuery || ""} />
           </span>
-          <Badge variant="outline" className="text-2xs px-1.5 py-0 h-4 border-line text-muted-foreground">
+          <Badge
+            variant="outline"
+            className="text-2xs px-1.5 py-0 h-4 border-line text-muted-foreground"
+          >
             {entries.length} {entries.length === 1 ? "prop" : "props"}
           </Badge>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground">
-            {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            <DisclosureArrow open={open} />
           </span>
         </div>
       </button>
 
       {/* Sub-panel content */}
-      {open && (
+      <DisclosurePanel id={panelId} open={open} unmountOnClose>
         <div className="p-3.5 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {entries.map(([k, v]) => {
@@ -552,7 +552,7 @@ function SubObjectPanel({
             })}
           </div>
         </div>
-      )}
+      </DisclosurePanel>
     </div>
   );
 }
@@ -565,21 +565,18 @@ function ServiceConfigCard({
   serviceKey,
   data,
   searchQuery,
-  defaultExpanded = true,
+  expanded,
+  setExpanded,
 }: {
   serviceKey: string;
   data: unknown;
   searchQuery?: string;
-  defaultExpanded?: boolean;
+  expanded: boolean;
+  setExpanded: (open: boolean) => void;
 }) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const panelId = useId();
   const [viewMode, setViewMode] = useState<"structured" | "json">("structured");
   const [copied, setCopied] = useState(false);
-
-  // Update expanded state if defaultExpanded prop changes
-  useMemo(() => {
-    setExpanded(defaultExpanded);
-  }, [defaultExpanded]);
 
   const meta = getServiceMeta(serviceKey);
   const IconComponent = meta.icon;
@@ -617,10 +614,10 @@ function ServiceConfigCard({
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 backdrop-blur-sm shadow-sm overflow-hidden transition-all duration-200 hover:border-line">
+    <div className="rounded-2xl border border-line bg-surface-1 backdrop-blur-sm shadow-sm overflow-hidden transition-colors duration-150 hover:border-line">
       {/* Card Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 md:px-6 md:py-4 bg-ink/[0.02] border-b border-line">
-        <div className="flex items-start sm:items-center gap-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3 py-2 bg-ink/[0.02] border-b border-line">
+        <div className="relative min-w-0 flex-1 flex items-start sm:items-center gap-3">
           <div
             className={cn(
               "p-2.5 rounded-xl border flex items-center justify-center shrink-0 shadow-xs",
@@ -632,12 +629,23 @@ function ServiceConfigCard({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-semibold text-foreground text-base tracking-tight leading-none">
-                <HighlightText text={meta.title} query={searchQuery || ""} />
+                <button
+                  type="button"
+                  aria-controls={panelId}
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded(!expanded)}
+                  className="text-left after:absolute after:inset-0"
+                >
+                  <HighlightText text={meta.title} query={searchQuery || ""} />
+                </button>
               </h3>
               <Badge variant="code" className="text-2xs py-0 px-1.5 border-line">
                 <HighlightText text={serviceKey} query={searchQuery || ""} />
               </Badge>
-              <Badge variant="outline" className="text-2xs px-1.5 py-0 border-line text-muted-foreground">
+              <Badge
+                variant="outline"
+                className="text-2xs px-1.5 py-0 border-line text-muted-foreground"
+              >
                 {entries.length} {entries.length === 1 ? "property" : "properties"}
               </Badge>
             </div>
@@ -691,23 +699,31 @@ function ServiceConfigCard({
             className="h-7 w-7 text-muted-foreground hover:text-foreground"
             title="Copy section JSON"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-success-500" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-success-500" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
           </Button>
 
           <Button
             variant="ghost"
             size="icon_sm"
-            onClick={() => setExpanded((v) => !v)}
+            type="button"
+            aria-controls={panelId}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? "Collapse" : "Expand"} ${meta.title}`}
+            onClick={() => setExpanded(!expanded)}
             className="h-7 w-7 text-muted-foreground hover:text-foreground"
             title={expanded ? "Collapse section" : "Expand section"}
           >
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            <DisclosureArrow open={expanded} />
           </Button>
         </div>
       </div>
 
       {/* Card Content */}
-      {expanded && (
+      <DisclosurePanel id={panelId} open={expanded} unmountOnClose>
         <div className="p-4 md:p-6 space-y-4">
           {viewMode === "json" ? (
             <CodeBlock data={data} title={serviceKey} searchQuery={searchQuery} />
@@ -755,7 +771,7 @@ function ServiceConfigCard({
             </div>
           )}
         </div>
-      )}
+      </DisclosurePanel>
     </div>
   );
 }
@@ -773,12 +789,16 @@ function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
 
   const isLocal = connection?.is_local ?? true;
   const isProd = connection?.is_prod ?? false;
-  const hostUrl = httpHost?.url ? `${httpHost.protocol || "http"}://${httpHost.url}:${httpHost.port || "1500"}` : "127.0.0.1:1500";
+  const hostUrl = httpHost?.url
+    ? `${httpHost.protocol || "http"}://${httpHost.url}:${httpHost.port || "1500"}`
+    : "127.0.0.1:1500";
   const dbLabel = dbInfo?.db_type ? `${dbInfo.db_type} (${dbInfo.port || "1450"})` : "Postgres";
   const walletType = cfg?.wallet_config?.wallet || "Fafnir";
   // `"Jwk"`, or `{ Web: {...} }`.
   const didType =
-    typeof cfg?.did_config === "string" ? cfg.did_config : Object.keys(cfg?.did_config ?? {})[0] ?? "Jwk";
+    typeof cfg?.did_config === "string"
+      ? cfg.did_config
+      : (Object.keys(cfg?.did_config ?? {})[0] ?? "Jwk");
   const role = typeof cfg?.role === "string" ? cfg.role : "—";
 
   return (
@@ -815,9 +835,7 @@ function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-lg font-bold font-mono text-brand-sky truncate">
-            {hostUrl}
-          </div>
+          <div className="text-lg font-bold font-mono text-brand-sky truncate">{hostUrl}</div>
           <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
             <Badge variant="outline" className="text-2xs px-1 py-0 h-4 border-line">
               API {cfg?.api?.version || "v1"}
@@ -838,9 +856,7 @@ function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-base font-bold text-foreground truncate">
-            {dbLabel}
-          </div>
+          <div className="text-base font-bold text-foreground truncate">{dbLabel}</div>
           <p className="text-xs text-muted-foreground mt-1">
             Role: <span className="font-medium text-foreground">{role}</span>
           </p>
@@ -889,13 +905,12 @@ const AllConfiguration = () => {
   const [selectedSection, setSelectedSection] = useState<string>("all");
   const [globalViewMode, setGlobalViewMode] = useState<"structured" | "json">("structured");
   const [copiedAll, setCopiedAll] = useState(false);
-  const [allExpanded, setAllExpanded] = useState(false);
 
   // The document is JSON-LD; its @context and @type are not configuration modules.
   const cfg = Object.fromEntries(
-    Object.entries((response?.status === 200 ? response.data : {}) as Record<string, unknown>).filter(
-      ([key]) => !key.startsWith("@"),
-    ),
+    Object.entries(
+      (response?.status === 200 ? response.data : {}) as Record<string, unknown>,
+    ).filter(([key]) => !key.startsWith("@")),
   );
   const sectionKeys = Object.keys(cfg);
 
@@ -915,6 +930,8 @@ const AllConfiguration = () => {
     }
     return keys;
   }, [sectionKeys, selectedSection, searchQuery, cfg]);
+
+  const { isExpanded, setSection, allExpanded, toggleAll } = useSectionExpansion(visibleSections);
 
   const handleCopyAll = () => {
     copyToClipboard(JSON.stringify(cfg, null, 2), "Complete configuration copied");
@@ -959,8 +976,9 @@ const AllConfiguration = () => {
             Failed to load application configuration
           </h3>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Could not retrieve configuration from <code className="font-mono text-danger-500">/v1/keystore/config</code>.
-            Please verify that the backend keystore service is running.
+            Could not retrieve configuration from{" "}
+            <code className="font-mono text-danger-500">/v1/keystore/config</code>. Please verify
+            that the backend keystore service is running.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={handleRefresh}>
@@ -1037,7 +1055,8 @@ const AllConfiguration = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setAllExpanded((v) => !v)}
+                onClick={toggleAll}
+                disabled={!visibleSections.length}
                 className="text-xs h-9 px-3 gap-1.5 font-medium rounded-xl border-line"
                 title={allExpanded ? "Collapse all sections" : "Expand all sections"}
               >
@@ -1145,7 +1164,8 @@ const AllConfiguration = () => {
               No configuration parameters found
             </h4>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              No matching settings found for &ldquo;{searchQuery}&rdquo;. Try another keyword or clear filters.
+              No matching settings found for &ldquo;{searchQuery}&rdquo;. Try another keyword or
+              clear filters.
             </p>
           </div>
           <Button
@@ -1167,7 +1187,8 @@ const AllConfiguration = () => {
               serviceKey={key}
               data={cfg[key]}
               searchQuery={searchQuery}
-              defaultExpanded={allExpanded}
+              expanded={isExpanded(key)}
+              setExpanded={(open) => setSection(key, open)}
             />
           ))}
         </div>
@@ -1181,7 +1202,11 @@ type ConfigView = "all" | "live";
 /** Config: everything heimdall runs with, or only what changes without a restart. */
 const KeystoreConfig = () => {
   const [view, setView] = useState<ConfigView>("all");
-  const options: Array<{ id: ConfigView; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  const options: Array<{
+    id: ConfigView;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
     { id: "all", label: "All configuration", icon: ListTree },
     { id: "live", label: "Live", icon: SlidersHorizontal },
   ];
@@ -1195,7 +1220,9 @@ const KeystoreConfig = () => {
             onClick={() => setView(id)}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors",
-              view === id ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:bg-surface-2",
+              view === id
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-surface-2",
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -1218,5 +1245,3 @@ const KeystoreConfig = () => {
 export const Route = createFileRoute("/keystore/config")({
   component: KeystoreConfig,
 });
-
-
