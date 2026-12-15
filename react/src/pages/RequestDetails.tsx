@@ -82,7 +82,7 @@ function SecretField({ value }: { value?: string | null }) {
 
   return (
     <div className="inline-flex items-center gap-2 max-w-full">
-      <code className="font-mono text-xs bg-background-200/60 px-2 py-0.5 rounded break-all">
+      <code className="font-mono text-xs bg-surface-2 px-2 py-0.5 rounded break-all">
         {revealed ? value : "••••••••••••••••"}
       </code>
       <Button
@@ -543,7 +543,7 @@ export default function RequestDetails() {
                 <InfoList items={issuanceItems} />
 
                 {issuance.build_ctx.cert && (
-                  <div className="rounded-lg border border-border bg-background-200/20 p-4 space-y-3">
+                  <div className="rounded-lg border border-border bg-surface-2 p-4 space-y-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand-sky">
                       X.509 Certificate Evidence
                     </p>
@@ -655,7 +655,7 @@ export default function RequestDetails() {
                   </Button>
                 </div>
               ) : (
-                <div className="rounded-lg border border-border bg-background-200/20 px-4 py-3 text-sm text-muted-foreground">
+                <div className="rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
                   Decision recorded:{" "}
                   <span className="font-semibold text-foreground">
                     {grant.status}

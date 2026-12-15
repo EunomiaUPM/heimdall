@@ -250,7 +250,7 @@ export default function IssuedDetails() {
             </CardHeader>
             <CardContent>
               {state === "Revoked" ? (
-                <div className="rounded-lg border border-border bg-background-200/20 px-4 py-3 text-sm text-muted-foreground">
+                <div className="rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
                   Revoked <FormatDate date={vc.revoked_at!} />
                 </div>
               ) : (

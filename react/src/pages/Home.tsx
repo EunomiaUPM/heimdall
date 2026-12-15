@@ -1,3 +1,4 @@
+import { RecentActivity } from "@/components/RecentActivity";
 import React, { useMemo } from "react";
 import {
   ClipboardCheck,
@@ -8,13 +9,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import {
-  FeatureCard,
-  PageHeader,
-  PageLayout,
-  PageSection,
-  StatTile,
-} from "@eunomia/ui";
+import { FeatureCard, PageHeader, PageLayout, PageSection, StatTile } from "@eunomia/ui";
 import { useGetAllRequests } from "@/data/orval/approver/approver";
 import { useGetAllParticipants } from "@/data/orval/participants/participants";
 import { useGetWalletCredentials } from "@/data/orval/wallet/wallet";
@@ -23,15 +18,13 @@ export default function Home() {
   const walletActive = import.meta.env.VITE_WALLET_ACTIVE !== "false";
 
   const { data: requestsRes, isLoading: loadingRequests } = useGetAllRequests();
-  const { data: participantsRes, isLoading: loadingParticipants } =
-    useGetAllParticipants();
+  const { data: participantsRes, isLoading: loadingParticipants } = useGetAllParticipants();
   const { data: vcsRes, isLoading: loadingVcs } = useGetWalletCredentials({
     query: { enabled: walletActive, retry: false },
   });
 
   const requests = requestsRes?.status === 200 ? requestsRes.data : [];
-  const participants =
-    participantsRes?.status === 200 ? participantsRes.data : [];
+  const participants = participantsRes?.status === 200 ? participantsRes.data : [];
   const vcs = vcsRes?.status === 200 ? vcsRes.data : [];
 
   const pendingCount = useMemo(
@@ -91,42 +84,60 @@ export default function Home() {
   return (
     <PageLayout>
       <PageHeader
-        title="Welcome to Heimdall"
-        description="Self-Sovereign Identity (SSI) Authority and Embedded Wallet Manager for sovereign dataspace ecosystems."
+        title="Overview"
+        description="Monitor participants, credential requests and recent activity."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+      <div
+        className={
+          walletActive
+            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full"
+            : "grid grid-cols-1 sm:grid-cols-3 gap-3 w-full"
+        }
+      >
         <StatTile
           label="Pending Approvals"
-          value={loadingRequests ? undefined : pendingCount}
-          hint={pendingCount > 0 ? "Awaiting operator decision" : "All caught up"}
+          value={loadingRequests || requestsRes?.status !== 200 ? undefined : pendingCount}
+          hint={
+            requestsRes?.status !== 200
+              ? undefined
+              : pendingCount > 0
+                ? "Awaiting operator decision"
+                : "All caught up"
+          }
           icon={Clock}
           to="/requests"
         />
         <StatTile
           label="Total VC Requests"
-          value={loadingRequests ? undefined : requests.length}
+          value={loadingRequests || requestsRes?.status !== 200 ? undefined : requests.length}
           icon={ClipboardCheck}
           to="/requests"
         />
         <StatTile
           label="Participants"
-          value={loadingParticipants ? undefined : participants.length}
+          value={
+            loadingParticipants || participantsRes?.status !== 200 ? undefined : participants.length
+          }
           icon={Users}
           to="/participants"
         />
         {walletActive && (
           <StatTile
             label="Wallet Credentials"
-            value={loadingVcs ? undefined : vcs.length}
+            value={loadingVcs || vcsRes?.status !== 200 ? undefined : vcs.length}
             icon={Wallet}
             to="/wallet/credentials"
           />
         )}
       </div>
 
-      <PageSection title="Core Capabilities">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <PageSection title="Recent activity">
+        <RecentActivity compact />
+      </PageSection>
+      <details className="rounded-md border border-line p-3">
+        <summary className="cursor-pointer font-medium">Authority capabilities</summary>
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {features.map((feature) => (
             <FeatureCard
               key={feature.title}
@@ -137,7 +148,7 @@ export default function Home() {
             />
           ))}
         </div>
-      </PageSection>
+      </details>
     </PageLayout>
   );
 }

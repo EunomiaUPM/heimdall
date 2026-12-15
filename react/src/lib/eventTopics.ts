@@ -28,7 +28,7 @@ const ACTIONS: Record<string, string> = {
 };
 
 /** Readable labels and in-app links for heimdall's bus topics. */
-export const EventTopics: EventTopicCatalog = {
+export const EventTopics = {
   areas: Object.entries(ENTITIES).map(([entity, label]) => ({
     pattern: `heimdall:${entity}:*`,
     label,
@@ -48,7 +48,7 @@ export const EventTopics: EventTopicCatalog = {
   },
 
   /** The request or participant page the event is about. */
-  link(event: EventEnvelope): EventLink | undefined {
+  link(event: Pick<EventEnvelope, "topic" | "payload">): EventLink | undefined {
     const p = (event.payload ?? {}) as Record<string, unknown>;
     if (event.topic.startsWith("heimdall:participant:") && typeof p.participant_id === "string")
       return {
@@ -62,7 +62,7 @@ export const EventTopics: EventTopicCatalog = {
       return { to: "/requests/$requestId", params: { requestId: p.grant_id }, label: p.grant_id };
     return undefined;
   },
-};
+} satisfies EventTopicCatalog;
 
 /** Query key prefixes (orval keys are request paths) each heimdall topic refreshes. */
 export const EVENT_INVALIDATIONS: LiveInvalidations = [

@@ -9,6 +9,7 @@ FROM node:20-slim AS frontend-builder
 WORKDIR /app/react
 
 COPY react/package*.json ./
+COPY react/vendor/ ./vendor/
 RUN npm install --legacy-peer-deps
 
 COPY react/ .

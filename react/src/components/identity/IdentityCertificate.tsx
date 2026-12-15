@@ -118,7 +118,7 @@ export const CertificateUploadDialog = ({
           </DialogDescription>
         </DialogHeader>
         <div
-          className="rounded-xl border border-dashed border-ink/20 p-4 text-center text-xs text-muted-foreground"
+          className="rounded-xl border border-dashed border-line p-4 text-center text-xs text-muted-foreground"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -169,7 +169,7 @@ export const IdentityCertificateCard = () => {
   if (!info) return null;
   const until = info.notAfter ? new Date(info.notAfter).toLocaleDateString() : "?";
   return (
-    <div className="p-4 rounded-2xl border border-ink/10 bg-card/60 shadow-xs space-y-2">
+    <div className="p-4 rounded-2xl border border-line bg-surface-1 shadow-xs space-y-2">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <FileKey className="h-4 w-4 text-primary" />
@@ -211,16 +211,19 @@ export const TestCertificateBanner = () => {
   };
 
   return (
-    <div className="w-full flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
+    <div className="w-full flex flex-wrap items-center gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm">
       <AlertTriangle className="h-4 w-4 text-amber-600" />
       <span className="flex-1 min-w-48">
-        Heimdall runs on the <b>test certificate</b>. Keep it, or load yours.
+        <strong className="font-semibold">Test certificate in use</strong>
+        <span className="ml-3 text-muted-foreground">
+          Install your own certificate before production.
+        </span>
       </span>
       <Button size="sm" variant="outline" onClick={keep}>
-        Keep it
+        Keep test certificate
       </Button>
-      <Button size="sm" onClick={() => setOpen(true)}>
-        Load yours
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        Load certificate
       </Button>
       <CertificateUploadDialog open={open} onClose={() => setOpen(false)} onDone={setInfo} />
     </div>
