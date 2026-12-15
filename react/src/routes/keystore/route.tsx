@@ -7,7 +7,7 @@ const KeystoreLayout = () => {
   const tabs = [
     { label: "Parameters", to: "/keystore/parameters" },
     { label: "Secrets", to: "/keystore/secrets" },
-    { label: "Config", to: "/keystore/config" },
+    { label: "Configuration", to: "/keystore/config" },
   ];
 
   return (

@@ -116,7 +116,7 @@ const NewSecretDialog = ({ open, onClose }: NewSecretDialogProps) => {
               }}
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               Bare strings are stored as-is. JSON objects and arrays are also supported.
             </p>
           </div>
@@ -244,7 +244,7 @@ const EditSecretDialog = ({ secret, open, onClose }: EditSecretDialogProps) => {
               }}
             />
             {jsonError && <p className="text-xs text-destructive">{jsonError}</p>}
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               Current value is never shown. Enter a new value to replace it.
             </p>
           </div>
@@ -258,7 +258,7 @@ const EditSecretDialog = ({ secret, open, onClose }: EditSecretDialogProps) => {
             />
           </div>
 
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-muted-foreground">
             Current version: {secret.version} — will be incremented on save
           </p>
         </div>
@@ -359,7 +359,7 @@ const KeystoreSecrets = () => {
                     {s.description}
                   </span>
                 ) : (
-                  <span className="text-xs text-muted-foreground/50">—</span>
+                  <span className="text-xs text-muted-foreground">—</span>
                 ),
             },
             {

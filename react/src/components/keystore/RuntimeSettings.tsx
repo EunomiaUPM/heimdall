@@ -263,7 +263,7 @@ const Section = ({
   text: string;
   children: React.ReactNode;
 }) => (
-  <div className="p-4 rounded-2xl border border-ink/10 bg-card/60 shadow-xs space-y-3">
+  <div className="p-4 rounded-2xl border border-line bg-surface-1 shadow-xs space-y-3">
     <div className="flex items-start gap-2">
       <Icon className="mt-0.5 h-4 w-4 text-primary" />
       <div>
@@ -279,7 +279,7 @@ const Field = ({ label, hint, children }: { label: string; hint?: string; childr
   <div className="space-y-1">
     <Label className="text-xs font-medium">{label}</Label>
     {children}
-    {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+    {hint && <p className="text-2xs text-muted-foreground">{hint}</p>}
   </div>
 );
 
@@ -305,7 +305,7 @@ const Toggle = ({
     />
     <span>
       <span className="block text-sm">{label}</span>
-      <span className="block text-[11px] text-muted-foreground">{hint}</span>
+      <span className="block text-2xs text-muted-foreground">{hint}</span>
     </span>
   </label>
 );
@@ -345,7 +345,7 @@ const TrustListSection = ({ value, onChange }: { value: TrustListConfig; onChang
           <Field label="List of trusted lists (LOTL)">
             <Input className="font-mono text-xs" value={value.lotl_url} onChange={(e) => set({ lotl_url: e.target.value })} />
           </Field>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             {stored
               ? `${stored.anchors.length} anchors · ${stored.lists
                   .map((l) => `${l.country} list ${l.sequence ?? "?"} of ${l.issued ? new Date(l.issued).toLocaleDateString() : "?"}`)
@@ -428,7 +428,7 @@ const Requirements = ({ value, onChange }: { value: VcRequirement[]; onChange: (
     <div className="space-y-2">
       {value.length === 0 && <p className="text-xs text-muted-foreground">Nothing is asked.</p>}
       {value.map((req, i) => (
-        <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-ink/10 p-2">
+        <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-2">
           {typeof req === "string" ? (
             <TypeChip type={req} />
           ) : Array.isArray(req) ? (

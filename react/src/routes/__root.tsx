@@ -1,3 +1,4 @@
+import { AdminWorkspace } from "@eunomia/ui";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import {
   Activity,
+  LayoutDashboard,
   BadgeCheck,
   Loader2,
   ShieldCheck,
@@ -19,11 +21,12 @@ import {
 } from "lucide-react";
 import {
   AppShellHeader,
+  QuickNavigation,
+  walletShortcuts,
   AppShellSidebar,
   eunomiaLogoOrangeDark,
   eunomiaLogoOrangeLight,
   GeneralErrorComponent,
-  GlobalLoadingIndicator,
   HEIMDALL_BUBBLE_COLORS,
   loadSession,
   type NavGroup,
@@ -43,11 +46,12 @@ import { useHeimdallDirectory } from "@/hooks/useHeimdallDirectory";
 import { TestCertificateBanner } from "@/components/identity/IdentityCertificate";
 
 // Dev only, as in ds-agent: a production build neither renders nor bundles the router devtools.
-const TanStackRouterDevtools = import.meta.env.PROD
-  ? () => null
-  : lazy(() =>
-      import("@tanstack/router-devtools").then((m) => ({ default: m.TanStackRouterDevtools })),
-    );
+const TanStackRouterDevtools =
+  import.meta.env.PROD || import.meta.env.VITE_ROUTER_DEVTOOLS !== "true"
+    ? () => null
+    : lazy(() =>
+        import("@tanstack/router-devtools").then((m) => ({ default: m.TanStackRouterDevtools })),
+      );
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -84,22 +88,17 @@ export function HeimdallSignIn({ onSignIn }: { onSignIn: () => void }) {
   );
 }
 
-function AuthenticatedShell({
-  user,
-  onSignOut,
-}: {
-  user: SessionUser;
-  onSignOut: () => void;
-}) {
+function AuthenticatedShell({ user, onSignOut }: { user: SessionUser; onSignOut: () => void }) {
   const { resolveParticipant } = useHeimdallDirectory();
   const walletActive = import.meta.env.VITE_WALLET_ACTIVE !== "false";
 
-  // Grouped as in ds-agent; the logo goes to the overview, so it has no entry of its own.
+  // Keep shortcuts and sidebar in sync with the enabled features.
   const navGroups: NavGroup[] = useMemo(
     () => [
       {
         title: "Authority",
         items: [
+          { title: "Overview", url: "/admin/home", icon: LayoutDashboard },
           { title: "Participants", url: "/admin/participants", icon: Users },
           { title: "VC Requests", url: "/admin/requests", icon: ShieldCheck },
           { title: "Issued VCs", url: "/admin/issued", icon: BadgeCheck },
@@ -109,10 +108,22 @@ function AuthenticatedShell({
         title: "Agent",
         items: [
           ...(walletActive
-            ? [{ title: "Wallet", url: "/admin/wallet/info", section: "/admin/wallet", icon: Wallet }]
+            ? [
+                {
+                  title: "Wallet",
+                  url: "/admin/wallet/info",
+                  section: "/admin/wallet",
+                  icon: Wallet,
+                },
+              ]
             : []),
           // { title: "Settings", url: "/admin/settings", icon: SlidersHorizontal },
-          { title: "Keystore", url: "/admin/keystore/parameters", section: "/admin/keystore", icon: KeyRound },
+          {
+            title: "Keystore",
+            url: "/admin/keystore/parameters",
+            section: "/admin/keystore",
+            icon: KeyRound,
+          },
           { title: "Events", url: "/admin/events/feed", section: "/admin/events", icon: Activity },
         ],
       },
@@ -120,13 +131,27 @@ function AuthenticatedShell({
     [walletActive],
   );
 
+  // The router path without its basepath, so the breadcrumb starts at the section as in ds-agent.
+  const fullPath = useRouterState({ select: (s) => s.location.pathname });
+  const path = fullPath.replace(/^\/admin(?=\/|$)/, "") || "/";
+  useEffect(() => {
+    const current = navGroups
+      .flatMap((g) => g.items)
+      .filter(
+        (item) => fullPath === item.url || fullPath.startsWith((item.section ?? item.url) + "/"),
+      )
+      .sort((a, b) => b.url.length - a.url.length)[0];
+    document.title = (current?.title ?? "Overview") + " · Eunomia Heimdall";
+  }, [fullPath, navGroups]);
+
   return (
     <ParticipantDirectoryProvider value={resolveParticipant}>
       <LiveProvider transport="sse" url={liveEventsUrl} invalidations={EVENT_INVALIDATIONS}>
         <SidebarProvider>
           <AppShellSidebar
             productName="Heimdall"
-            homeTo="/admin/"
+            activePath={path === "/" ? "/admin/home" : fullPath}
+            homeTo="/admin/home"
             navGroups={navGroups}
             logoOnDark={eunomiaLogoOrangeLight}
             logoOnLight={eunomiaLogoOrangeDark}
@@ -135,16 +160,34 @@ function AuthenticatedShell({
             <AppShellHeader
               user={user}
               onSignOut={onSignOut}
-              rightActionsSlot={<NotificationBell topics={EventTopics} feedTo="/events/feed" />}
+              activePath={path}
+              routeLabels={{
+                requests: "VC Requests",
+                issued: "Issued VCs",
+                info: "Overview",
+                did: "Identifiers (DID)",
+                oidc4vp: "Present credentials",
+                oidc4vci: "Receive credential",
+              }}
+              rightActionsSlot={
+                <>
+                  <QuickNavigation
+                    groups={navGroups}
+                    basepath="/admin"
+                    shortcuts={walletActive ? walletShortcuts : []}
+                  />
+                  <NotificationBell topics={EventTopics} feedTo="/events/feed" />
+                </>
+              }
             />
-            <div className="flex flex-1 flex-col gap-4 p-8 items-start justify-start w-full h-full min-w-0">
+            <AdminWorkspace>
               <TestCertificateBanner />
               <Outlet />
-            </div>
+            </AdminWorkspace>
           </SidebarInset>
         </SidebarProvider>
         <Toaster richColors />
-        <GlobalLoadingIndicator />
+
         <Suspense>
           <TanStackRouterDevtools />
         </Suspense>
@@ -158,8 +201,7 @@ function RootComponent() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isLoginRoute =
-    pathname.replace(/\/$/, "") === "/admin/login" ||
-    pathname.replace(/\/$/, "") === "/login";
+    pathname.replace(/\/$/, "") === "/admin/login" || pathname.replace(/\/$/, "") === "/login";
 
   const [user, setUser] = useState<SessionState>(undefined);
 
@@ -170,8 +212,7 @@ function RootComponent() {
       if (!active) return;
       if (resolved) {
         const devSignedOut =
-          resolved.userId === "system" &&
-          sessionStorage.getItem(DEV_SIGNED_OUT_KEY) === "1";
+          resolved.userId === "system" && sessionStorage.getItem(DEV_SIGNED_OUT_KEY) === "1";
         setUser(devSignedOut ? null : resolved);
       } else if (authDisabled) {
         const devSignedOut = sessionStorage.getItem(DEV_SIGNED_OUT_KEY) === "1";

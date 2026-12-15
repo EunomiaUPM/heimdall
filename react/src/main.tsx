@@ -3,11 +3,7 @@ import ReactDOM from "react-dom/client";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  GeneralErrorComponent,
-  setApiGatewayBase,
-  ThemeContextProvider,
-} from "@eunomia/ui";
+import { GeneralErrorComponent, setApiGatewayBase, ThemeContextProvider } from "@eunomia/ui";
 import { routeTree } from "./routeTree.gen";
 import "./index.css";
 
@@ -33,6 +29,7 @@ const router = createRouter({
   routeTree,
   context: { queryClient },
   basepath: "/admin",
+  defaultPendingMs: Infinity,
   defaultPreload: "intent",
   defaultErrorComponent: GeneralErrorComponent,
 });

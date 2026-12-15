@@ -256,7 +256,7 @@ export function WalletCredentials({
 
       <PageSection title="Verifiable Credentials">
         {credentials.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground border border-dashed border-ink/10 rounded-2xl bg-ink/2">
+          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground border border-dashed border-line rounded-2xl bg-surface-2">
             <ShieldAlert className="h-12 w-12 opacity-10 mb-4" />
             <p className="text-sm font-medium">No credentials found in this wallet.</p>
             <p className="text-xs opacity-60">Your claimed credentials will appear here.</p>
@@ -309,10 +309,10 @@ const CredentialCard = ({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden bg-ink/[0.03] border border-ink/10 rounded-2xl transition-all duration-300",
+        "group relative overflow-hidden bg-ink/[0.03] border border-line rounded-2xl transition-all duration-300",
         isExpanded
           ? "border-primary/40 bg-ink/[0.06] ring-1 ring-primary/20"
-          : "hover:border-ink/20 hover:bg-ink/[0.05]",
+          : "hover:border-line hover:bg-ink/[0.05]",
       )}
     >
       <div
@@ -325,7 +325,7 @@ const CredentialCard = ({
               "p-3 rounded-xl transition-colors duration-300",
               isExpanded
                 ? "bg-primary/20 text-primary"
-                : "bg-ink/5 text-muted-foreground group-hover:bg-ink/10",
+                : "bg-surface-2 text-muted-foreground group-hover:bg-surface-2",
             )}
           >
             <Fingerprint className="h-6 w-6" />
@@ -340,7 +340,7 @@ const CredentialCard = ({
                 </Badge>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-sm text-muted-foreground/80">
+            <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Building2 className="h-3.5 w-3.5 opacity-60" />
                 {issuerName}
@@ -352,8 +352,8 @@ const CredentialCard = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-ink/5">
-          <div className="flex items-center gap-4 text-xs text-muted-foreground/60">
+        <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-line">
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <div className="flex flex-col items-end">
               <span className="uppercase text-xs font-bold tracking-widest opacity-40">Added</span>
               <span className="flex items-center gap-1 mt-0.5">
@@ -371,7 +371,7 @@ const CredentialCard = ({
               </span>
             </div>
           </div>
-          <div className="text-muted-foreground/40 group-hover:text-primary/60 transition-colors">
+          <div className="text-muted-foreground group-hover:text-primary/60 transition-colors">
             {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
           </div>
         </div>
@@ -380,7 +380,7 @@ const CredentialCard = ({
       <div
         className={cn(
           "grid transition-all duration-500 ease-in-out",
-          isExpanded ? "grid-rows-[1fr] border-t border-ink/10" : "grid-rows-[0fr]",
+          isExpanded ? "grid-rows-[1fr] border-t border-line" : "grid-rows-[0fr]",
         )}
       >
         <div className="overflow-hidden">
@@ -453,7 +453,7 @@ const ComplianceStepCard = ({
     step === 4
       ? "bg-green-500/10 border-green-500/20 shadow-lg"
       : step === 1
-        ? "bg-ink/2 border-ink/5 opacity-90"
+        ? "bg-surface-2 border-line opacity-90"
         : "bg-primary/5 border-primary/20 shadow-lg shadow-primary/5",
   );
 
@@ -686,7 +686,7 @@ const RegistrationDialog = ({
               onClick={() => setChannel(id)}
               className={cn(
                 "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-                channel === id ? "border-primary bg-primary/5" : "border-ink/10 hover:bg-ink/5",
+                channel === id ? "border-primary bg-primary/5" : "border-line hover:bg-surface-2",
               )}
             >
               <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -712,7 +712,7 @@ const RegistrationDialog = ({
                     onClick={() => setKind(n.kind)}
                     className={cn(
                       "rounded-full border px-2 py-0.5 transition-colors",
-                      kind === n.kind ? "border-primary text-primary" : "border-ink/10 hover:bg-ink/5",
+                      kind === n.kind ? "border-primary text-primary" : "border-line hover:bg-surface-2",
                     )}
                   >
                     {n.label}
@@ -916,7 +916,7 @@ const ComplianceDialog = ({
               onClick={() => setChannel(id)}
               className={cn(
                 "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-                channel === id ? "border-primary bg-primary/5" : "border-ink/10 hover:bg-ink/5",
+                channel === id ? "border-primary bg-primary/5" : "border-line hover:bg-surface-2",
               )}
             >
               <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -949,7 +949,7 @@ const ComplianceDialog = ({
                       onClick={() => setUrl(s.endpoint)}
                       className={cn(
                         "rounded-full border px-2 py-0.5 transition-colors",
-                        url === s.endpoint ? "border-primary text-primary" : "border-ink/10 hover:bg-ink/5",
+                        url === s.endpoint ? "border-primary text-primary" : "border-line hover:bg-surface-2",
                       )}
                     >
                       {s.name}
@@ -974,7 +974,7 @@ const ComplianceDialog = ({
                     onClick={() => setUrl(s.endpoint)}
                     className={cn(
                       "rounded-full border px-2 py-0.5 transition-colors",
-                      url === s.endpoint ? "border-primary text-primary" : "border-ink/10 hover:bg-ink/5",
+                      url === s.endpoint ? "border-primary text-primary" : "border-line hover:bg-surface-2",
                     )}
                   >
                     {s.name}
@@ -1046,7 +1046,7 @@ const ComplianceDialog = ({
                             "rounded-full border px-2 py-0.5 transition-colors",
                             trustScope === e.trustScope
                               ? "border-primary text-primary"
-                              : "border-ink/10 hover:bg-ink/5",
+                              : "border-line hover:bg-surface-2",
                           )}
                         >
                           {e.name ?? e.trustScope}
@@ -1068,7 +1068,7 @@ const ComplianceDialog = ({
                           }}
                           className={cn(
                             "rounded-full border px-2 py-0.5 transition-colors",
-                            level === l ? "border-primary text-primary" : "border-ink/10 hover:bg-ink/5",
+                            level === l ? "border-primary text-primary" : "border-line hover:bg-surface-2",
                           )}
                         >
                           {l}
@@ -1189,7 +1189,7 @@ const StepTrail = ({ step }: { step: 1 | 2 | 3 | 4 }) => {
                   ? "bg-green-500/20 border-green-500/40 text-green-500"
                   : current
                     ? "bg-primary/20 border-primary/40 text-primary"
-                    : "bg-ink/5 border-ink/10 text-muted-foreground",
+                    : "bg-surface-2 border-line text-muted-foreground",
               )}
             >
               {done ? <Check className="h-3 w-3" /> : it.n}
@@ -1202,7 +1202,7 @@ const StepTrail = ({ step }: { step: 1 | 2 | 3 | 4 }) => {
             >
               {it.label}
             </span>
-            {idx < items.length - 1 && <div className="h-px w-6 bg-ink/10" aria-hidden />}
+            {idx < items.length - 1 && <div className="h-px w-6 bg-surface-2" aria-hidden />}
           </div>
         );
       })}

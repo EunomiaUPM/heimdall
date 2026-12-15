@@ -243,7 +243,7 @@ const EditParameterDialog = ({ param, open, onClose }: EditParameterDialogProps)
             />
           </div>
 
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-muted-foreground">
             Current version: {param.version} — will be incremented on save
           </p>
         </div>
@@ -349,7 +349,7 @@ const KeystoreParameters = () => {
                     {p.description}
                   </span>
                 ) : (
-                  <span className="text-xs text-muted-foreground/50">—</span>
+                  <span className="text-xs text-muted-foreground">—</span>
                 ),
             },
             {
