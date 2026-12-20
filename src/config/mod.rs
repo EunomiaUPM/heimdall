@@ -8,19 +8,21 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod config;
-mod config_trait;
-pub mod live;
-mod parse_from;
-pub mod traits;
-pub mod types;
+//! Heimdall's config: what every ymir agent has, its role, and the sections that change at runtime.
 
-pub use config::CoreConfig;
-pub use config_trait::CoreConfigTrait;
+mod cert;
+mod clearing_house;
+mod core_config;
+mod role;
+
+pub use cert::CertConfig;
+pub use clearing_house::ClearingHouseConfig;
+pub use core_config::CoreConfig;
+pub use role::AuthorityRole;

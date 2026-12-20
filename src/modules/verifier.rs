@@ -15,62 +15,44 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::services::{HasEvents, HasGateKeeper, HasRepo};
 use async_trait::async_trait;
 use chrono::Utc;
 use tracing::warn;
 use ymir_core::errors::{Errors, Outcome};
+use ymir_gnap::finish::InteractionFinishResponse;
+use ymir_oid4vc::entities::received_verification as verification;
+use ymir_oid4vc::verification::{DirectPostPayload, VerificationStatus};
 use ymir_verifier::HasVerifier;
-use ymir_gnap::InteractionFinishResponse;
-use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_oid4vc::verification::{VerificationStatus, VerifyPayload};
+
+use crate::services::events::EventAction;
+use crate::services::events::payloads::{IssuanceEvent, VerificationEvent};
+use crate::services::{HasEvents, HasGateKeeper, HasRepo};
 
 #[async_trait]
-pub trait VerifierModule: HasGateKeeper + HasVerifier + HasRepo + HasEvents + Send + Sync + 'static {
-    #[tracing::instrument(level = "info", skip_all, err)]
-    async fn get_vp_def(&self, state: String) -> Outcome<VPDef> {
-        let verification = self.repo().recv_verification().get_by_state(&state).await?;
-        self.verifier().generate_vpd(&verification)
-    }
+pub trait VerifierModule:
+    HasGateKeeper + HasVerifier + HasRepo + HasEvents + Send + Sync + 'static
+{
     /// Signed Request Object of the verification opened with `state` (OpenID4VP 1.0
     /// `request_uri`), echoing the wallet's `wallet_nonce`, if any.
     #[tracing::instrument(level = "info", skip_all, err)]
     async fn request_object(&self, state: String, wallet_nonce: Option<String>) -> Outcome<String> {
         let verification = self.repo().recv_verification().get_by_state(&state).await?;
-        self.verifier().request_object(&verification, wallet_nonce).await
+        self.verifier()
+            .request_object(&verification, wallet_nonce)
+            .await
     }
     #[tracing::instrument(level = "info", skip_all, err)]
     async fn verify(
         &self,
         state: String,
-        payload: VerifyPayload,
+        payload: DirectPostPayload,
     ) -> Outcome<InteractionFinishResponse> {
         let mut verification = self.repo().recv_verification().get_by_state(&state).await?;
-        let result = match (payload.vp_token(), payload.refusal()) {
-            (Some(vp_token), _) => self
-                .verifier()
-                .verify_all(&mut verification, vp_token)
-                .await
-                .map(|_| ()),
-            (None, refusal) => {
-                verification.ended_at = Some(Utc::now());
-                verification.status = VerificationStatus::Refused;
-                Err(refusal.unwrap_or_else(|| Errors::forbidden("no presentation")))
-            }
-        };
+        let result = self.check_answer(&mut verification, payload).await;
         if let Err(e) = &result {
             warn!("Presentation for {state} rejected: {}", e.reason());
         }
-
-        let verification = self.repo().recv_verification().update(verification).await?;
-        let grant = self.repo().recv_grant().get_by_id(&verification.grant_id).await?;
-        self.events().verification(&grant, &verification, "edit").await;
-
-        let mut issuance = self.repo().issuance().get_by_id(&verification.grant_id).await?;
-        issuance.build_ctx.holder_did = verification.holder.clone();
-        issuance.build_ctx.vcs = verification.vcs.clone();
-        let issuance = self.repo().issuance().update(issuance).await?;
-        self.events().issuance(&grant, &issuance, "edit").await;
+        let verification = self.save_answer(verification).await?;
 
         let interaction = self
             .repo()
@@ -80,5 +62,45 @@ pub trait VerifierModule: HasGateKeeper + HasVerifier + HasRepo + HasEvents + Se
         self.gatekeeper()
             .finish_interaction(&interaction, result)
             .await
+    }
+
+    /// Verifies what the wallet presents, or takes note of its refusal. `verification` ends
+    /// either way.
+    async fn check_answer(
+        &self,
+        verification: &mut verification::Model,
+        payload: DirectPostPayload,
+    ) -> Outcome<()> {
+        if let Some(vp_token) = payload.vp_token() {
+            self.verifier().verify_all(verification, vp_token).await?;
+            return Ok(());
+        }
+        verification.ended_at = Some(Utc::now());
+        verification.status = VerificationStatus::Refused;
+        Err(payload
+            .refusal()
+            .unwrap_or_else(|| Errors::forbidden("no presentation")))
+    }
+
+    /// Stores the verification, and its holder and credentials in the issuance they are for.
+    async fn save_answer(&self, verification: verification::Model) -> Outcome<verification::Model> {
+        let verification = self.repo().recv_verification().update(verification).await?;
+        let id = &verification.grant_id;
+        let grant = self.repo().recv_grant().get_by_id(id).await?;
+        self.events()
+            .emit(
+                &grant,
+                &VerificationEvent::new(&verification, EventAction::Edit),
+            )
+            .await;
+
+        let mut issuance = self.repo().issuance().get_by_id(id).await?;
+        issuance.build_ctx.holder_did = verification.holder.clone();
+        issuance.build_ctx.vcs = verification.vcs.clone();
+        let issuance = self.repo().issuance().update(issuance).await?;
+        self.events()
+            .emit(&grant, &IssuanceEvent::new(&issuance, EventAction::Edit))
+            .await;
+        Ok(verification)
     }
 }

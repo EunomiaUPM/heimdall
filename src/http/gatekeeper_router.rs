@@ -17,17 +17,18 @@
 
 use std::sync::Arc;
 
-use crate::http::routes::gate;
-use crate::modules::GatekeeperModule;
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 use ymir_core::errors::AppResult;
-use ymir_http::http_tracing::ExtractedHeaders;
 use ymir_gnap::grant_response::GrantResponse;
+use ymir_http::extract::ExtractedHeaders;
+
+use super::routes::gate;
+use crate::modules::GatekeeperModule;
 
 pub struct GateKeeperRouter {
     gatekeeper: Arc<dyn GatekeeperModule>,
@@ -54,13 +55,7 @@ impl GateKeeperRouter {
     ) -> AppResult {
         let response = gatekeeper.manage_grant_req(payload, headers).await;
 
-        let status = match &response {
-            GrantResponse::Error(_) => StatusCode::BAD_REQUEST,
-            GrantResponse::Processing { .. } => StatusCode::ACCEPTED,
-            _ => StatusCode::OK,
-        };
-
-        Ok((status, trace.response_headers(), Json(response)).into_response())
+        Ok(Self::answer(trace, response))
     }
 
     async fn continue_req(
@@ -72,12 +67,15 @@ impl GateKeeperRouter {
     ) -> AppResult {
         let response = gatekeeper.manage_cont_req(id, payload, headers).await;
 
+        Ok(Self::answer(trace, response))
+    }
+
+    fn answer(trace: ExtractedHeaders, response: GrantResponse) -> Response {
         let status = match &response {
-            GrantResponse::Error(_) => StatusCode::BAD_REQUEST,
+            GrantResponse::Error(e) => e.error.code().class().status(),
             GrantResponse::Processing { .. } => StatusCode::ACCEPTED,
             _ => StatusCode::OK,
         };
-
-        Ok((status, trace.response_headers(), Json(response)).into_response())
+        (status, trace.response_headers(), Json(response)).into_response()
     }
 }

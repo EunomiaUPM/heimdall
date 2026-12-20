@@ -25,16 +25,14 @@ use axum::http::{HeaderMap, HeaderValue};
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
 use ymir_core::errors::AppResult;
-use ymir_http::http_tracing::ExtractedHeaders;
+use ymir_http::extract::{Extract, ExtractedHeaders};
+use ymir_issuer::http::IssuerRoutes;
+use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
 use ymir_oid4vc::issuance::{
-    AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, NonceResponse,
-    TokenRequest, VcCredOffer,
-};
-use ymir_http::extract::{
-    extract_bearer_token, extract_form_payload, extract_payload, extract_query_param,
+    CredentialOffer, CredentialRequest, CredentialResponse, NonceResponse, TokenRequest,
+    TokenResponse,
 };
 
-use crate::http::routes::issuer;
 use crate::modules::IssuerModule;
 
 pub struct IssuerRouter {
@@ -50,18 +48,18 @@ impl IssuerRouter {
     /// and the access token it gets).
     pub fn external(self) -> Router {
         Router::new()
-            .route(issuer::CREDENTIAL_OFFER, get(Self::cred_offer))
-            .route(issuer::TOKEN, post(Self::get_token))
-            .route(issuer::CREDENTIAL, post(Self::post_credential))
-            .route(issuer::NONCE, post(Self::post_nonce))
+            .route(IssuerRoutes::CREDENTIAL_OFFER, get(Self::cred_offer))
+            .route(IssuerRoutes::TOKEN, post(Self::get_token))
+            .route(IssuerRoutes::CREDENTIAL, post(Self::post_credential))
+            .route(IssuerRoutes::NONCE, post(Self::post_nonce))
             .with_state(self.issuer)
     }
 
     /// Issuer and authorization server metadata, at the root of the host.
     pub fn well_known(&self) -> Router {
         Router::new()
-            .route(issuer::METADATA, get(Self::get_issuer))
-            .route(issuer::AS_METADATA, get(Self::get_oauth_server))
+            .route(IssuerRoutes::METADATA, get(Self::get_issuer))
+            .route(IssuerRoutes::AS_METADATA, get(Self::get_oauth_server))
             .with_state(self.issuer.clone())
     }
 
@@ -69,8 +67,8 @@ impl IssuerRouter {
         State(issuer): State<Arc<dyn IssuerModule>>,
         trace: ExtractedHeaders,
         Query(params): Query<HashMap<String, String>>,
-    ) -> AppResult<(HeaderMap, Json<VcCredOffer>)> {
-        let id = extract_query_param(&params, "id")?;
+    ) -> AppResult<(HeaderMap, Json<CredentialOffer>)> {
+        let id = Extract::query_param(&params, "id")?;
         let offer = issuer.get_cred_offer_data(&id).await?;
         Ok((trace.response_headers(), Json(offer)))
     }
@@ -92,16 +90,12 @@ impl IssuerRouter {
         ))
     }
 
-    // async fn get_jwks(State(issuer): State<Arc<dyn IssuerModule>>) -> AppResult<Json<Value>> {
-    //     Ok(Json(issuer.jwks().await?))
-    // }
-
     async fn get_token(
         State(issuer): State<Arc<dyn IssuerModule>>,
         trace: ExtractedHeaders,
         payload: Result<Form<TokenRequest>, FormRejection>,
-    ) -> AppResult<(HeaderMap, Json<IssuingToken>)> {
-        let payload = extract_form_payload(payload)?;
+    ) -> AppResult<(HeaderMap, Json<TokenResponse>)> {
+        let payload = Extract::form(payload)?;
         let token = issuer.get_token(payload).await?;
         Ok((trace.response_headers(), Json(token)))
     }
@@ -121,9 +115,9 @@ impl IssuerRouter {
         trace: ExtractedHeaders,
         headers: HeaderMap,
         payload: Result<Json<CredentialRequest>, JsonRejection>,
-    ) -> AppResult<(HeaderMap, Json<GiveVC>)> {
-        let payload = extract_payload(payload)?;
-        let token = extract_bearer_token(&headers)?;
+    ) -> AppResult<(HeaderMap, Json<CredentialResponse>)> {
+        let payload = Extract::payload(payload)?;
+        let token = Extract::bearer_token(&headers)?;
         let vc = authority.get_credential(payload, token).await?;
         Ok((trace.response_headers(), Json(vc)))
     }

@@ -15,27 +15,22 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! HTTP paths of the authority, shared by its routers and by the services that build URLs to
-//! them, so both sides cannot drift apart.
-//!
-//! Every path goes after the API version (`get_api_version()`), except the `/.well-known`
-//! documents, health and the console, which live at the root of the host. Paths with a
-//! parameter are axum templates; to build a URL, fill them with [`ymir_http::routes::fill`].
-//! Routes of ymir's own routers (wallet, verifier, health, OpenAPI) live in
-//! [`ymir_http::routes`].
+//! Paths of heimdall's own routers, also used by the services that build URLs to them. They go after
+//! `/api/<version>`, except the `/.well-known` documents and the console, at the root of the host.
+//! ymir's routers keep theirs (`SessionRoutes`, `WalletRoutes`, `IssuerRoutes`, `VerifierRoutes`,
+//! `OpenapiRouter`).
 
-/// The authority's wallet; its routes are ymir's ([`ymir_http::routes::wallet`]).
+/// The authority's wallet.
 pub mod wallet {
     pub const PREFIX: &str = "/wallet";
 }
 
-/// Session of the console.
-pub mod session {
-    /// Who the signed-in user is.
-    pub const ME: &str = "/me";
+/// The config heimdall runs with, for root. It hangs from the keystore's own prefix.
+pub mod config {
+    pub const PREFIX: &str = "/config";
 }
 
-/// Participants the authority has issued credentials to (minions).
+/// Participants the authority has issued credentials to.
 pub mod minions {
     pub const PREFIX: &str = "/minions";
     pub const ALL: &str = "/all";
@@ -51,8 +46,7 @@ pub mod approver {
     pub const DETAILS: &str = "/{id}/details";
 }
 
-/// GNAP gatekeeper (credential requests of the agents). Its access endpoint is the credential
-/// issuer advertised in the authority's DID document.
+/// GNAP, for the agents' credential requests; [`ACCESS`](gate::ACCESS) is in the DID document.
 pub mod gate {
     pub const PREFIX: &str = "/gate";
     /// Grant request of an agent.
@@ -61,37 +55,22 @@ pub mod gate {
     pub const CONTINUE: &str = "/continue/{id}";
 }
 
-/// OID4VCI issuer. ymir's issuer service builds the credential offer URI on its own
-/// (`/credentialOffer`), so [`CREDENTIAL_OFFER`](issuer::CREDENTIAL_OFFER) has to match it.
-pub mod issuer {
-    pub const PREFIX: &str = "/issuer";
-    pub const CREDENTIAL_OFFER: &str = "/credentialOffer";
-    pub const TOKEN: &str = "/token";
-    pub const CREDENTIAL: &str = "/credential";
-    /// Nonce Endpoint (OID4VCI 1.0 §7); ymir's issuer metadata names it, so it has to match.
-    pub const NONCE: &str = "/nonce";
-    /// Issuer metadata, at the root of the host.
-    pub const METADATA: &str = "/.well-known/openid-credential-issuer";
-    /// Metadata of the issuer's authorization server, at the root of the host.
-    pub const AS_METADATA: &str = "/.well-known/oauth-authorization-server";
-}
-
-/// Gaia-X compliance by plain POST, only with the clearing house role: a VP-JWT in, the
-/// credential out (`?vcid=` names it). Without a type, a `gx:LabelCredential`.
+/// Gaia-X compliance by plain POST, for whoever issues labels: a VP-JWT in, the credential out
+/// (`?vcid=` names it; without a type, a `gx:LabelCredential`).
 pub mod gaia {
     pub const PREFIX: &str = "/gaia";
     pub const COMPLIANCE: &str = "/compliance";
     pub const COMPLIANCE_BY_TYPE: &str = "/compliance/{vc_type}";
 }
 
-/// Bitstring Status Lists of the issued credentials, open for any verifier.
+/// Bitstring Status Lists of the issued credentials, for any verifier.
 pub mod status_lists {
     pub const PREFIX: &str = "/status-lists";
     pub const BY_ID: &str = "/{purpose}/{list_no}";
 }
 
 /// Credentials the authority has issued, for an operator to revoke, suspend or reinstate.
-pub mod issued {
+pub mod issued_vcs {
     pub const PREFIX: &str = "/issued";
     pub const ALL: &str = "/all";
     pub const BY_ID: &str = "/{id}";
@@ -100,20 +79,19 @@ pub mod issued {
     pub const REINSTATE: &str = "/{id}/reinstate";
 }
 
-/// Federated catalog: the participants of the data space, at the root of the host, for the
-/// agents to import.
+/// Federated catalog: the participants of the data space, for the agents to import.
 pub mod fed_catalog {
     pub const CATALOG: &str = "/.well-known/federated-catalog";
 }
 
-/// API documentation; its routes are ymir's ([`ymir_http::routes::openapi`]).
+/// API documentation.
 pub mod docs {
     pub const PREFIX: &str = "/docs";
 }
 
-/// Admin console (the React build), at the root of the host.
+/// The console, a React build.
 pub mod console {
-    /// The host's root, which redirects to the console.
+    /// Redirects to the console.
     pub const ROOT: &str = "/";
     pub const PREFIX: &str = "/admin";
 }

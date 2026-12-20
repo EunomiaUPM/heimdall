@@ -21,12 +21,11 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_data::entities::shared::participant::Model;
+use ymir_core::entities::participant::Model;
 use ymir_core::errors::AppResult;
-use ymir_http::PathId;
-use ymir_http::http_tracing::ExtractedHeaders;
+use ymir_http::extract::{ExtractedHeaders, PathId};
 
-use crate::http::routes::minions;
+use super::routes::minions;
 use crate::modules::ParticipantModule;
 
 pub struct ParticipantRouter {
@@ -68,7 +67,7 @@ impl ParticipantRouter {
         State(participant): State<Arc<dyn ParticipantModule>>,
         headers: ExtractedHeaders,
     ) -> AppResult<(HeaderMap, Json<Model>)> {
-        let me = participant.get_me().await?;
+        let me = participant.get_me();
         Ok((headers.response_headers(), Json(me)))
     }
 }

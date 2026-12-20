@@ -20,20 +20,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ahash"
-version = "0.8.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75"
-dependencies = [
- "cfg-if",
- "getrandom 0.3.4",
- "once_cell",
- "serde",
- "version_check",
- "zerocopy",
-]
-
-[[package]]
 name = "aho-corasick"
 version = "1.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -359,21 +345,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bit-set"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"
-dependencies = [
- "bit-vec",
-]
-
-[[package]]
-name = "bit-vec"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
-
-[[package]]
 name = "bitflags"
 version = "2.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -402,12 +373,6 @@ checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
 dependencies = [
  "generic-array",
 ]
-
-[[package]]
-name = "borrow-or-share"
-version = "0.2.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c"
 
 [[package]]
 name = "borsh"
@@ -954,12 +919,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
-name = "downcast"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1435fa1053d8b2fbbe9be7e97eca7f33d37b28409959813daefc1446a14247f1"
-
-[[package]]
 name = "dunce"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1034,15 +993,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "email_address"
-version = "0.2.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e079f19b08ca6239f47f8ba8509c11cf3ea30095831f7fed61441475edd8c449"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1081,17 +1031,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fancy-regex"
-version = "0.19.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d301f5bf187b3c295fce6468d3875037a0bccc5f6b151c63cac2f85babf21912"
-dependencies = [
- "bit-set",
- "regex-automata",
- "regex-syntax",
-]
-
-[[package]]
 name = "ff"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1125,17 +1064,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fluent-uri"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc74ac4d8359ae70623506d512209619e5cf8f347124910440dbc221714b328e"
-dependencies = [
- "borrow-or-share",
- "ref-cast",
- "serde",
-]
-
-[[package]]
 name = "flume"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1159,37 +1087,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
-name = "foldhash"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
-
-[[package]]
 name = "form_urlencoded"
 version = "1.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
-]
-
-[[package]]
-name = "fraction"
-version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e246562084dde8ebbcc943b261c406ce4f68e5032ec28029a251a47d6a295500"
-dependencies = [
- "num",
- "num-bigint",
-]
-
-[[package]]
-name = "fragile"
-version = "2.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8878864ba14bb86e818a412bfd6f18f9eabd4ec0f008a28e8f7eb61db532fcf9"
-dependencies = [
- "futures-core",
 ]
 
 [[package]]
@@ -1405,7 +1308,7 @@ version = "0.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a9ee70c43aaf417c914396645a0fa852624801b24ebb7ae78fe8272889ac888"
 dependencies = [
- "ahash 0.7.8",
+ "ahash",
 ]
 
 [[package]]
@@ -1416,7 +1319,7 @@ checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
 dependencies = [
  "allocator-api2",
  "equivalent",
- "foldhash 0.1.5",
+ "foldhash",
 ]
 
 [[package]]
@@ -1424,17 +1327,6 @@ name = "hashbrown"
 version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
-
-[[package]]
-name = "hashbrown"
-version = "0.17.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
-dependencies = [
- "allocator-api2",
- "equivalent",
- "foldhash 0.2.0",
-]
 
 [[package]]
 name = "hashlink"
@@ -1461,10 +1353,8 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 name = "heimdall"
 version = "1.4.0"
 dependencies = [
- "arc-swap",
  "async-trait",
  "axum",
- "base64",
  "chrono",
  "rand 0.8.5",
  "sea-orm",
@@ -1476,9 +1366,8 @@ dependencies = [
  "tower-http",
  "tracing",
  "uuid",
- "x509-parser",
  "ymir-boot",
- "ymir-config",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
@@ -1923,59 +1812,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "jsonschema"
-version = "0.58.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f622c574a29fb3034a0a90645afee194dfedc75fc124228801b6e77041075bd1"
-dependencies = [
- "ahash 0.8.12",
- "bytecount",
- "data-encoding",
- "email_address",
- "fancy-regex",
- "fraction",
- "getrandom 0.3.4",
- "itoa",
- "jsonschema-regex",
- "jsonschema-value",
- "num-cmp",
- "num-traits",
- "percent-encoding",
- "referencing",
- "regex",
- "serde",
- "serde_json",
- "strum 0.28.0",
- "unicode-general-category",
- "uuid-simd",
-]
-
-[[package]]
-name = "jsonschema-regex"
-version = "0.58.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a968fffd387b2ab005bf00c1851f5d26e90df05b6f7ad609ed0d620033cca5e7"
-dependencies = [
- "regex-syntax",
-]
-
-[[package]]
-name = "jsonschema-value"
-version = "0.58.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39b7670345e5ce87371339d13705dbb9276b7e3e934bbe1efa2c6734a1f65a96"
-dependencies = [
- "ahash 0.8.12",
- "bytecount",
- "fraction",
- "getrandom 0.3.4",
- "num-cmp",
- "num-traits",
- "serde_json",
- "zmij",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2089,12 +1925,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f52b00d39961fc5b2736ea853c9cc86238e165017a493d1d5c8eac6bdc4cc273"
 
 [[package]]
-name = "micromap"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2a86d3146ed3995b5913c414f6664344b9617457320782e64f0bb44afd49d74"
-
-[[package]]
 name = "mime"
 version = "0.3.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2138,32 +1968,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mockall"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f58d964098a5f9c6b63d0798e5372fd04708193510a7af313c22e9f29b7b620b"
-dependencies = [
- "cfg-if",
- "downcast",
- "fragile",
- "mockall_derive",
- "predicates",
- "predicates-tree",
-]
-
-[[package]]
-name = "mockall_derive"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca41ce716dda6a9be188b385aa78ee5260fc25cd3802cb2a8afdc6afbe6b6dbf"
-dependencies = [
- "cfg-if",
- "proc-macro2",
- "quote",
- "syn 2.0.111",
-]
-
-[[package]]
 name = "nom"
 version = "7.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2180,20 +1984,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "num"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35bd024e8b2ff75562e5f34e7f4905839deb4b22955ef5e73d2fea1b9813cb23"
-dependencies = [
- "num-bigint",
- "num-complex",
- "num-integer",
- "num-iter",
- "num-rational",
- "num-traits",
 ]
 
 [[package]]
@@ -2223,21 +2013,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "num-cmp"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63335b2e2c34fae2fb0aa2cecfd9f0832a1e24b3b32ecec612c3426d46dc8aaa"
-
-[[package]]
-name = "num-complex"
-version = "0.4.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"
-dependencies = [
- "num-traits",
-]
-
-[[package]]
 name = "num-conv"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2259,17 +2034,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1429034a0490724d0075ebb2bc9e875d6503c3cf69e235a8941aa757d83ef5bf"
 dependencies = [
  "autocfg",
- "num-integer",
- "num-traits",
-]
-
-[[package]]
-name = "num-rational"
-version = "0.4.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f83d14da390562dca69fc84082e73e548e1ad308d24accdedd2720017cb37824"
-dependencies = [
- "num-bigint",
  "num-integer",
  "num-traits",
 ]
@@ -2403,12 +2167,6 @@ dependencies = [
  "quote",
  "syn 2.0.111",
 ]
-
-[[package]]
-name = "outref"
-version = "0.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
 name = "p256"
@@ -2583,32 +2341,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
 dependencies = [
  "zerocopy",
-]
-
-[[package]]
-name = "predicates"
-version = "3.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ada8f2932f28a27ee7b70dd6c1c39ea0675c55a36879ab92f3a715eaa1e63cfe"
-dependencies = [
- "anstyle",
- "predicates-core",
-]
-
-[[package]]
-name = "predicates-core"
-version = "1.0.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cad38746f3166b4031b1a0d39ad9f954dd291e7854fcc0eed52ee41a0b50d144"
-
-[[package]]
-name = "predicates-tree"
-version = "1.0.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d0de1b847b39c8131db0467e9df1ff60e6d0562ab8e9a16e568ad0fdb372e2f2"
-dependencies = [
- "predicates-core",
- "termtree",
 ]
 
 [[package]]
@@ -2910,43 +2642,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
  "bitflags",
-]
-
-[[package]]
-name = "ref-cast"
-version = "1.0.27"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e440fb4e4b4147295338efb76001ab9e4efc0e5839df2c47fc5ac2381d365c3"
-dependencies = [
- "ref-cast-impl",
-]
-
-[[package]]
-name = "ref-cast-impl"
-version = "1.0.27"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.9",
-]
-
-[[package]]
-name = "referencing"
-version = "0.58.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "558f3855529c0a7e78a48e409fa653456e55f1b167eab4109c16a255b7727e3f"
-dependencies = [
- "ahash 0.8.12",
- "fluent-uri",
- "getrandom 0.3.4",
- "hashbrown 0.17.1",
- "itoa",
- "micromap",
- "parking_lot",
- "percent-encoding",
- "serde_json",
 ]
 
 [[package]]
@@ -3381,7 +3076,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "strum 0.26.3",
+ "strum",
  "thiserror 2.0.18",
  "time",
  "tracing",
@@ -4009,27 +3704,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8fec0f0aef304996cf250b31b5a10dee7980c85da9d759361292b8bca5a18f06"
 
 [[package]]
-name = "strum"
-version = "0.28.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
-dependencies = [
- "strum_macros",
-]
-
-[[package]]
-name = "strum_macros"
-version = "0.28.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664"
-dependencies = [
- "heck 0.5.0",
- "proc-macro2",
- "quote",
- "syn 2.0.111",
-]
-
-[[package]]
 name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4125,12 +3799,6 @@ dependencies = [
  "rustix",
  "windows-sys 0.60.2",
 ]
-
-[[package]]
-name = "termtree"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683"
 
 [[package]]
 name = "testing_table"
@@ -4592,12 +4260,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
 
 [[package]]
-name = "unicode-general-category"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f"
-
-[[package]]
 name = "unicode-ident"
 version = "1.0.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4701,16 +4363,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "uuid-simd"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23b082222b4f6619906941c17eb2297fff4c2fb96cb60164170522942a200bd8"
-dependencies = [
- "outref",
- "vsimd",
-]
-
-[[package]]
 name = "valuable"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4747,12 +4399,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vsimd"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c3082ca00d5a5ef149bb8b555a72ae84c9c59f7250f013ac822ac2e49b19c64"
 
 [[package]]
 name = "walkdir"
@@ -5455,7 +5101,7 @@ checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 [[package]]
 name = "ymir-boot"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "axum",
@@ -5465,60 +5111,65 @@ dependencies = [
  "sea-orm",
  "sea-orm-migration",
  "serde",
- "serde_json",
  "tokio",
  "tokio-util",
  "tracing",
- "urn",
- "ymir-config",
+ "ymir-client",
  "ymir-core",
+ "ymir-crypto",
+ "ymir-data",
  "ymir-http",
  "ymir-module-loader",
+ "ymir-oauth",
  "ymir-vault",
 ]
 
 [[package]]
-name = "ymir-config"
+name = "ymir-cache"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
- "arc-swap",
+ "ymir-core",
+]
+
+[[package]]
+name = "ymir-client"
+version = "0.11.0"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
+dependencies = [
+ "async-trait",
  "http",
- "json_to_table",
+ "opentelemetry",
+ "rand 0.8.5",
+ "reqwest 0.13.3",
  "serde",
  "serde_json",
- "serde_norway",
+ "serde_urlencoded",
+ "tokio",
  "tracing",
- "url",
- "uuid",
+ "tracing-opentelemetry",
  "ymir-core",
- "ymir-oid4vc",
- "ymir-vc",
 ]
 
 [[package]]
 name = "ymir-core"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "arc-swap",
- "async-trait",
  "axum",
  "base64",
  "bytes",
  "chrono",
  "http",
- "opentelemetry",
+ "json_to_table",
  "rand 0.8.5",
- "reqwest 0.13.3",
  "sea-orm",
  "serde",
  "serde_json",
- "serde_urlencoded",
+ "serde_norway",
  "sha2",
- "tokio",
  "tracing",
- "tracing-opentelemetry",
  "url",
  "urn",
  "uuid",
@@ -5527,7 +5178,7 @@ dependencies = [
 [[package]]
 name = "ymir-crypto"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "base64",
@@ -5545,39 +5196,39 @@ dependencies = [
  "serde_json",
  "sha2",
  "x509-parser",
+ "ymir-cache",
+ "ymir-client",
  "ymir-core",
 ]
 
 [[package]]
 name = "ymir-data"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "base64",
  "chrono",
- "jsonschema",
- "rand 0.8.5",
  "sea-orm",
  "sea-orm-migration",
  "serde",
  "serde_json",
- "serde_urlencoded",
- "sha2",
- "url",
+ "urlencoding",
  "urn",
  "uuid",
  "ymir-core",
  "ymir-crypto",
  "ymir-gnap",
+ "ymir-oauth",
  "ymir-oid4vc",
+ "ymir-vault",
  "ymir-vc",
 ]
 
 [[package]]
 name = "ymir-events"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "axum",
@@ -5587,7 +5238,6 @@ dependencies = [
  "hmac",
  "json-canon",
  "log",
- "mockall",
  "opentelemetry",
  "opentelemetry_sdk",
  "rand 0.10.3",
@@ -5596,7 +5246,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "thiserror 2.0.18",
  "tokio",
  "tokio-util",
  "tracing",
@@ -5604,7 +5253,7 @@ dependencies = [
  "url",
  "urn",
  "uuid",
- "ymir-config",
+ "ymir-client",
  "ymir-core",
  "ymir-data",
  "ymir-http",
@@ -5615,7 +5264,7 @@ dependencies = [
 [[package]]
 name = "ymir-gaiax"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "serde",
  "serde_json",
@@ -5627,11 +5276,13 @@ dependencies = [
 [[package]]
 name = "ymir-gnap"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
+ "chrono",
  "sea-orm",
  "serde",
  "serde_json",
+ "uuid",
  "ymir-core",
  "ymir-crypto",
  "ymir-vc",
@@ -5640,7 +5291,7 @@ dependencies = [
 [[package]]
 name = "ymir-http"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "axum",
  "chrono",
@@ -5658,51 +5309,44 @@ dependencies = [
  "tracing-subscriber",
  "urn",
  "uuid",
+ "ymir-client",
  "ymir-core",
- "ymir-gnap",
 ]
 
 [[package]]
 name = "ymir-issuer"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
- "chrono",
  "serde_json",
- "tokio",
  "tracing",
  "urlencoding",
- "ymir-config",
+ "ymir-cache",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
- "ymir-gnap",
  "ymir-oid4vc",
  "ymir-vault",
  "ymir-vc",
- "ymir-wallet-client",
 ]
 
 [[package]]
 name = "ymir-keystore"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "axum",
  "chrono",
  "futures-util",
- "mockall",
  "sea-orm",
  "sea-orm-migration",
  "serde",
  "serde_json",
- "thiserror 2.0.18",
  "tokio",
  "tokio-util",
  "tracing",
- "ymir-config",
+ "ymir-cache",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
@@ -5716,17 +5360,18 @@ dependencies = [
 [[package]]
 name = "ymir-module-loader"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "axum",
  "sea-orm",
  "sea-orm-migration",
+ "serde",
  "tokio",
  "tokio-util",
  "tracing",
- "ymir-config",
  "ymir-core",
+ "ymir-data",
  "ymir-http",
  "ymir-oauth",
  "ymir-vault",
@@ -5735,33 +5380,35 @@ dependencies = [
 [[package]]
 name = "ymir-oauth"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "axum",
  "chrono",
  "http",
- "sea-orm",
  "serde",
  "serde_json",
+ "sha2",
  "tokio",
  "tower",
- "ymir-config",
+ "tracing",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
 ]
 
 [[package]]
 name = "ymir-oid4vc"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
+ "chrono",
  "sea-orm",
  "serde",
  "serde_json",
  "serde_urlencoded",
  "url",
+ "uuid",
  "ymir-core",
  "ymir-crypto",
  "ymir-vc",
@@ -5770,10 +5417,10 @@ dependencies = [
 [[package]]
 name = "ymir-trust"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
- "arc-swap",
  "async-trait",
+ "chrono",
  "http",
  "quick-xml",
  "serde",
@@ -5781,6 +5428,8 @@ dependencies = [
  "sha1",
  "tracing",
  "x509-parser",
+ "ymir-cache",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5788,15 +5437,13 @@ dependencies = [
 [[package]]
 name = "ymir-vault"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
- "sea-orm",
  "serde",
  "serde_json",
  "tracing",
  "vaultrs",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5804,7 +5451,7 @@ dependencies = [
 [[package]]
 name = "ymir-vc"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "base64",
  "chrono",
@@ -5813,6 +5460,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5820,48 +5468,37 @@ dependencies = [
 [[package]]
 name = "ymir-verifier"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "chrono",
+ "serde",
  "serde_json",
- "tokio",
- "tracing",
- "urlencoding",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
  "ymir-gaiax",
  "ymir-http",
  "ymir-oid4vc",
  "ymir-vault",
  "ymir-vc",
- "ymir-wallet-client",
 ]
 
 [[package]]
 name = "ymir-wallet-client"
 version = "0.11.0"
-source = "git+https://github.com/EunomiaUPM/ymir.git?rev=980e80936622db3add912b171ff5c1db7b738170#980e80936622db3add912b171ff5c1db7b738170"
+source = "git+https://github.com/EunomiaUPM/ymir.git?rev=588a2f27f0120e5653bc7444503a729b51d11718#588a2f27f0120e5653bc7444503a729b51d11718"
 dependencies = [
  "async-trait",
  "axum",
- "chrono",
- "http",
  "reqwest 0.13.3",
- "sea-orm",
  "serde",
  "serde_json",
- "tokio",
  "tracing",
  "urlencoding",
  "uuid",
- "ymir-config",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
- "ymir-gaiax",
  "ymir-http",
  "ymir-oid4vc",
  "ymir-vault",

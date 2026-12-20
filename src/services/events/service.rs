@@ -17,23 +17,14 @@
 
 use std::sync::Arc;
 
-use ::events::{EventCategory, EventContext, EventPayload, EventSeverity, EventSinkTrait, Topic, TypedEventSink};
-use async_trait::async_trait;
-use serde::Serialize;
-use serde_json::Value;
-use ymir_data::entities::received::{grant, interaction, verification};
-use ymir_data::entities::shared::{issuance, participant};
-use ymir_core::types::oauth::RolePath;
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::access::{RolePath, Visibility};
+use ymir_events::{EventContext, EventPayloadTrait, EventSinkTrait, TypedEventSink};
+use ymir_gnap::entities::received_grant as grant;
 use ymir_oauth::Owner;
 
-use crate::services::gatekeeper::gatekeeper_trait::CertNotice;
+use super::payloads::CertificateEvent;
 
-use crate::data::entities::vc_status;
-
-use super::{EventsTrait, GrantEvent, InteractionEvent, IssuanceEvent, VerificationEvent};
-use crate::EVENT_PREFIX;
-
+/// Publishes heimdall's events; one that fails is logged, never an error of the request.
 pub struct EventsService {
     sink: Arc<dyn EventSinkTrait>,
 }
@@ -43,130 +34,18 @@ impl EventsService {
         Self { sink }
     }
 
-    /// A received grant has no author: the role that handles it, seen as it is.
-    fn owner(grant: &grant::Model) -> Owner {
-        Owner::team(grant.role.clone(), grant.visibility.clone())
+    /// Publishes `event`, seen by the role that handles `grant`: a received grant has no author.
+    pub async fn emit<P: EventPayloadTrait>(&self, grant: &grant::Model, event: &P) {
+        let owner = Owner::team(grant.role.clone(), grant.visibility.clone());
+        let ctx = EventContext::for_owner(owner).with_grant_id(&grant.id);
+        self.sink.emit_or_warn(&ctx, event).await;
     }
 
-    /// Publishes `record` under `heimdall:<service>:<action>`, as the role handling `grant` sees it.
-    async fn emit(&self, grant: &grant::Model, service: &str, action: &str, record: &impl Serialize) {
-        let topic = format!("{EVENT_PREFIX}{service}:{action}");
-        let event = match (Topic::new(&topic), serde_json::to_value(record)) {
-            (Ok(topic), Ok(record)) => HeimdallEvent { topic, record },
-            _ => {
-                tracing::warn!("Failed to build event {topic}");
-                return;
-            }
-        };
-        let ctx = EventContext::for_owner(Self::owner(grant)).with_grant_id(&grant.id);
-        if let Err(e) = self.sink.emit(&ctx, &event).await {
-            tracing::warn!("Failed to emit event {topic}: {e}");
-        }
-    }
-}
-
-/// A heimdall record as it is, under its own topic.
-#[derive(Serialize)]
-struct HeimdallEvent {
-    #[serde(skip)]
-    topic: Topic,
-    #[serde(flatten)]
-    record: Value,
-}
-
-impl EventPayload for HeimdallEvent {
-    const TOPIC: &'static str = "heimdall:record";
-    const PAYLOAD_TYPE: &'static str = "heimdall.record.v1";
-    const CATEGORY: EventCategory = EventCategory::AuditLifecycle;
-    const CRATE_NAME: &'static str = "heimdall";
-
-    fn topic(&self) -> Topic {
-        self.topic.clone()
-    }
-}
-
-/// A heimdall record that warns: the same, at warning severity.
-#[derive(Serialize)]
-struct HeimdallWarning {
-    #[serde(skip)]
-    topic: Topic,
-    #[serde(flatten)]
-    record: Value,
-}
-
-impl EventPayload for HeimdallWarning {
-    const TOPIC: &'static str = "heimdall:warning";
-    const PAYLOAD_TYPE: &'static str = "heimdall.warning.v1";
-    const CATEGORY: EventCategory = EventCategory::AuditLifecycle;
-    const CRATE_NAME: &'static str = "heimdall";
-
-    fn topic(&self) -> Topic {
-        self.topic.clone()
-    }
-
-    fn severity(&self) -> EventSeverity {
-        EventSeverity::Warn
-    }
-}
-
-#[async_trait]
-impl EventsTrait for EventsService {
-    async fn certificate(&self, action: &str, notice: &CertNotice) {
-        let topic = format!("{EVENT_PREFIX}certificate:{action}");
-        let event = match (Topic::new(&topic), serde_json::to_value(notice)) {
-            (Ok(topic), Ok(record)) => HeimdallWarning { topic, record },
-            _ => {
-                tracing::warn!("Failed to build event {topic}");
-                return;
-            }
-        };
-        // Before any grant exists: the role that handles grants sees it.
-        let ctx = EventContext::for_owner(Owner::team(RolePath::root(), Visibility::Public));
-        if let Err(e) = self.sink.emit(&ctx, &event).await {
-            tracing::warn!("Failed to emit event {topic}: {e}");
-        }
-    }
-
-    async fn grant(&self, grant: &grant::Model, action: &str) {
-        let payload = GrantEvent::from(grant);
-        self.emit(grant, "grant", action, &payload).await;
-    }
-
-    async fn issuance(&self, grant: &grant::Model, issuance: &issuance::Model, action: &str) {
-        let payload = IssuanceEvent::from(issuance);
-        self.emit(grant, "issuance", action, &payload).await;
-    }
-
-    async fn interaction(
-        &self,
-        grant: &grant::Model,
-        interaction: &interaction::Model,
-        action: &str,
-    ) {
-        let payload = InteractionEvent::from(interaction);
-        self.emit(grant, "interaction", action, &payload).await;
-    }
-
-    async fn verification(
-        &self,
-        grant: &grant::Model,
-        verification: &verification::Model,
-        action: &str,
-    ) {
-        let payload = VerificationEvent::from(verification);
-        self.emit(grant, "verification", action, &payload).await;
-    }
-
-    async fn participant(
-        &self,
-        grant: &grant::Model,
-        participant: &participant::Model,
-        action: &str,
-    ) {
-        self.emit(grant, "participant", action, participant).await;
-    }
-
-    async fn vc_status(&self, grant: &grant::Model, status: &vc_status::Model, action: &str) {
-        self.emit(grant, "vc_status", action, status).await;
+    /// Before any grant exists: the role that handles grants sees it.
+    pub async fn emit_certificate(&self, event: &CertificateEvent) {
+        let owner = Owner::team(RolePath::root(), Visibility::Public);
+        self.sink
+            .emit_or_warn(&EventContext::for_owner(owner), event)
+            .await;
     }
 }

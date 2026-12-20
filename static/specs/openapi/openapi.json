@@ -497,7 +497,7 @@
       },
       "HeimdallConfig": {
         "type": "object",
-        "description": "Heimdall's config file: hosts, db, api, connection, oauth, wallet_config, did_config, issue_config, verify_req_config, oid4vp_service and role.",
+        "description": "Heimdall's config: address, connection, db, vault, oauth, events, host_aliases, wallet, did, role, openapi_path, request_passing, and the sections that change at runtime: cert, requested_vcs, clearing_house and trust_list.",
         "additionalProperties": true
       },
       "CertificateInfo": {
@@ -569,92 +569,6 @@
           "privateKey": {
             "type": "string",
             "description": "Its PEM private key; never returned"
-          }
-        }
-      },
-      "HeimdallLiveConfig": {
-        "type": "object",
-        "description": "What changes at runtime in heimdall; the rest of the config needs a restart.",
-        "required": [
-          "cert",
-          "vcs_requested"
-        ],
-        "properties": {
-          "cert": {
-            "type": "object",
-            "properties": {
-              "is_cert_allowed": {
-                "type": "boolean"
-              },
-              "auto_approve_cert": {
-                "type": "boolean"
-              },
-              "mode": {
-                "type": "string",
-                "enum": ["light", "strict"],
-                "default": "light",
-                "description": "light: dates only, the chain is only logged; strict: the chain has to reach a trust anchor (system parameter /trust/anchors)"
-              },
-              "revocation_unknown": {
-                "type": "string",
-                "enum": ["refuse", "accept"],
-                "default": "refuse",
-                "description": "Strict mode, when the revocation of the certificate cannot be checked (no OCSP answer, no CRL); a revoked one is refused"
-              }
-            }
-          },
-          "vcs_requested": {
-            "type": "array",
-            "items": {},
-            "description": "Credentials asked to participants, as verify_req_config.vcs_requested"
-          },
-          "clh_config": {
-            "type": "object",
-            "nullable": true,
-            "description": "What the label says, as issue_config.clh_config; null when this role issues no label"
-          },
-          "trust_list": {
-            "type": "object",
-            "description": "Which services of the EU trusted lists (ETSI TS 119 612) are trust anchors; kept as the system parameter /trust/eu-list, read daily and on each change",
-            "properties": {
-              "enabled": { "type": "boolean", "default": true },
-              "lotl_url": { "type": "string", "default": "https://ec.europa.eu/tools/lotl/eu-lotl.xml" },
-              "countries": { "type": "array", "items": { "type": "string" }, "default": ["ES"], "description": "As the LOTL names them (Greece is EL)" },
-              "providers": { "type": "array", "items": { "type": "string" }, "description": "Part of the provider name in the list; empty, all" },
-              "service_types": { "type": "array", "items": { "type": "string" }, "default": ["CA/QC"], "description": "End of the ETSI service type URI" }
-            }
-          }
-        }
-      },
-      "HeimdallLiveConfigView": {
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/HeimdallLiveConfig"
-          },
-          "version": {
-            "type": "integer",
-            "nullable": true,
-            "description": "Null while the values are still the config file's"
-          }
-        }
-      },
-      "HeimdallLiveConfigEdit": {
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/HeimdallLiveConfig"
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "nullable": true,
-            "description": "Version it replaces; absent or null the first time"
           }
         }
       },
@@ -1607,6 +1521,129 @@
           "presentation_submission": { "type": "string" }
         },
         "required": ["vp_token", "presentation_submission"]
+      },
+      "ConfigSection": {
+        "description": "The value of a section: `cert` (ConfigSectionCert), `requested_vcs` (ConfigSectionRequestedVcs), `clearing_house` (ConfigSectionClearingHouse) or `trust_list` (ConfigSectionTrustList)",
+        "type": "object",
+        "additionalProperties": true
+      },
+      "ConfigSectionCert": {
+        "type": "object",
+        "properties": {
+          "is_cert_allowed": {
+            "type": "boolean"
+          },
+          "auto_approve_cert": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["light", "strict"],
+            "default": "light",
+            "description": "light: dates only, the chain is only logged; strict: the chain has to reach a trust anchor (system parameter /trust/anchors)"
+          },
+          "revocation_unknown": {
+            "type": "string",
+            "enum": ["refuse", "accept"],
+            "default": "refuse",
+            "description": "Strict mode, when the revocation of the certificate cannot be checked (no OCSP answer, no CRL); a revoked one is refused"
+          }
+        },
+        "description": "Clients that come with a certificate instead of credentials"
+      },
+      "ConfigSectionRequestedVcs": {
+        "type": "object",
+        "description": "Credentials asked to participants",
+        "properties": {
+          "vcs_requested": {
+            "type": "array",
+            "items": {},
+            "description": "Every entry: a type, [A, B] (any one), or one_of options (an option of several types needs all of them)"
+          }
+        }
+      },
+      "ConfigSectionClearingHouse": {
+        "type": "object",
+        "description": "What the label says; only when this role issues labels",
+        "properties": {
+          "label_level": {
+            "type": "string"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "rules_version": {
+            "type": "string"
+          },
+          "validated_criteria": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfigSectionTrustList": {
+        "type": "object",
+        "description": "Which services of the EU trusted lists (ETSI TS 119 612) are trust anchors; kept as the system parameter /trust/eu-list, read daily and on each change",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "lotl_url": {
+            "type": "string",
+            "default": "https://ec.europa.eu/tools/lotl/eu-lotl.xml"
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": ["ES"],
+            "description": "As the LOTL names them (Greece is EL)"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Part of the provider name in the list; empty, all"
+          },
+          "service_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": ["CA/QC"],
+            "description": "End of the ETSI service type URI"
+          }
+        }
+      },
+      "ConfigSectionView": {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ConfigSection"
+          },
+          "version": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Null while the value is still the config file's"
+          }
+        }
+      },
+      "ConfigSectionEdit": {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ConfigSection"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Version it replaces; absent or null the first time"
+          }
+        }
       }
     }
   },
@@ -2223,24 +2260,25 @@
     },
     "/keystore/live": {
       "get": {
-        "operationId": "getRuntimeConfig",
-        "summary": "Settings that change without a restart",
-        "tags": [
-          "Keystore"
-        ],
+        "operationId": "getConfigSections",
+        "summary": "Sections of the config that change without a restart",
+        "tags": ["Keystore"],
         "security": [
           {
             "BearerAuth": []
           }
         ],
-        "description": "The values in use and, once saved, their version. Saved as the system parameter /config/live of the keystore; until then, the config file's. Root only. The keystore also serves the agent's own parameters and secrets under /keystore/system/parameters and /keystore/system/secrets (root only).",
+        "description": "Their names; root only. The keystore also serves the agent's own parameters and secrets under /keystore/system/parameters and /keystore/system/secrets (root only).",
         "responses": {
           "200": {
-            "description": "The runtime settings",
+            "description": "The names",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HeimdallLiveConfigView"
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -2252,36 +2290,79 @@
             "description": "Not root"
           }
         }
-      },
-      "put": {
-        "operationId": "putRuntimeConfig",
-        "summary": "Change the settings that apply without a restart",
-        "tags": [
-          "Keystore"
-        ],
+      }
+    },
+    "/keystore/live/{section}": {
+      "get": {
+        "operationId": "getConfigSection",
+        "summary": "A section of the config, as it is in use",
+        "tags": ["Keystore"],
         "security": [
           {
             "BearerAuth": []
           }
         ],
-        "description": "The whole value is validated, saved (audited) and applied at once. expectedVersion is the version it replaces, absent the first time. Root only.",
+        "description": "The value in use and, once saved, its version. Saved as the system parameter /config/{section} of the keystore; until then, the config file's. Root only.",
+        "responses": {
+          "200": {
+            "description": "The section",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigSectionView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not root"
+          },
+          "404": {
+            "description": "No such section"
+          }
+        },
+        "parameters": [
+          {
+            "name": "section",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["cert", "requested_vcs", "clearing_house", "trust_list"]
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putConfigSection",
+        "summary": "Change a section without a restart",
+        "tags": ["Keystore"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The whole section is validated, saved (audited) and applied at once. Root only.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HeimdallLiveConfigEdit"
+                "$ref": "#/components/schemas/ConfigSectionEdit"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The runtime settings",
+            "description": "The section, with its new version",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HeimdallLiveConfigView"
+                  "$ref": "#/components/schemas/ConfigSectionView"
                 }
               }
             }
@@ -2293,9 +2374,26 @@
             "description": "Not root"
           },
           "400": {
-            "description": "Not valid, or expectedVersion is not the saved one (changed meanwhile)"
+            "description": "Not valid"
+          },
+          "404": {
+            "description": "No such section"
+          },
+          "409": {
+            "description": "expectedVersion is not the saved one (changed meanwhile)"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "section",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["cert", "requested_vcs", "clearing_house", "trust_list"]
+            }
+          }
+        ]
       }
     },
     "/health": {
@@ -3952,22 +4050,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/verifier/pd/{state}": {
-      "get": {
-        "operationId": "getPresentationDefinition",
-        "summary": "Get Presentation Definition",
-        "tags": ["Verifier"],
-        "parameters": [
-          { "name": "state", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Presentation Definition",
-            "content": { "application/json": { "schema": { "type": "object" } } }
           }
         }
       }

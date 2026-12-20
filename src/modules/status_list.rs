@@ -15,58 +15,29 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::collections::HashMap;
-
 use async_trait::async_trait;
 use chrono::Utc;
-use serde::Serialize;
-use ymir_vc::DEFAULT_STATUS_LIST_TTL_MS;
-use ymir_config::types::HostType;
+use ymir_core::config::address::{AddressConfigTrait, Transport};
 use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::OneOrMany;
+use ymir_crypto::jwt::JwtClaims;
 use ymir_issuer::HasIssuer;
-use ymir_wallet_client::HasWallet;
-use ymir_core::types::oauth::{RoleTrait, UserInfo};
-use ymir_vc::doc::{
-    BITSTRING_STATUS_LIST_CREDENTIAL, BitstringStatusList, BitstringStatusListEntry, StatusPurpose,
-    VcDocument, VcDocumentBuilder, VcStatus,
+use ymir_vc::status::{
+    BITSTRING_STATUS_LIST_CREDENTIAL, Bitstring, BitstringStatusList, BitstringStatusListEntry,
+    DEFAULT_STATUS_LIST_TTL_MS, StatusPurpose, VcStatus,
 };
-use ymir_vc::{Bitstring, VcIssuer, VcJwtClaimsBuilder, VcType, W3cDataModelVersion};
-use ymir_core::utils::OneOrMany;
+use ymir_vc::types::{VcType, W3cDataModelVersion};
+use ymir_vc::vcs::{VcDocumentBuilder, VcIssuer, VcJwtClaimsBuilder, VcPayload};
+use ymir_wallet_client::HasWallet;
 
-use crate::config::CoreConfigTrait;
-use crate::data::entities::vc_status::Model;
+use crate::config::CoreConfig;
 use crate::http::routes::status_lists;
 use crate::services::repo::STATUS_LIST_CAPACITY;
-use crate::services::{HasConfig, HasEvents, HasRepo};
-
-/// An issued credential with its status and, if signed, its JWT.
-#[derive(Serialize)]
-pub struct IssuedVcDetails {
-    #[serde(flatten)]
-    pub status: Model,
-    pub credential: Option<String>,
-}
-
-#[derive(Clone, Copy)]
-pub enum StatusChange {
-    Revoke,
-    Suspend,
-    Reinstate,
-}
-
-impl StatusChange {
-    pub fn action(&self) -> &'static str {
-        match self {
-            StatusChange::Revoke => "revoke",
-            StatusChange::Suspend => "suspend",
-            StatusChange::Reinstate => "reinstate",
-        }
-    }
-}
+use crate::services::{HasConfig, HasRepo};
 
 #[async_trait]
 pub trait StatusListModule:
-    HasRepo + HasIssuer + HasWallet + HasConfig + HasEvents + Send + Sync + 'static
+    HasRepo + HasIssuer + HasWallet + HasConfig + Send + Sync + 'static
 {
     #[tracing::instrument(level = "info", skip_all, err)]
     async fn status_list_credential(&self, purpose: &str, list_no: i32) -> Outcome<String> {
@@ -86,9 +57,14 @@ pub trait StatusListModule:
             ));
         }
 
-        let url = status_list_url(&*self.config(), purpose, list_no);
+        let url = status_list_url(self.config(), purpose, list_no);
         let mut bits = Bitstring::new(STATUS_LIST_CAPACITY as usize);
-        for idx in self.repo().vc_status().marked_indices(list_no, purpose).await? {
+        for idx in self
+            .repo()
+            .vc_status()
+            .marked_indices(list_no, purpose)
+            .await?
+        {
             bits.set(idx as usize, true)?;
         }
         let subject = BitstringStatusList::new(
@@ -98,99 +74,48 @@ pub trait StatusListModule:
             Some(DEFAULT_STATUS_LIST_TTL_MS),
         );
 
-        let did = self.wallet().get_did().await?;
-        let now = Utc::now();
-        let doc = VcDocumentBuilder::new(
-            &VcType::from_static(BITSTRING_STATUS_LIST_CREDENTIAL),
-            W3cDataModelVersion::default(),
-        )
-        .id(&url)
-        .issuer(VcIssuer::new(did.id(), Some("HeimdallAuthority")))
-        .credential_subject(serde_json::to_value(&subject)?)
-        .valid_from(now)
-        .build();
-        let claims = VcJwtClaimsBuilder::new(W3cDataModelVersion::default())
-            .iss(did.id())
-            .jti(&url)
-            .iat(now)
-            .vc(doc)
-            .build();
-
-        Ok(self.issuer().sign_claims(&claims).await?.as_str().to_string())
-    }
-
-    #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
-    async fn get_all_issued(&self, user: &UserInfo) -> Outcome<Vec<Model>> {
-        let grants: HashMap<String, _> = self
-            .repo()
-            .recv_grant()
-            .get_all(None, None)
-            .await?
-            .into_iter()
-            .map(|grant| (grant.id.clone(), grant))
-            .collect();
-        let issued = self.repo().vc_status().get_all().await?;
-        Ok(issued
-            .into_iter()
-            .filter(|vc| {
-                grants
-                    .get(&vc.issuance_id)
-                    .is_some_and(|grant| user.sees_team(&grant.role, &grant.visibility))
-            })
-            .collect())
-    }
-
-    #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
-    async fn get_issued(&self, user: &UserInfo, id: String) -> Outcome<IssuedVcDetails> {
-        let grant = self.repo().recv_grant().get_by_id(&id).await?;
-        user.ensure_sees_team(&grant.role, &grant.visibility, &id)?;
-        let status = self.repo().vc_status().get_by_issuance(&id).await?;
-        let issuance = self.repo().issuance().get_by_id(&id).await?;
-        Ok(IssuedVcDetails {
-            status,
-            credential: issuance.credential,
-        })
-    }
-
-    #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id(), action = change.action()))]
-    async fn change_status(
-        &self,
-        user: &UserInfo,
-        id: String,
-        change: StatusChange,
-    ) -> Outcome<Model> {
-        let grant = self.repo().recv_grant().get_by_id(&id).await?;
-        user.ensure_handles(&grant.role, &id)?;
-        let mut status = self.repo().vc_status().get_by_issuance(&id).await?;
-        if status.revoked_at.is_some() {
-            return Err(Errors::forbidden("The credential is revoked"));
-        }
-
-        match change {
-            StatusChange::Revoke => status.revoked_at = Some(Utc::now()),
-            StatusChange::Suspend => status.suspended_at = status.suspended_at.or(Some(Utc::now())),
-            StatusChange::Reinstate => status.suspended_at = None,
-        }
-        let status = self.repo().vc_status().update(status).await?;
-        self.events().vc_status(&grant, &status, change.action()).await;
-        Ok(status)
+        let identity = self.wallet().get_identity().get();
+        let claims = list_claims(&url, identity.did().id(), &subject)?;
+        let jwt = self.issuer().sign_claims(&claims).await?;
+        Ok(jwt.as_str().to_string())
     }
 }
 
+/// The claims of the list published at `url`, valid from now.
+fn list_claims(
+    url: &str,
+    issuer: &str,
+    list: &BitstringStatusList,
+) -> Outcome<JwtClaims<VcPayload>> {
+    let now = Utc::now();
+    let doc = VcDocumentBuilder::new(
+        &VcType::from_static(BITSTRING_STATUS_LIST_CREDENTIAL),
+        W3cDataModelVersion::default(),
+    )
+    .id(url)
+    .issuer(VcIssuer::named(issuer, "HeimdallAuthority"))
+    .credential_subject(serde_json::to_value(list)?)
+    .valid_from(now)
+    .build();
+    Ok(VcJwtClaimsBuilder::new(W3cDataModelVersion::default())
+        .iss(issuer)
+        .jti(url)
+        .iat(now)
+        .vc(doc)
+        .build())
+}
+
 /// `<host><api>/status-lists/<purpose>/<list_no>`.
-pub fn status_list_url(config: &dyn CoreConfigTrait, purpose: StatusPurpose, list_no: i32) -> String {
+pub fn status_list_url(config: &CoreConfig, purpose: StatusPurpose, list_no: i32) -> String {
     format!(
-        "{}{}{}/{}/{}",
-        config.get_host(HostType::Http),
-        config.get_api_version(),
+        "{}{}/{purpose}/{list_no}",
+        config.base_url(Transport::Http),
         status_lists::PREFIX,
-        purpose,
-        list_no
     )
 }
 
 /// The revocation and suspension entries of the credential at `idx` of list `list_no`.
-pub fn status_entries(config: &dyn CoreConfigTrait, list_no: i32, idx: i32) -> OneOrMany<VcStatus> {
+pub fn status_entries(config: &CoreConfig, list_no: i32, idx: i32) -> OneOrMany<VcStatus> {
     let entries = [StatusPurpose::Revocation, StatusPurpose::Suspension]
         .into_iter()
         .map(|purpose| {
@@ -199,13 +124,4 @@ pub fn status_entries(config: &dyn CoreConfigTrait, list_no: i32, idx: i32) -> O
         })
         .collect();
     OneOrMany::Many(entries)
-}
-
-pub fn issued_types(doc: &VcDocument) -> String {
-    doc.r#type
-        .iter()
-        .filter(|t| t.as_str() != "VerifiableCredential")
-        .cloned()
-        .collect::<Vec<_>>()
-        .join(", ")
 }

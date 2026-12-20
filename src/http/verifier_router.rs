@@ -19,20 +19,19 @@ use std::sync::Arc;
 
 use axum::extract::rejection::FormRejection;
 use axum::extract::{Path, State};
+use axum::http::StatusCode;
 use axum::http::header::CONTENT_TYPE;
-use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
 use serde_json::json;
 use ymir_core::errors::AppResult;
-use ymir_http::http_tracing::ExtractedHeaders;
-use ymir_http::routes::verifier;
-use ymir_gnap::InteractionFinishResponse;
-use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_oid4vc::verification::request_object::REQUEST_OBJECT_MEDIA_TYPE;
-use ymir_oid4vc::verification::{DirectPostResponse, RequestUriPost, VerifyPayload};
-use ymir_http::extract::extract_form_payload;
+use ymir_gnap::finish::InteractionFinishResponse;
+use ymir_http::extract::{Extract, ExtractedHeaders};
+use ymir_oid4vc::verification::{
+    DirectPostPayload, DirectPostResponse, REQUEST_OBJECT_MEDIA_TYPE, RequestUriPost,
+};
+use ymir_verifier::http::VerifierRoutes;
 
 use crate::modules::VerifierModule;
 
@@ -47,35 +46,25 @@ impl VerifierRouter {
     /// OID4VP routes for the holder's wallet, open (the presentation authenticates itself).
     pub fn external(self) -> Router {
         Router::new()
-            .route(verifier::PD, get(Self::vp_definition))
-            .route(verifier::VERIFY, post(Self::verify))
+            .route(VerifierRoutes::VERIFY, post(Self::verify))
             .route(
-                verifier::REQUEST,
+                VerifierRoutes::REQUEST,
                 get(Self::request_object).post(Self::request_object_post),
             )
             .with_state(self.verifier)
     }
-    async fn vp_definition(
-        State(verifier): State<Arc<dyn VerifierModule>>,
-        headers: ExtractedHeaders,
-        Path(state): Path<String>,
-    ) -> AppResult<(HeaderMap, Json<VPDef>)> {
-        let vpd = verifier.get_vp_def(state).await?;
-        Ok((headers.response_headers(), Json(vpd)))
-    }
-
     async fn verify(
         State(verifier): State<Arc<dyn VerifierModule>>,
         headers: ExtractedHeaders,
         Path(state): Path<String>,
-        payload: Result<Form<VerifyPayload>, FormRejection>,
+        payload: Result<Form<DirectPostPayload>, FormRejection>,
     ) -> AppResult {
-        let payload = extract_form_payload(payload)?;
+        let payload = Extract::form(payload)?;
 
         let refused = payload.refusal().is_some();
         let (verified, redirect_uri, reason) = match verifier.verify(state, payload).await? {
             InteractionFinishResponse::Success(uri) => (true, uri, None),
-            InteractionFinishResponse::Failure(uri, reason) => (false, uri, reason),
+            InteractionFinishResponse::Failure { redirect, reason } => (false, redirect, reason),
         };
         if verified || refused {
             let body = Json(DirectPostResponse::new(redirect_uri));
@@ -86,7 +75,12 @@ impl VerifierRouter {
             "error_description": reason.as_deref().unwrap_or("the presentation did not verify"),
             "redirect_uri": redirect_uri,
         });
-        Ok((StatusCode::BAD_REQUEST, headers.response_headers(), Json(error)).into_response())
+        Ok((
+            StatusCode::BAD_REQUEST,
+            headers.response_headers(),
+            Json(error),
+        )
+            .into_response())
     }
 
     /// The Request Object of a request by reference (OpenID4VP 1.0 §5.10), fetched with GET.
@@ -106,7 +100,7 @@ impl VerifierRouter {
         Path(state): Path<String>,
         payload: Result<Form<RequestUriPost>, FormRejection>,
     ) -> AppResult {
-        let payload = extract_form_payload(payload)?;
+        let payload = Extract::form(payload)?;
         Self::serve_request_object(verifier, headers, state, payload.wallet_nonce).await
     }
 

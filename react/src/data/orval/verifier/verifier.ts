@@ -6,26 +6,16 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useMutation,
-  useQuery
+  useMutation
 } from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult
+  UseMutationResult
 } from '@tanstack/react-query';
 
 import type {
-  GetPresentationDefinition200,
   VerifyPayload
 } from '.././model';
 
@@ -33,116 +23,6 @@ import { customInstance } from '../../orval-mutator';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
-
-/**
- * @summary Get Presentation Definition
- */
-export type getPresentationDefinitionResponse200 = {
-  data: GetPresentationDefinition200
-  status: 200
-}
-    
-export type getPresentationDefinitionResponseSuccess = (getPresentationDefinitionResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getPresentationDefinitionResponse = (getPresentationDefinitionResponseSuccess)
-
-export const getGetPresentationDefinitionUrl = (state: string,) => {
-
-
-  
-
-  return `/verifier/pd/${state}`
-}
-
-export const getPresentationDefinition = async (state: string, options?: RequestInit): Promise<getPresentationDefinitionResponse> => {
-  
-  return customInstance<getPresentationDefinitionResponse>(getGetPresentationDefinitionUrl(state),
-  {      
-    ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
-
-export const getGetPresentationDefinitionQueryKey = (state: string,) => {
-    return [
-    `/verifier/pd/${state}`
-    ] as const;
-    }
-
-    
-export const getGetPresentationDefinitionQueryOptions = <TData = Awaited<ReturnType<typeof getPresentationDefinition>>, TError = unknown>(state: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresentationDefinition>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPresentationDefinitionQueryKey(state);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPresentationDefinition>>> = ({ signal }) => getPresentationDefinition(state, { signal, ...requestOptions });
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(state), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPresentationDefinition>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetPresentationDefinitionQueryResult = NonNullable<Awaited<ReturnType<typeof getPresentationDefinition>>>
-export type GetPresentationDefinitionQueryError = unknown
-
-
-export function useGetPresentationDefinition<TData = Awaited<ReturnType<typeof getPresentationDefinition>>, TError = unknown>(
- state: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresentationDefinition>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPresentationDefinition>>,
-          TError,
-          Awaited<ReturnType<typeof getPresentationDefinition>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPresentationDefinition<TData = Awaited<ReturnType<typeof getPresentationDefinition>>, TError = unknown>(
- state: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresentationDefinition>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPresentationDefinition>>,
-          TError,
-          Awaited<ReturnType<typeof getPresentationDefinition>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPresentationDefinition<TData = Awaited<ReturnType<typeof getPresentationDefinition>>, TError = unknown>(
- state: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresentationDefinition>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Presentation Definition
- */
-
-export function useGetPresentationDefinition<TData = Awaited<ReturnType<typeof getPresentationDefinition>>, TError = unknown>(
- state: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresentationDefinition>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetPresentationDefinitionQueryOptions(state,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return { ...query, queryKey: queryOptions.queryKey };
-}
-
 
 
 

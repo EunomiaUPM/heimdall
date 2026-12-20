@@ -8,20 +8,20 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::services::events::EventsTrait;
-use crate::services::gatekeeper::GateKeeperTrait;
-use crate::services::repo::RepoTrait;
-use crate::services::vcs_builder::VcBuilderTrait;
 use std::sync::Arc;
-use crate::config::CoreConfigTrait;
-use ymir_vc::VcRequirement;
+
+use super::events::EventsService;
+use super::gatekeeper::GateKeeperTrait;
+use super::repo::RepoTrait;
+use super::vc_builder::VcBuilderTrait;
+use crate::config::CoreConfig;
 
 pub trait HasRepo {
     fn repo(&self) -> Arc<dyn RepoTrait>;
@@ -36,11 +36,9 @@ pub trait HasVcBuilder {
 }
 
 pub trait HasConfig {
-    fn config(&self) -> Arc<dyn CoreConfigTrait>;
-    /// The credentials asked to participants: the runtime ones, else the file's.
-    fn requested_vcs(&self) -> Vec<VcRequirement>;
+    fn config(&self) -> &CoreConfig;
 }
 
 pub trait HasEvents {
-    fn events(&self) -> Arc<dyn EventsTrait>;
+    fn events(&self) -> &EventsService;
 }

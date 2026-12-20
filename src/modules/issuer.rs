@@ -15,43 +15,35 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::modules::fed_catalog::crawl_dsp;
-use crate::data::entities::vc_status;
-use crate::modules::{issued_types, status_entries};
-use crate::services::{HasConfig, HasEvents, HasGateKeeper, HasRepo, HasVcBuilder};
 use async_trait::async_trait;
-use chrono::Utc;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_issuer::HasIssuer;
-use ymir_wallet_client::HasWallet;
-use ymir_gnap::GrantStatus;
-use ymir_oid4vc::issuance::{
-    AuthServerMetadata, CredentialRequest, GiveVC, IssuerMetadata, IssuingToken, NonceResponse,
-    OidcGrantType, TokenRequest, VcBody, VcCredOffer,
-};
 use ymir_core::utils::require_field;
+use ymir_gnap::GrantStatus;
+use ymir_gnap::entities::received_grant as grant;
+use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata, OidcGrantType};
+use ymir_oid4vc::issuance::{
+    CredentialOffer, CredentialRequest, CredentialResponse, NonceResponse, TokenRequest,
+    TokenResponse,
+};
+use ymir_vc::vcs::EncodedVc;
+
+use super::shared::{CredentialModule, GrantModule};
+use crate::services::events::EventAction;
+use crate::services::events::payloads::{IssuanceEvent, ParticipantEvent};
+use crate::services::{DspCrawler, HasGateKeeper};
 
 #[async_trait]
 pub trait IssuerModule:
-    HasGateKeeper
-    + HasIssuer
-    + HasRepo
-    + HasVcBuilder
-    + HasWallet
-    + HasEvents
-    + HasConfig
-    + Send
-    + Sync
-    + 'static
+    CredentialModule + GrantModule + HasGateKeeper + Send + Sync + 'static
 {
     #[tracing::instrument(level = "info", skip_all, err)]
-    async fn get_cred_offer_data(&self, id: &str) -> Outcome<VcCredOffer> {
-        let model = self.repo().issuance().get_by_id(&id).await?;
+    async fn get_cred_offer_data(&self, id: &str) -> Outcome<CredentialOffer> {
+        let model = self.repo().issuance().get_by_id(id).await?;
         Ok(self.issuer().get_cred_offer_data(&model))
     }
     #[tracing::instrument(level = "info", skip_all)]
     fn issuer_metadata(&self) -> IssuerMetadata {
-        let vcs = self.vc_builder().get_role().available_credentials();
+        let vcs = self.config().role().available_credentials();
         self.issuer().get_issuer_metadata(&vcs)
     }
 
@@ -62,15 +54,13 @@ pub trait IssuerModule:
 
     /// A fresh `c_nonce` for the wallet's proof (OID4VCI 1.0 Nonce Endpoint).
     fn nonce(&self) -> NonceResponse {
-        NonceResponse { c_nonce: self.issuer().new_nonce() }
+        NonceResponse {
+            c_nonce: self.issuer().new_nonce(),
+        }
     }
 
-    // async fn jwks(&self) -> Outcome<Value> {
-    //     self.issuer().get_jwks_data().await
-    // }
-
     #[tracing::instrument(level = "info", skip_all, err)]
-    async fn get_token(&self, payload: TokenRequest) -> Outcome<IssuingToken> {
+    async fn get_token(&self, payload: TokenRequest) -> Outcome<TokenResponse> {
         match payload.grant_type {
             OidcGrantType::PreAuthorizedCode => {
                 let model = self
@@ -89,63 +79,56 @@ pub trait IssuerModule:
     }
 
     #[tracing::instrument(level = "info", skip_all, err)]
-    async fn get_credential(&self, payload: CredentialRequest, token: String) -> Outcome<GiveVC> {
+    async fn get_credential(
+        &self,
+        payload: CredentialRequest,
+        token: String,
+    ) -> Outcome<CredentialResponse> {
         let mut issuance = self.repo().issuance().get_by_token(&token).await?;
-
-        let (holder_did, vc_config) = self
+        let valid = self
             .issuer()
             .validate_cred_req(&issuance, payload, &token)
             .await?;
+        let holder = valid.holder.id();
+        issuance.build_ctx.holder_did = Some(holder.to_string());
+        let issuance = self.make_credential(issuance, &valid.config).await?;
 
-        issuance.build_ctx.holder_did = Some(holder_did.id().to_string());
+        let grant = self.repo().recv_grant().get_by_id(&issuance.id).await?;
+        self.events()
+            .emit(&grant, &IssuanceEvent::new(&issuance, EventAction::Edit))
+            .await;
+        self.register_holder(&grant, holder).await?;
+        self.set_status(grant, GrantStatus::Finalized).await?;
 
-        let mut claims = self.vc_builder().build_vc(&issuance, vc_config)?;
+        let jwt = require_field(issuance.credential, "credential")?;
+        Ok(CredentialResponse::synchronous(vec![EncodedVc::jwt(jwt)]))
+    }
 
-        let status = self
-            .repo()
-            .vc_status()
-            .allocate(vc_status::Plan {
-                credential_id: issuance.credential_id.clone(),
-                issuance_id: issuance.id.clone(),
-                vc_type: issued_types(claims.vc_doc()),
-                holder_did: holder_did.id().to_string(),
-                subject_name: issuance.subject_name.clone(),
-            })
-            .await?;
-        claims.vc_doc_mut().credential_status =
-            Some(status_entries(&*self.config(), status.list_no, status.idx));
-
-        let vc_jwt = self.issuer().sign_claims(&claims).await?.as_str().to_string();
-
-        issuance.credential = Some(vc_jwt.clone());
-
-        let issuance = self.repo().issuance().update(issuance).await?;
-
-        let mut grant = self.repo().recv_grant().get_by_id(&issuance.id).await?;
-        self.events().issuance(&grant, &issuance, "edit").await;
+    /// Whoever got a credential is a participant from now on, with its DSP versions asked for in
+    /// the background.
+    async fn register_holder(&self, grant: &grant::Model, holder: &str) -> Outcome<()> {
         let interaction = self
             .repo()
             .recv_interaction()
-            .get_latest_by_grant(&issuance.id)
+            .get_latest_by_grant(&grant.id)
             .await?;
-
-        let holder = require_field(issuance.build_ctx.holder_did.as_ref(), "holder did")?;
-        let minion = self.gatekeeper().build_minion_plan(
+        let participant = self.gatekeeper().build_participant_plan(
             holder,
             &grant.participant_nick,
             &interaction.callback_uri,
         );
         let known = self.repo().participant().get_by_id(holder).await.is_ok();
-        let participant = self.repo().participant().force_update(minion).await?;
-        let action = if known { "edit" } else { "create" };
-        self.events().participant(&grant, &participant, action).await;
-        tokio::spawn(crawl_dsp(self.repo(), participant));
+        let participant = self.repo().participant().force_update(participant).await?;
+        let action = match known {
+            true => EventAction::Edit,
+            false => EventAction::Create,
+        };
+        self.events()
+            .emit(grant, &ParticipantEvent::new(&participant, action))
+            .await;
 
-        grant.status = GrantStatus::Finalized;
-        grant.ended_at = Some(Utc::now());
-        let grant = self.repo().recv_grant().update(grant).await?;
-        self.events().grant(&grant, "edit").await;
-
-        Ok(GiveVC::synchronous(vec![VcBody::jwt(vc_jwt)]))
+        let crawler = DspCrawler::new(self.repo());
+        tokio::spawn(async move { crawler.crawl(participant).await });
+        Ok(())
     }
 }

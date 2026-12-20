@@ -8,30 +8,32 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//! What heimdall does, a trait per capability.
+
 mod approver;
-pub mod fed_catalog;
+mod fed_catalog;
 mod gaia;
 mod gatekeeper;
+mod issued_vcs;
 mod issuer;
-mod participants;
+mod participant;
+pub mod shared;
 mod status_list;
 mod verifier;
 
-pub use crate::core::OrchestratorTrait;
-pub use approver::ApproverModule;
+pub use approver::{ApproverModule, VcDecisionApproval};
 pub use fed_catalog::FedCatalogModule;
 pub use gaia::GaiaModule;
 pub use gatekeeper::GatekeeperModule;
+pub use issued_vcs::{IssuedVcDetails, IssuedVcsModule, StatusChange};
 pub use issuer::IssuerModule;
-pub use participants::ParticipantModule;
-pub use status_list::{
-    issued_types, status_entries, IssuedVcDetails, StatusChange, StatusListModule,
-};
+pub use participant::ParticipantModule;
+pub use status_list::StatusListModule;
 pub use verifier::VerifierModule;

@@ -17,10 +17,9 @@
 
 //! What heimdall announces on the event bus about the records it creates, edits and deletes.
 
-mod events_trait;
-mod payloads;
+mod event_action;
+pub mod payloads;
 mod service;
 
-pub use events_trait::EventsTrait;
-pub use payloads::{GrantEvent, InteractionEvent, IssuanceEvent, VerificationEvent};
+pub use event_action::EventAction;
 pub use service::EventsService;

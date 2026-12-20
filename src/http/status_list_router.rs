@@ -17,19 +17,16 @@
 
 use std::sync::Arc;
 
+use axum::Router;
 use axum::extract::{Path, State};
 use axum::http::header::CONTENT_TYPE;
-use axum::http::HeaderMap;
 use axum::response::IntoResponse;
-use axum::routing::{get, post};
-use axum::{Json, Router};
+use axum::routing::get;
 use ymir_core::errors::AppResult;
-use ymir_http::http_tracing::ExtractedHeaders;
-use ymir_core::types::oauth::UserInfo;
+use ymir_http::extract::ExtractedHeaders;
 
-use crate::data::entities::vc_status::Model;
-use crate::http::routes::{issued, status_lists};
-use crate::modules::{IssuedVcDetails, StatusChange, StatusListModule};
+use super::routes::status_lists;
+use crate::modules::StatusListModule;
 
 pub struct StatusListRouter {
     status: Arc<dyn StatusListModule>,
@@ -41,20 +38,9 @@ impl StatusListRouter {
     }
 
     /// The signed status lists, open for any verifier.
-    pub fn external(&self) -> Router {
+    pub fn external(self) -> Router {
         Router::new()
             .route(status_lists::BY_ID, get(Self::get_list))
-            .with_state(self.status.clone())
-    }
-
-    /// Issued credentials and their status; mounted behind the OAuth guard.
-    pub fn internal(self) -> Router {
-        Router::new()
-            .route(issued::ALL, get(Self::get_all))
-            .route(issued::BY_ID, get(Self::get_one))
-            .route(issued::REVOKE, post(Self::revoke))
-            .route(issued::SUSPEND, post(Self::suspend))
-            .route(issued::REINSTATE, post(Self::reinstate))
             .with_state(self.status)
     }
 
@@ -69,54 +55,5 @@ impl StatusListRouter {
             headers.response_headers(),
             jwt,
         ))
-    }
-
-    async fn get_all(
-        State(status): State<Arc<dyn StatusListModule>>,
-        user: UserInfo,
-        headers: ExtractedHeaders,
-    ) -> AppResult<(HeaderMap, Json<Vec<Model>>)> {
-        let issued = status.get_all_issued(&user).await?;
-        Ok((headers.response_headers(), Json(issued)))
-    }
-
-    async fn get_one(
-        State(status): State<Arc<dyn StatusListModule>>,
-        user: UserInfo,
-        headers: ExtractedHeaders,
-        Path(id): Path<String>,
-    ) -> AppResult<(HeaderMap, Json<IssuedVcDetails>)> {
-        let issued = status.get_issued(&user, id).await?;
-        Ok((headers.response_headers(), Json(issued)))
-    }
-
-    async fn revoke(
-        State(status): State<Arc<dyn StatusListModule>>,
-        user: UserInfo,
-        headers: ExtractedHeaders,
-        Path(id): Path<String>,
-    ) -> AppResult<(HeaderMap, Json<Model>)> {
-        let issued = status.change_status(&user, id, StatusChange::Revoke).await?;
-        Ok((headers.response_headers(), Json(issued)))
-    }
-
-    async fn suspend(
-        State(status): State<Arc<dyn StatusListModule>>,
-        user: UserInfo,
-        headers: ExtractedHeaders,
-        Path(id): Path<String>,
-    ) -> AppResult<(HeaderMap, Json<Model>)> {
-        let issued = status.change_status(&user, id, StatusChange::Suspend).await?;
-        Ok((headers.response_headers(), Json(issued)))
-    }
-
-    async fn reinstate(
-        State(status): State<Arc<dyn StatusListModule>>,
-        user: UserInfo,
-        headers: ExtractedHeaders,
-        Path(id): Path<String>,
-    ) -> AppResult<(HeaderMap, Json<Model>)> {
-        let issued = status.change_status(&user, id, StatusChange::Reinstate).await?;
-        Ok((headers.response_headers(), Json(issued)))
     }
 }

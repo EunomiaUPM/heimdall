@@ -28,10 +28,10 @@ import type {
   BadRequestResponse,
   CertificateInfo,
   CertificateUpload,
+  ConfigSectionEdit,
+  ConfigSectionView,
   ForbiddenResponse,
   HeimdallConfig,
-  HeimdallLiveConfigEdit,
-  HeimdallLiveConfigView,
   KeystoreEditParameterCommand,
   KeystoreEditSecretCommand,
   KeystoreNewParameterCommand,
@@ -1684,34 +1684,34 @@ export function useGetApplicationConfig<TData = Awaited<ReturnType<typeof getApp
 
 
 /**
- * The values in use and, once saved, their version. Saved as the system parameter /config/live of the keystore; until then, the config file's. Root only. The keystore also serves the agent's own parameters and secrets under /keystore/system/parameters and /keystore/system/secrets (root only).
- * @summary Settings that change without a restart
+ * Their names; root only. The keystore also serves the agent's own parameters and secrets under /keystore/system/parameters and /keystore/system/secrets (root only).
+ * @summary Sections of the config that change without a restart
  */
-export type getRuntimeConfigResponse200 = {
-  data: HeimdallLiveConfigView
+export type getConfigSectionsResponse200 = {
+  data: string[]
   status: 200
 }
 
-export type getRuntimeConfigResponse401 = {
+export type getConfigSectionsResponse401 = {
   data: void
   status: 401
 }
 
-export type getRuntimeConfigResponse403 = {
+export type getConfigSectionsResponse403 = {
   data: void
   status: 403
 }
     
-export type getRuntimeConfigResponseSuccess = (getRuntimeConfigResponse200) & {
+export type getConfigSectionsResponseSuccess = (getConfigSectionsResponse200) & {
   headers: Headers;
 };
-export type getRuntimeConfigResponseError = (getRuntimeConfigResponse401 | getRuntimeConfigResponse403) & {
+export type getConfigSectionsResponseError = (getConfigSectionsResponse401 | getConfigSectionsResponse403) & {
   headers: Headers;
 };
 
-export type getRuntimeConfigResponse = (getRuntimeConfigResponseSuccess | getRuntimeConfigResponseError)
+export type getConfigSectionsResponse = (getConfigSectionsResponseSuccess | getConfigSectionsResponseError)
 
-export const getGetRuntimeConfigUrl = () => {
+export const getGetConfigSectionsUrl = () => {
 
 
   
@@ -1719,9 +1719,9 @@ export const getGetRuntimeConfigUrl = () => {
   return `/keystore/live`
 }
 
-export const getRuntimeConfig = async ( options?: RequestInit): Promise<getRuntimeConfigResponse> => {
+export const getConfigSections = async ( options?: RequestInit): Promise<getConfigSectionsResponse> => {
   
-  return customInstance<getRuntimeConfigResponse>(getGetRuntimeConfigUrl(),
+  return customInstance<getConfigSectionsResponse>(getGetConfigSectionsUrl(),
   {      
     ...options,
     method: 'GET'
@@ -1734,69 +1734,69 @@ export const getRuntimeConfig = async ( options?: RequestInit): Promise<getRunti
 
 
 
-export const getGetRuntimeConfigQueryKey = () => {
+export const getGetConfigSectionsQueryKey = () => {
     return [
     `/keystore/live`
     ] as const;
     }
 
     
-export const getGetRuntimeConfigQueryOptions = <TData = Awaited<ReturnType<typeof getRuntimeConfig>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuntimeConfig>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetConfigSectionsQueryOptions = <TData = Awaited<ReturnType<typeof getConfigSections>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSections>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetRuntimeConfigQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetConfigSectionsQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRuntimeConfig>>> = ({ signal }) => getRuntimeConfig({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConfigSections>>> = ({ signal }) => getConfigSections({ signal, ...requestOptions });
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRuntimeConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigSections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetRuntimeConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getRuntimeConfig>>>
-export type GetRuntimeConfigQueryError = void
+export type GetConfigSectionsQueryResult = NonNullable<Awaited<ReturnType<typeof getConfigSections>>>
+export type GetConfigSectionsQueryError = void
 
 
-export function useGetRuntimeConfig<TData = Awaited<ReturnType<typeof getRuntimeConfig>>, TError = void>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuntimeConfig>>, TError, TData>> & Pick<
+export function useGetConfigSections<TData = Awaited<ReturnType<typeof getConfigSections>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSections>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getRuntimeConfig>>,
+          Awaited<ReturnType<typeof getConfigSections>>,
           TError,
-          Awaited<ReturnType<typeof getRuntimeConfig>>
+          Awaited<ReturnType<typeof getConfigSections>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRuntimeConfig<TData = Awaited<ReturnType<typeof getRuntimeConfig>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuntimeConfig>>, TError, TData>> & Pick<
+export function useGetConfigSections<TData = Awaited<ReturnType<typeof getConfigSections>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSections>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getRuntimeConfig>>,
+          Awaited<ReturnType<typeof getConfigSections>>,
           TError,
-          Awaited<ReturnType<typeof getRuntimeConfig>>
+          Awaited<ReturnType<typeof getConfigSections>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRuntimeConfig<TData = Awaited<ReturnType<typeof getRuntimeConfig>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuntimeConfig>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useGetConfigSections<TData = Awaited<ReturnType<typeof getConfigSections>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSections>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Settings that change without a restart
+ * @summary Sections of the config that change without a restart
  */
 
-export function useGetRuntimeConfig<TData = Awaited<ReturnType<typeof getRuntimeConfig>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuntimeConfig>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useGetConfigSections<TData = Awaited<ReturnType<typeof getConfigSections>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSections>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetRuntimeConfigQueryOptions(options)
+  const queryOptions = getGetConfigSectionsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1807,66 +1807,205 @@ export function useGetRuntimeConfig<TData = Awaited<ReturnType<typeof getRuntime
 
 
 /**
- * The whole value is validated, saved (audited) and applied at once. expectedVersion is the version it replaces, absent the first time. Root only.
- * @summary Change the settings that apply without a restart
+ * The value in use and, once saved, its version. Saved as the system parameter /config/{section} of the keystore; until then, the config file's. Root only.
+ * @summary A section of the config, as it is in use
  */
-export type putRuntimeConfigResponse200 = {
-  data: HeimdallLiveConfigView
+export type getConfigSectionResponse200 = {
+  data: ConfigSectionView
   status: 200
 }
 
-export type putRuntimeConfigResponse400 = {
-  data: void
-  status: 400
-}
-
-export type putRuntimeConfigResponse401 = {
+export type getConfigSectionResponse401 = {
   data: void
   status: 401
 }
 
-export type putRuntimeConfigResponse403 = {
+export type getConfigSectionResponse403 = {
   data: void
   status: 403
 }
+
+export type getConfigSectionResponse404 = {
+  data: void
+  status: 404
+}
     
-export type putRuntimeConfigResponseSuccess = (putRuntimeConfigResponse200) & {
+export type getConfigSectionResponseSuccess = (getConfigSectionResponse200) & {
   headers: Headers;
 };
-export type putRuntimeConfigResponseError = (putRuntimeConfigResponse400 | putRuntimeConfigResponse401 | putRuntimeConfigResponse403) & {
+export type getConfigSectionResponseError = (getConfigSectionResponse401 | getConfigSectionResponse403 | getConfigSectionResponse404) & {
   headers: Headers;
 };
 
-export type putRuntimeConfigResponse = (putRuntimeConfigResponseSuccess | putRuntimeConfigResponseError)
+export type getConfigSectionResponse = (getConfigSectionResponseSuccess | getConfigSectionResponseError)
 
-export const getPutRuntimeConfigUrl = () => {
+export const getGetConfigSectionUrl = (section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list',) => {
 
 
   
 
-  return `/keystore/live`
+  return `/keystore/live/${section}`
 }
 
-export const putRuntimeConfig = async (heimdallLiveConfigEdit: HeimdallLiveConfigEdit, options?: RequestInit): Promise<putRuntimeConfigResponse> => {
+export const getConfigSection = async (section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list', options?: RequestInit): Promise<getConfigSectionResponse> => {
   
-  return customInstance<putRuntimeConfigResponse>(getPutRuntimeConfigUrl(),
+  return customInstance<getConfigSectionResponse>(getGetConfigSectionUrl(section),
   {      
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      heimdallLiveConfigEdit,)
+    method: 'GET'
+    
+    
   }
 );}
 
 
 
 
-export const getPutRuntimeConfigMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putRuntimeConfig>>, TError,{data: HeimdallLiveConfigEdit}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof putRuntimeConfig>>, TError,{data: HeimdallLiveConfigEdit}, TContext> => {
 
-const mutationKey = ['putRuntimeConfig'];
+export const getGetConfigSectionQueryKey = (section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list',) => {
+    return [
+    `/keystore/live/${section}`
+    ] as const;
+    }
+
+    
+export const getGetConfigSectionQueryOptions = <TData = Awaited<ReturnType<typeof getConfigSection>>, TError = void>(section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSection>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetConfigSectionQueryKey(section);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConfigSection>>> = ({ signal }) => getConfigSection(section, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(section), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigSection>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetConfigSectionQueryResult = NonNullable<Awaited<ReturnType<typeof getConfigSection>>>
+export type GetConfigSectionQueryError = void
+
+
+export function useGetConfigSection<TData = Awaited<ReturnType<typeof getConfigSection>>, TError = void>(
+ section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list', options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSection>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getConfigSection>>,
+          TError,
+          Awaited<ReturnType<typeof getConfigSection>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetConfigSection<TData = Awaited<ReturnType<typeof getConfigSection>>, TError = void>(
+ section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSection>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getConfigSection>>,
+          TError,
+          Awaited<ReturnType<typeof getConfigSection>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetConfigSection<TData = Awaited<ReturnType<typeof getConfigSection>>, TError = void>(
+ section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSection>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A section of the config, as it is in use
+ */
+
+export function useGetConfigSection<TData = Awaited<ReturnType<typeof getConfigSection>>, TError = void>(
+ section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigSection>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetConfigSectionQueryOptions(section,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+/**
+ * The whole section is validated, saved (audited) and applied at once. Root only.
+ * @summary Change a section without a restart
+ */
+export type putConfigSectionResponse200 = {
+  data: ConfigSectionView
+  status: 200
+}
+
+export type putConfigSectionResponse400 = {
+  data: void
+  status: 400
+}
+
+export type putConfigSectionResponse401 = {
+  data: void
+  status: 401
+}
+
+export type putConfigSectionResponse403 = {
+  data: void
+  status: 403
+}
+
+export type putConfigSectionResponse404 = {
+  data: void
+  status: 404
+}
+
+export type putConfigSectionResponse409 = {
+  data: void
+  status: 409
+}
+    
+export type putConfigSectionResponseSuccess = (putConfigSectionResponse200) & {
+  headers: Headers;
+};
+export type putConfigSectionResponseError = (putConfigSectionResponse400 | putConfigSectionResponse401 | putConfigSectionResponse403 | putConfigSectionResponse404 | putConfigSectionResponse409) & {
+  headers: Headers;
+};
+
+export type putConfigSectionResponse = (putConfigSectionResponseSuccess | putConfigSectionResponseError)
+
+export const getPutConfigSectionUrl = (section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list',) => {
+
+
+  
+
+  return `/keystore/live/${section}`
+}
+
+export const putConfigSection = async (section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list',
+    configSectionEdit: ConfigSectionEdit, options?: RequestInit): Promise<putConfigSectionResponse> => {
+  
+  return customInstance<putConfigSectionResponse>(getPutConfigSectionUrl(section),
+  {      
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      configSectionEdit,)
+  }
+);}
+
+
+
+
+export const getPutConfigSectionMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putConfigSection>>, TError,{section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list';data: ConfigSectionEdit}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putConfigSection>>, TError,{section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list';data: ConfigSectionEdit}, TContext> => {
+
+const mutationKey = ['putConfigSection'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1876,10 +2015,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putRuntimeConfig>>, {data: HeimdallLiveConfigEdit}> = (props) => {
-          const {data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putConfigSection>>, {section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list';data: ConfigSectionEdit}> = (props) => {
+          const {section,data} = props ?? {};
 
-          return  putRuntimeConfig(data,requestOptions)
+          return  putConfigSection(section,data,requestOptions)
         }
 
 
@@ -1889,21 +2028,21 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PutRuntimeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof putRuntimeConfig>>>
-    export type PutRuntimeConfigMutationBody = HeimdallLiveConfigEdit
-    export type PutRuntimeConfigMutationError = void
+    export type PutConfigSectionMutationResult = NonNullable<Awaited<ReturnType<typeof putConfigSection>>>
+    export type PutConfigSectionMutationBody = ConfigSectionEdit
+    export type PutConfigSectionMutationError = void
 
     /**
- * @summary Change the settings that apply without a restart
+ * @summary Change a section without a restart
  */
-export const usePutRuntimeConfig = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putRuntimeConfig>>, TError,{data: HeimdallLiveConfigEdit}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePutConfigSection = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putConfigSection>>, TError,{section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list';data: ConfigSectionEdit}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof putRuntimeConfig>>,
+        Awaited<ReturnType<typeof putConfigSection>>,
         TError,
-        {data: HeimdallLiveConfigEdit},
+        {section: 'cert' | 'requested_vcs' | 'clearing_house' | 'trust_list';data: ConfigSectionEdit},
         TContext
       > => {
-      return useMutation(getPutRuntimeConfigMutationOptions(options), queryClient);
+      return useMutation(getPutConfigSectionMutationOptions(options), queryClient);
     }
     

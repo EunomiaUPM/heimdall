@@ -22,33 +22,30 @@ use async_trait::async_trait;
 use chrono::Utc;
 use tracing::warn;
 use uuid::Uuid;
-use ymir_data::entities::received::{grant, verification};
-use ymir_data::entities::shared::issuance;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_verifier::validators::{PresentedVc, check_bindings, validate_vp_holder, verify_vc};
-use ymir_issuer::HasIssuer;
-use ymir_wallet_client::HasWallet;
-use ymir_crypto::dids::Did;
-use ymir_gnap::grant_request::GrantKind;
-use ymir_gnap::GrantStatus;
-use ymir_core::types::participants::Visibility;
-use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
-use ymir_core::types::oauth::RolePath;
-use ymir_oid4vc::issuance::build_ctx::BuildCtx;
-use ymir_vc::{VcPayload, VcRequirement, VcType, VcTypeConfig};
-use ymir_oid4vc::verification::VerificationStatus;
-use ymir_vc::vps::VpPayload;
+use ymir_core::types::access::{RolePath, Visibility};
+use ymir_core::utils::require_field;
 use ymir_crypto::capabilities::Verifier;
-
-use crate::data::entities::vc_status;
-use crate::modules::{issued_types, status_entries};
-use crate::services::{HasConfig, HasEvents, HasRepo, HasVcBuilder};
+use ymir_crypto::jwt::{Jwt, JwtCheck, JwtHeaderTrait};
 use ymir_gaiax::vc_types as gx;
+use ymir_gnap::GrantStatus;
+use ymir_gnap::entities::received_grant as grant;
+use ymir_gnap::grant_request::GrantKind;
+use ymir_oid4vc::entities::{issuance, received_verification as verification};
+use ymir_oid4vc::issuance::BuildCtx;
+use ymir_oid4vc::verification::VerificationStatus;
+use ymir_vc::types::{VcRequirement, VcType, VcTypeConfig};
+use ymir_vc::vcs::{VcClaimsExt, VcPayload};
+use ymir_vc::vps::{VpClaimsExt, VpPayload};
+use ymir_verifier::validations::{PresentedVc, check_bindings, validate_vp_holder, verify_vc};
+use ymir_wallet_client::HasWallet;
+
+use super::shared::{CredentialModule, GrantModule};
+use crate::services::events::EventAction;
+use crate::services::events::payloads::{GrantEvent, IssuanceEvent, VerificationEvent};
 
 #[async_trait]
-pub trait GaiaModule:
-    HasIssuer + HasRepo + HasVcBuilder + HasWallet + HasEvents + HasConfig + Send + Sync + 'static
-{
+pub trait GaiaModule: CredentialModule + GrantModule + HasWallet + Send + Sync + 'static {
     /// Issues `vc_type` (a compliance credential this role issues) over the presentation
     /// `vp_token`; `vcid` names it.
     #[tracing::instrument(level = "info", skip_all, err)]
@@ -58,7 +55,7 @@ pub trait GaiaModule:
         vcid: Option<String>,
         vp_token: &str,
     ) -> Outcome<String> {
-        let issued = self.vc_builder().get_role().available_credentials();
+        let issued = self.config().role().available_credentials();
         if ![gx::LABEL, gx::PARTICIPANT_COMPLIANCE].contains(vc_type.vc_type())
             || !issued.contains(vc_type.vc_type())
         {
@@ -66,9 +63,8 @@ pub trait GaiaModule:
         }
         let vp = Jwt::<VpPayload>::parse(vp_token)?;
         let claimed = vp.kid()?.did().id().to_string();
-        // let requested = self.config().get_requested_vcs().to_vec();
-        let requested = self.requested_vcs();
-        let own = self.wallet().get_identity().read().await.did().id().to_string();
+        let requested = self.config().requested_vcs().get().vcs_requested.clone();
+        let own = self.wallet().get_identity().get().did().id().to_string();
 
         let mut grant = self
             .repo()
@@ -104,18 +100,24 @@ pub trait GaiaModule:
                 vc_type: requested.clone(),
             })
             .await?;
-        self.events().grant(&grant, "create").await;
-        self.events().issuance(&grant, &issuance, "create").await;
-        self.events().verification(&grant, &ver, "create").await;
+        self.events()
+            .emit(&grant, &GrantEvent::new(&grant, EventAction::Create))
+            .await;
+        self.events()
+            .emit(&grant, &IssuanceEvent::new(&issuance, EventAction::Create))
+            .await;
+        self.events()
+            .emit(&grant, &VerificationEvent::new(&ver, EventAction::Create))
+            .await;
 
         let result = verify_standalone(vp, &requested).await;
         ver.vpt = Some(vp_token.to_string());
         ver.ended_at = Some(Utc::now());
         match &result {
-            Ok((holder, vcs)) => {
+            Ok(presented) => {
                 ver.status = VerificationStatus::Verified;
-                ver.holder = Some(holder.id().to_string());
-                ver.vcs = vcs.clone();
+                ver.holder = Some(presented.holder.clone());
+                ver.vcs = presented.vcs.clone();
             }
             Err(e) => {
                 warn!("Gaia-X presentation rejected: {}", e.reason());
@@ -123,57 +125,40 @@ pub trait GaiaModule:
             }
         }
         let ver = self.repo().recv_verification().update(ver).await?;
-        self.events().verification(&grant, &ver, "edit").await;
+        self.events()
+            .emit(&grant, &VerificationEvent::new(&ver, EventAction::Edit))
+            .await;
 
-        let built = match result {
-            Ok((holder, vcs)) => {
-                if let Some(name) = legal_name(&vcs) {
+        let made = match result {
+            Ok(presented) => {
+                if let Some(name) = legal_name(&presented.vcs) {
                     grant.participant_nick = name.clone();
                     issuance.subject_name = name.clone();
                     issuance.build_ctx.subject_name = name;
                 }
-                issuance.build_ctx.holder_did = Some(holder.id().to_string());
-                issuance.build_ctx.vcs = vcs;
+                issuance.build_ctx.holder_did = Some(presented.holder);
+                issuance.build_ctx.vcs = presented.vcs;
                 if let Some(vcid) = vcid {
                     issuance.credential_id = vcid;
                 }
-                self.sign(&mut issuance, vc_type).await
+                self.make_credential(issuance, &vc_type).await
             }
             Err(e) => Err(e),
         };
 
-        grant.status = GrantStatus::Finalized;
-        grant.ended_at = Some(Utc::now());
-        let grant = self.repo().recv_grant().update(grant).await?;
-        self.events().grant(&grant, "edit").await;
-        let vc_jwt = built?;
-        let issuance = self.repo().issuance().get_by_id(&grant.id).await?;
-        self.events().issuance(&grant, &issuance, "edit").await;
-        Ok(vc_jwt)
+        let grant = self.set_status(grant, GrantStatus::Finalized).await?;
+        let issuance = made?;
+        self.events()
+            .emit(&grant, &IssuanceEvent::new(&issuance, EventAction::Edit))
+            .await;
+        require_field(issuance.credential, "credential")
     }
+}
 
-    /// Builds the credential of `issuance`, with its status entry, signs and stores it.
-    async fn sign(&self, issuance: &mut issuance::Model, vc_type: VcTypeConfig) -> Outcome<String> {
-        let holder = issuance.build_ctx.holder_did.clone().unwrap_or_default();
-        let mut claims = self.vc_builder().build_vc(issuance, vc_type)?;
-        let status = self
-            .repo()
-            .vc_status()
-            .allocate(vc_status::Plan {
-                credential_id: issuance.credential_id.clone(),
-                issuance_id: issuance.id.clone(),
-                vc_type: issued_types(claims.vc_doc()),
-                holder_did: holder,
-                subject_name: issuance.subject_name.clone(),
-            })
-            .await?;
-        claims.vc_doc_mut().credential_status =
-            Some(status_entries(&*self.config(), status.list_no, status.idx));
-        let vc_jwt = self.issuer().sign_claims(&claims).await?.as_str().to_string();
-        issuance.credential = Some(vc_jwt.clone());
-        self.repo().issuance().update(issuance.clone()).await?;
-        Ok(vc_jwt)
-    }
+/// What a presentation on its own leaves: who holds it and its credentials.
+struct Presented {
+    holder: String,
+    vcs: Vec<String>,
 }
 
 /// The `name` of the presented legal person, to show the request by it instead of a DID.
@@ -184,19 +169,23 @@ fn legal_name(vcs: &[String]) -> Option<String> {
         if !doc.r#type.as_slice().iter().any(|t| t == "gx:LegalPerson") {
             return None;
         }
-        doc.credential_subject.get("name")?.as_str().map(str::to_string)
+        doc.credential_subject
+            .get("name")?
+            .as_str()
+            .map(str::to_string)
     })
 }
 
 /// A presentation on its own (no `aud` nor `nonce`): signed by its holder, not expired, with an
 /// `id`, its credentials valid and tied to the holder, and one for each `requested` credential.
-async fn verify_standalone(
-    vp: Jwt<VpPayload>,
-    requested: &[VcRequirement],
-) -> Outcome<(Did, Vec<String>)> {
-    let vp = Verifier::verify_enveloped(vp, None).await?;
+async fn verify_standalone(vp: Jwt<VpPayload>, requested: &[VcRequirement]) -> Outcome<Presented> {
+    let vp = Verifier::verify_enveloped(vp, JwtCheck::did(None)).await?;
     validate_vp_holder(&vp)?;
-    if vp.claims().exp().is_some_and(|exp| exp < Utc::now().timestamp()) {
+    if vp
+        .claims()
+        .exp()
+        .is_some_and(|exp| exp < Utc::now().timestamp())
+    {
         return Err(Errors::forbidden("The presentation has expired"));
     }
     if vp.claims().vp_doc().id.is_empty() {
@@ -219,7 +208,12 @@ async fn verify_standalone(
         })
         .collect();
     if let Some(wanted) = requested.iter().find(|wanted| !wanted.is_met_by(&types)) {
-        return Err(Errors::forbidden(format!("Missing required credential: {wanted}")));
+        return Err(Errors::forbidden(format!(
+            "Missing required credential: {wanted}"
+        )));
     }
-    Ok((holder, jwts))
+    Ok(Presented {
+        holder: holder.id().to_string(),
+        vcs: jwts,
+    })
 }

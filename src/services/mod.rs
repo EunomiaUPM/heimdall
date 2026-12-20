@@ -8,16 +8,21 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//! What the modules use: the repositories, GNAP, the credentials to issue, the events and the DSP crawler.
+
+mod dsp_crawler;
 pub mod events;
 pub mod gatekeeper;
 mod has_service_trait;
 pub mod repo;
-pub mod vcs_builder;
-pub use has_service_trait::*;
+pub mod vc_builder;
+
+pub use dsp_crawler::DspCrawler;
+pub use has_service_trait::{HasConfig, HasEvents, HasGateKeeper, HasRepo, HasVcBuilder};

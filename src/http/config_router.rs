@@ -23,12 +23,9 @@ use axum::extract::State;
 use axum::routing::get;
 use axum::{Json, Router};
 use ymir_core::errors::AppResult;
-use ymir_core::types::oauth::{RoleTrait, UserInfo};
+use ymir_core::types::access::{RoleTrait, UserInfo};
 
 use crate::config::CoreConfig;
-
-/// Where the keystore nests it.
-pub const PREFIX: &str = "/config";
 
 #[derive(Clone)]
 pub struct ConfigRouter {
@@ -37,11 +34,15 @@ pub struct ConfigRouter {
 
 impl ConfigRouter {
     pub fn new(config: CoreConfig) -> Self {
-        Self { config: Arc::new(config) }
+        Self {
+            config: Arc::new(config),
+        }
     }
 
     pub fn router(self) -> Router {
-        Router::new().route("/", get(Self::get_config)).with_state(self)
+        Router::new()
+            .route("/", get(Self::get_config))
+            .with_state(self)
     }
 
     /// No secrets here: they live in the vault.

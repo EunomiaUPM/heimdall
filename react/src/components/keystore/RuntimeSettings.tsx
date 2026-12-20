@@ -29,16 +29,16 @@ type TrustListConfig = {
   service_types: string[];
 };
 
-/** What changes at runtime in heimdall (`HeimdallLive`). */
-type HeimdallLive = {
+/** The sections that change at runtime; the label only for whoever issues it. */
+type Sections = {
   cert: {
     is_cert_allowed: boolean;
     auto_approve_cert: boolean;
     mode?: "light" | "strict";
     revocation_unknown?: "refuse" | "accept";
   };
-  vcs_requested: VcRequirement[];
-  clh_config: ClhConfig | null;
+  requested_vcs: { vcs_requested: VcRequirement[] };
+  clearing_house?: ClhConfig;
   trust_list?: TrustListConfig;
 };
 
@@ -49,8 +49,11 @@ type StoredTrustList = {
   anchors: unknown[];
 };
 
-/** What `GET /keystore/live` answers: the values in use and, once saved, their version. */
-type LiveView = { value: HeimdallLive; version: number | null };
+/** What `GET /keystore/live/{section}` answers: the value in use and, once saved, its version. */
+type SectionView = { value: unknown; version: number | null };
+
+/** Every section, and the version of each one saved here. */
+type LiveView = { value: Sections; versions: Record<string, number | null> };
 
 const URL = "/keystore/live";
 
@@ -83,15 +86,32 @@ async function call<T>(url: string, options?: Parameters<typeof customInstance>[
   return res.data as T;
 }
 
+const readSection = (name: string) => call<SectionView>(`${URL}/${name}`, { method: "GET" });
+
+const withSection = (view: LiveView, name: string, section: SectionView): LiveView => ({
+  value: { ...view.value, [name]: section.value },
+  versions: { ...view.versions, [name]: section.version },
+});
+
+/** `GET /keystore/live` names the sections this heimdall has. */
+async function readAll(): Promise<LiveView> {
+  const names = await call<string[]>(URL, { method: "GET" });
+  const sections = await Promise.all(names.map(readSection));
+  return names.reduce(
+    (view, name, i) => withSection(view, name, sections[i]),
+    { value: {}, versions: {} } as LiveView,
+  );
+}
+
 /** The settings that change without a restart (`{api}/keystore/live`), as a form. */
 export const RuntimeSettings = () => {
   const [view, setView] = useState<LiveView | null>(null);
-  const [draft, setDraft] = useState<HeimdallLive | null>(null);
+  const [draft, setDraft] = useState<Sections | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = () =>
-    call<LiveView>(URL, { method: "GET" })
+    readAll()
       .then((data) => {
         setView(data);
         setDraft(structuredClone(data.value));
@@ -102,15 +122,26 @@ export const RuntimeSettings = () => {
     load();
   }, []);
 
-  /** Saves over `expectedVersion` (the one loaded, unless saving over a newer one). */
-  const save = async (expectedVersion: number | null = view?.version ?? null) => {
-    if (!draft) return;
+  const changedSections = (Object.keys(draft ?? {}) as (keyof Sections)[]).filter(
+    (name) => !same(draft?.[name], view?.value[name]),
+  );
+
+  /** Saves each changed section over the version loaded (`over`, to save over newer ones). */
+  const save = async (over: LiveView["versions"] = view?.versions ?? {}) => {
+    if (!draft || !view) return;
     setIsSaving(true);
+    let current = view;
     try {
-      const saved = await call<LiveView>(URL, { method: "PUT", data: { value: draft, expectedVersion } });
-      setView(saved);
-      setDraft(structuredClone(saved.value));
-      toast.success(`Settings saved (version ${saved.version})`);
+      for (const name of changedSections) {
+        const saved = await call<SectionView>(`${URL}/${name}`, {
+          method: "PUT",
+          data: { value: draft[name], expectedVersion: over[name] ?? null },
+        });
+        current = withSection(current, name, saved);
+        setView(current);
+      }
+      setDraft(structuredClone(current.value));
+      toast.success("Settings saved");
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
       if (/changed meanwhile/i.test(message)) {
@@ -119,7 +150,7 @@ export const RuntimeSettings = () => {
           duration: 20000,
           action: {
             label: "Save anyway",
-            onClick: async () => save((await call<LiveView>(URL, { method: "GET" })).version),
+            onClick: async () => save((await readAll()).versions),
           },
           cancel: { label: "Reload", onClick: () => load() },
         });
@@ -131,11 +162,12 @@ export const RuntimeSettings = () => {
     }
   };
 
-  const changed = view !== null && draft !== null && !same(draft, view.value);
-  const set = <K extends keyof HeimdallLive>(key: K, value: HeimdallLive[K]) =>
+  const changed = changedSections.length > 0;
+  const savedHere = Object.entries(view?.versions ?? {}).filter(([, version]) => version !== null);
+  const set = <K extends keyof Sections>(key: K, value: Sections[K]) =>
     draft && setDraft({ ...draft, [key]: value });
   const setClh = (patch: Partial<ClhConfig>) =>
-    draft?.clh_config && set("clh_config", { ...draft.clh_config, ...patch });
+    draft?.clearing_house && set("clearing_house", { ...draft.clearing_house, ...patch });
 
   return (
       <div className="w-full space-y-4">
@@ -147,7 +179,9 @@ export const RuntimeSettings = () => {
                 <p className="text-sm font-semibold">Runtime settings</p>
                 <p className="text-xs text-muted-foreground">
                   They apply at once, without a restart.{" "}
-                  {view.version ? `Saved, version ${view.version}.` : "Still the ones of the config file."}
+                  {savedHere.length > 0
+                    ? `Saved here: ${savedHere.map(([name, version]) => `${name} (version ${version})`).join(", ")}.`
+                    : "Still the ones of the config file."}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -213,34 +247,37 @@ export const RuntimeSettings = () => {
               title="Credentials asked to participants"
               text="What a participant must present to heimdall."
             >
-              <Requirements value={draft.vcs_requested} onChange={(v) => set("vcs_requested", v)} />
+              <Requirements
+                value={draft.requested_vcs.vcs_requested}
+                onChange={(v) => set("requested_vcs", { vcs_requested: v })}
+              />
             </Section>
 
-            {draft.clh_config && (
+            {draft.clearing_house && (
               <Section icon={BadgeCheck} title="Label" text="What the labels heimdall issues say.">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <Field label="Level">
                     <Input
-                      value={draft.clh_config.label_level}
+                      value={draft.clearing_house.label_level}
                       onChange={(e) => setClh({ label_level: e.target.value })}
                     />
                   </Field>
                   <Field label="Engine version">
                     <Input
-                      value={draft.clh_config.engine_version}
+                      value={draft.clearing_house.engine_version}
                       onChange={(e) => setClh({ engine_version: e.target.value })}
                     />
                   </Field>
                   <Field label="Rules version">
                     <Input
-                      value={draft.clh_config.rules_version}
+                      value={draft.clearing_house.rules_version}
                       onChange={(e) => setClh({ rules_version: e.target.value })}
                     />
                   </Field>
                 </div>
                 <Field label="Validated criteria" hint="URL of the criterion in the Compliance Document.">
                   <Input
-                    value={draft.clh_config.validated_criteria}
+                    value={draft.clearing_house.validated_criteria}
                     onChange={(e) => setClh({ validated_criteria: e.target.value })}
                   />
                 </Field>

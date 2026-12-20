@@ -7,6 +7,6 @@
  */
 
 /**
- * Heimdall's config file: hosts, db, api, connection, oauth, wallet_config, did_config, issue_config, verify_req_config, oid4vp_service and role.
+ * Heimdall's config: address, connection, db, vault, oauth, events, host_aliases, wallet, did, role, openapi_path, request_passing, and the sections that change at runtime: cert, requested_vcs, clearing_house and trust_list.
  */
 export interface HeimdallConfig { [key: string]: unknown }

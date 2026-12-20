@@ -55,23 +55,23 @@ interface ServiceMeta {
 }
 
 const SERVICE_REGISTRY: Record<string, ServiceMeta> = {
-  hosts: {
-    title: "Hosts",
-    description: "Where heimdall listens: HTTP and, when set, gRPC and GraphQL",
+  address: {
+    title: "Address",
+    description: "Where heimdall is served: its host, port and API version",
     icon: Globe,
     accentColor: "text-rose-500 bg-rose-500/10 border-rose-500/20",
     tag: "Network",
   },
-  api: {
-    title: "API",
-    description: "API version and the OpenAPI document served",
+  openapi_path: {
+    title: "API document",
+    description: "The OpenAPI document served",
     icon: Server,
     accentColor: "text-blue-500 bg-blue-500/10 border-blue-500/20",
     tag: "Core",
   },
   connection: {
     title: "Environment",
-    description: "Production or dev, real or file vault, outbound proxy",
+    description: "Production or dev, and whether a proxy serves the HTTPS",
     icon: Settings2,
     accentColor: "text-primary bg-primary/10 border-primary/20",
     tag: "Core",
@@ -97,14 +97,21 @@ const SERVICE_REGISTRY: Record<string, ServiceMeta> = {
     accentColor: "text-indigo-500 bg-indigo-500/10 border-indigo-500/20",
     tag: "Events",
   },
-  wallet_config: {
+  vault: {
+    title: "Vault",
+    description: "Where the private keys and the secrets are kept",
+    icon: Lock,
+    accentColor: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+    tag: "Security",
+  },
+  wallet: {
     title: "Wallet",
     description: "The wallet that holds heimdall's keys, DIDs and credentials",
     icon: Layers,
     accentColor: "text-purple-500 bg-purple-500/10 border-purple-500/20",
     tag: "SSI",
   },
-  did_config: {
+  did: {
     title: "DID",
     description: "The DID method heimdall presents itself with (Jwk or Web)",
     icon: ShieldCheck,
@@ -118,26 +125,47 @@ const SERVICE_REGISTRY: Record<string, ServiceMeta> = {
     accentColor: "text-amber-500 bg-amber-500/10 border-amber-500/20",
     tag: "Authority",
   },
-  issue_config: {
-    title: "Issuance",
-    description: "Credentials heimdall issues, and the Gaia-X label parameters",
+  clearing_house: {
+    title: "Label",
+    description: "What the Gaia-X labels heimdall issues say",
     icon: FileText,
     accentColor: "text-amber-500 bg-amber-500/10 border-amber-500/20",
     tag: "OID4VCI",
   },
-  verify_req_config: {
-    title: "Verification",
-    description: "What heimdall asks for before granting access (GNAP, OID4VP)",
+  cert: {
+    title: "Certificates",
+    description: "Clients that come with a certificate instead of credentials",
     icon: ShieldCheck,
     accentColor: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20",
     tag: "GNAP",
   },
-  oid4vp_service: {
-    title: "OID4VP",
-    description: "Version of the presentation protocol heimdall speaks",
+  requested_vcs: {
+    title: "Credentials asked",
+    description: "What a participant must present to heimdall",
+    icon: ShieldCheck,
+    accentColor: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20",
+    tag: "OID4VP",
+  },
+  trust_list: {
+    title: "EU trusted lists",
+    description: "Which of their services are trust anchors",
+    icon: ListTree,
+    accentColor: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+    tag: "Security",
+  },
+  request_passing: {
+    title: "Presentation requests",
+    description: "How they reach the holder's wallet",
     icon: ArrowLeftRight,
     accentColor: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20",
     tag: "OID4VP",
+  },
+  host_aliases: {
+    title: "Host aliases",
+    description: "Hosts heimdall calls by another name (development)",
+    icon: Globe,
+    accentColor: "text-rose-500 bg-rose-500/10 border-rose-500/20",
+    tag: "Network",
   },
 };
 
@@ -783,22 +811,17 @@ function ServiceConfigCard({
 function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
   const servicesCount = Object.keys(cfg).length;
 
-  const httpHost = cfg?.hosts?.http;
+  const httpHost = cfg?.address?.http;
   const dbInfo = cfg?.db;
   const connection = cfg?.connection;
 
-  const isLocal = connection?.is_local ?? true;
   const isProd = connection?.is_prod ?? false;
-  const hostUrl = httpHost?.url
-    ? `${httpHost.protocol || "http"}://${httpHost.url}:${httpHost.port || "1500"}`
-    : "127.0.0.1:1500";
-  const dbLabel = dbInfo?.db_type ? `${dbInfo.db_type} (${dbInfo.port || "1450"})` : "Postgres";
-  const walletType = cfg?.wallet_config?.wallet || "Fafnir";
-  // `"Jwk"`, or `{ Web: {...} }`.
-  const didType =
-    typeof cfg?.did_config === "string"
-      ? cfg.did_config
-      : (Object.keys(cfg?.did_config ?? {})[0] ?? "Jwk");
+  const hostUrl = httpHost?.host
+    ? `${httpHost.protocol}://${httpHost.host}${httpHost.port ? `:${httpHost.port}` : ""}`
+    : "—";
+  const dbLabel = dbInfo?.engine === "sqlite" ? "SQLite" : `Postgres (${dbInfo?.port ?? "—"})`;
+  const walletType = cfg?.wallet?.wallet || "Fafnir";
+  const didType = cfg?.did?.type ?? "Jwk";
   const role = typeof cfg?.role === "string" ? cfg.role : "—";
 
   return (
@@ -819,7 +842,7 @@ function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
             <span className="text-sm font-normal text-muted-foreground">Sections</span>
           </div>
           <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-            Hosts, database, wallet, issuance, verification
+            Address, database, wallet, credentials
           </p>
         </div>
       </div>
@@ -838,7 +861,7 @@ function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
           <div className="text-lg font-bold font-mono text-brand-sky truncate">{hostUrl}</div>
           <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
             <Badge variant="outline" className="text-2xs px-1 py-0 h-4 border-line">
-              API {cfg?.api?.version || "v1"}
+              API {cfg?.address?.version || "v1"}
             </Badge>
             <span>Active HTTP port</span>
           </p>
@@ -879,7 +902,7 @@ function MetricsOverview({ cfg }: { cfg: Record<string, any> }) {
               variant={isProd ? "success" : "secondary"}
               className="font-medium text-xs uppercase tracking-wide"
             >
-              {isProd ? "Production" : isLocal ? "Local Dev" : "Staging"}
+              {isProd ? "Production" : "Development"}
             </Badge>
             <span className="text-xs font-mono text-muted-foreground">{didType}</span>
           </div>

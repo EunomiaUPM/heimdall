@@ -15,19 +15,21 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::services::{HasEvents, HasGateKeeper, HasRepo};
 use async_trait::async_trait;
-use chrono::Utc;
-use serde_json::{json, Value};
-use ymir_data::entities::received::grant::Model;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::access::{RoleTrait, UserInfo};
+use ymir_gnap::GrantStatus;
+use ymir_gnap::entities::received_grant::Model;
+use ymir_gnap::finish::InteractionFinishResponse;
 use ymir_gnap::grant_request::GrantKind;
-use ymir_gnap::VcDecisionApproval;
-use ymir_gnap::{GrantStatus, InteractionFinishResponse};
-use ymir_core::types::oauth::{RoleTrait, UserInfo};
+
+use super::shared::GrantModule;
+use crate::services::HasGateKeeper;
 
 #[async_trait]
-pub trait ApproverModule: HasRepo + HasGateKeeper + HasEvents + Send + Sync + 'static {
+pub trait ApproverModule: GrantModule + HasGateKeeper + Send + Sync + 'static {
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
     async fn manage_req(
         &self,
@@ -35,28 +37,26 @@ pub trait ApproverModule: HasRepo + HasGateKeeper + HasEvents + Send + Sync + 's
         id: String,
         payload: VcDecisionApproval,
     ) -> Outcome<InteractionFinishResponse> {
-        let mut grant = self.repo().recv_grant().get_by_id(&id).await?;
+        let grant = self.repo().recv_grant().get_by_id(&id).await?;
         user.ensure_handles(&grant.role, &id)?;
-        let interaction = self.repo().recv_interaction().get_latest_by_grant(&id).await?;
+        let interaction = self
+            .repo()
+            .recv_interaction()
+            .get_latest_by_grant(&id)
+            .await?;
 
-        let result: Outcome<()> = if payload.approve {
-            grant.status = GrantStatus::Approved;
+        let result = if payload.approve {
+            self.set_status(grant, GrantStatus::Approved).await?;
             Ok(())
         } else {
-            grant.status = GrantStatus::Finalized;
-            grant.ended_at = Some(Utc::now());
-            Err(Errors::crazy(
-                "Petition rejected due to internal decisions",
-            ))
+            self.set_status(grant, GrantStatus::Finalized).await?;
+            Err(Errors::crazy("Petition rejected due to internal decisions"))
         };
-        let grant = self.repo().recv_grant().update(grant).await?;
-        self.events().grant(&grant, "edit").await;
 
         self.gatekeeper()
             .finish_interaction(&interaction, result)
             .await
     }
-    // =================================== GETTERS FOR FRONTEND ====================================
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
     async fn get_all(&self, user: &UserInfo) -> Outcome<Vec<Model>> {
         let grants = self.repo().recv_grant().get_all(None, None).await?;
@@ -78,8 +78,18 @@ pub trait ApproverModule: HasRepo + HasGateKeeper + HasEvents + Send + Sync + 's
         let grant = self.repo().recv_grant().get_by_id(&id).await?;
         user.ensure_sees_team(&grant.role, &grant.visibility, &id)?;
         let issuance = self.repo().issuance().get_by_id(&id).await?;
-        let interaction = self.repo().recv_interaction().get_latest_by_grant(&id).await.ok();
-        let verification = self.repo().recv_verification().get_latest_by_grant(&id).await.ok();
+        let interaction = self
+            .repo()
+            .recv_interaction()
+            .get_latest_by_grant(&id)
+            .await
+            .ok();
+        let verification = self
+            .repo()
+            .recv_verification()
+            .get_latest_by_grant(&id)
+            .await
+            .ok();
         Ok(json!({
             "grant": grant,
             "issuance": issuance,
@@ -87,4 +97,10 @@ pub trait ApproverModule: HasRepo + HasGateKeeper + HasEvents + Send + Sync + 's
             "verification": verification,
         }))
     }
+}
+
+/// What an operator decides about a request.
+#[derive(Debug, Deserialize, Serialize)]
+pub struct VcDecisionApproval {
+    pub approve: bool,
 }

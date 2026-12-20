@@ -8,18 +8,18 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use heimdall::setup::boot::{HeimdallBoot, SERVICE_BIG_NAME, SERVICE_NAME};
-use ymir_boot::cli::AgentCli;
+use heimdall::setup::HeimdallBoot;
+use ymir_boot::AgentCli;
 use ymir_core::errors::Outcome;
 
 #[tokio::main]
 async fn main() -> Outcome<()> {
-    AgentCli::<HeimdallBoot>::run(SERVICE_NAME, SERVICE_BIG_NAME).await
+    AgentCli::<HeimdallBoot>::run("heimdall", "Heimdall Authority").await
 }

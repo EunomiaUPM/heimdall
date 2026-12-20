@@ -14,20 +14,21 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
+
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;
 
+use axum::Router;
 use axum::extract::{Path, Query, State};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::routing::post;
-use axum::Router;
 use ymir_core::errors::AppResult;
-use ymir_http::http_tracing::ExtractedHeaders;
-use ymir_vc::VcTypeConfig;
+use ymir_http::extract::ExtractedHeaders;
+use ymir_vc::types::VcTypeConfig;
 
-use crate::http::routes::gaia;
+use super::routes::gaia;
 use crate::modules::GaiaModule;
 
 /// The type issued when the path names none.

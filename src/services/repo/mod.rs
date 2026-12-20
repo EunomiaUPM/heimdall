@@ -8,17 +8,21 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+//! The repositories: ymir's, and the status of what heimdall issued.
 
 mod repo_trait;
 mod service;
 mod vc_status_repo;
+mod vc_status_repo_trait;
 
 pub use repo_trait::RepoTrait;
-pub use service::RepoForSql;
-pub use vc_status_repo::{STATUS_LIST_CAPACITY, VcStatusPostgresRepo, VcStatusRepoTrait};
+pub use service::CoreRepo;
+pub use vc_status_repo::STATUS_LIST_CAPACITY;
+pub use vc_status_repo_trait::VcStatusRepoTrait;

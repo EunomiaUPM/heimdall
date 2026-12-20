@@ -22,7 +22,7 @@ use ymir_data::repo::traits::received::{
 };
 use ymir_data::repo::traits::shared::{IssuanceRepoTrait, ParticipantRepoTrait};
 
-use crate::services::repo::VcStatusRepoTrait;
+use super::VcStatusRepoTrait;
 
 pub trait RepoTrait: Send + Sync + 'static {
     fn recv_grant(&self) -> Arc<dyn RecvGrantRepoTrait>;
