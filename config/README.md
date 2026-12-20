@@ -3,7 +3,7 @@
 | File | For | Database | Where it answers |
 |---|---|---|---|
 | [heimdall.yaml](heimdall.yaml) | The image, and [docker-compose.yaml](../deployment/docker-compose.yaml) | Postgres | `host.docker.internal` |
-| [heimdall.dev.yaml](heimdall.dev.yaml) | Running it from its code, with [docker-compose.dev.yaml](../deployment/docker-compose.dev.yaml) | SQLite | `localhost` |
+| [heimdall.dev.yaml](heimdall.dev.yaml) | Running it from its code, with [docker-compose.dev.yaml](../deployment/docker-compose.dev.yaml) | SQLite | `127.0.0.1` |
 
 Both work as they are; this is how to change them.
 
@@ -67,7 +67,7 @@ volumes:
 | `connection.has_proxy` | `false` | Another server puts the HTTPS in front |
 | `request_passing` | `ByReference` | How a presentation request reaches the wallet: signed, or `ByValue`, whole in the URI and unsigned |
 | `openapi_path` | `./static/specs/openapi/openapi.json` | The document that `/api/v1/docs/openapi` shows |
-| `host_aliases` | none | Hosts heimdall calls by another name. See [Host aliases](#host-aliases) |
+| `host_aliases` | none; the two YAMLs have theirs | Hosts heimdall calls by another name. See [Host aliases](#host-aliases) |
 | `events` | stored, not sent | Where the events go besides its database: OpenTelemetry, the log or another bus |
 
 ## The sections that change while it runs
@@ -102,12 +102,22 @@ that is not a test.
 
 ## Host aliases
 
-When heimdall has to call a host that has another name from its container, for example an agent that runs on the same
-machine, outside Docker, and says it is at `127.0.0.1`:
+An agent on the same machine says it is at `127.0.0.1` if it runs from its code, and at `host.docker.internal` if it runs
+in Docker. The aliases let heimdall call both, wherever it runs:
+
+| File | Calls to | Go to |
+|---|---|---|
+| `heimdall.yaml` | `127.0.0.1`, `localhost` | `host.docker.internal` |
+| `heimdall.dev.yaml` | `host.docker.internal` | `127.0.0.1` |
+
+They only change where heimdall connects: what it signs and publishes keeps the name of `address`. So an agent always has
+to know heimdall by that name, because it signs the URL it calls and heimdall checks it against its own.
+
+For other hosts, the variable replaces the whole list, and `'{}'` leaves none:
 
 ```yaml
 environment:
-  EUNOMIA_HEIMDALL__HOST_ALIASES: '{"127.0.0.1": "host.docker.internal"}'
+  EUNOMIA_HEIMDALL__HOST_ALIASES: '{"127.0.0.1": "host.docker.internal", "agent.test": "agent"}'
 ```
 
 On Linux, `host.docker.internal` also needs `extra_hosts: ["host.docker.internal:host-gateway"]`.

@@ -14,7 +14,8 @@ services:
     volumes:
       - heimdall-db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U heimdall"]
+      # By TCP: while Postgres initializes, its socket already answers.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U heimdall"]
       interval: 5s
       retries: 10
 

@@ -5,7 +5,7 @@ role: EcoAuthority
 
 address:
   http:
-    host: 'localhost'
+    host: '127.0.0.1'
     port: 1500
 
 db:
@@ -20,8 +20,12 @@ vault:
 wallet:
   api:
     http:
-      host: 'localhost'
+      host: '127.0.0.1'
       port: 7000
+
+# An agent that runs in Docker says it is at `host.docker.internal`.
+host_aliases:
+  'host.docker.internal': '127.0.0.1'
 
 cert:
   is_cert_allowed: true

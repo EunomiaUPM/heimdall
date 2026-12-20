@@ -34,6 +34,11 @@ wallet:
       host: 'fafnir-wallet'
       port: 7001
 
+# An agent that runs on this machine, outside Docker, says it is at `127.0.0.1`.
+host_aliases:
+  '127.0.0.1': 'host.docker.internal'
+  'localhost': 'host.docker.internal'
+
 # A client certificate is enough to get credentials, without an operator.
 cert:
   is_cert_allowed: true

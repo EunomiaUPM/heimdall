@@ -43,8 +43,8 @@ With Rust, Node 20 and Docker:
 scripts/run/run-dev.sh
 ```
 
-It starts the wallet in Docker, the console with hot reload at <http://localhost:5176/admin/>, and heimdall from its code
-at `localhost:1500`, with SQLite in `./data`. By hand:
+It starts the wallet in Docker and heimdall from its code at `127.0.0.1:1500`, with SQLite in `./data`. With `--react`,
+also the console with hot reload at <http://localhost:5176/admin/>. By hand:
 
 ```bash
 docker compose -f deployment/docker-compose.dev.yaml up -d

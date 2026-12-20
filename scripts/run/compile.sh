@@ -4,8 +4,11 @@ set -e
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../../react"
 
-echo "Installing dependencies..."
-npm install
+# As in the image: exactly what the lock says, without rewriting it.
+if [ ! node_modules/.package-lock.json -nt package-lock.json ]; then
+    echo "Installing dependencies..."
+    npm ci --legacy-peer-deps
+fi
 
 echo "Building React Application for Production..."
 if npm run build; then
