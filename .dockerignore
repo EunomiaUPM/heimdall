@@ -1,0 +1,10 @@
+# Only the manifests, the code, the config, the OpenAPI document and the console go into the build.
+*
+!Cargo.toml
+!Cargo.lock
+!src
+!config
+!static/specs
+!react
+react/node_modules
+react/dist

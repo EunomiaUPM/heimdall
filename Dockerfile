@@ -3,15 +3,12 @@
 ARG RUST_VERSION=1.88.0
 ARG APP_NAME=heimdall
 
-# --- frontend-builder ---
-FROM node:20-slim AS frontend-builder
-
+# --- console ---
+FROM node:20-slim AS console
 WORKDIR /app/react
-
-COPY react/package*.json ./
+COPY react/package.json react/package-lock.json ./
 COPY react/vendor/ ./vendor/
-RUN npm install --legacy-peer-deps
-
+RUN npm ci --legacy-peer-deps
 COPY react/ .
 RUN npm run build
 
@@ -25,7 +22,6 @@ RUN apt-get update && \
 RUN --mount=type=bind,source=Cargo.toml,target=/app/Cargo.toml \
     --mount=type=bind,source=Cargo.lock,target=/app/Cargo.lock \
     --mount=type=bind,source=src,target=/app/src \
-    --mount=type=bind,source=/app/react/dist,target=/app/react/dist,from=frontend-builder \
     --mount=type=cache,target=/app/target/ \
     --mount=type=cache,target=/usr/local/cargo/registry/ \
     /bin/sh -c "\
@@ -37,9 +33,8 @@ RUN --mount=type=bind,source=Cargo.toml,target=/app/Cargo.toml \
 # --- final ---
 FROM debian:bookworm-slim AS final
 ARG APP_NAME
-ENV APP_NAME=${APP_NAME}
 RUN apt-get update && \
-    apt-get install -y libssl3 ca-certificates wget && \
+    apt-get install -y --no-install-recommends libssl3 ca-certificates wget && \
     rm -rf /var/lib/apt/lists/*
 ARG UID=10001
 RUN adduser \
@@ -53,9 +48,14 @@ RUN adduser \
 
 WORKDIR /app
 COPY --from=backend-builder /bin/${APP_NAME} /usr/local/bin/
-COPY --from=frontend-builder /app/react/dist /app/react/dist
-RUN chmod +x /usr/local/bin/${APP_NAME}
+COPY --from=console /app/react/dist /app/react/dist
+COPY config/heimdall.yaml /app/config/heimdall.yaml
+COPY static/specs /app/static/specs
+RUN mkdir -p /app/data /app/vault/secrets /app/vault/store && chown -R appuser:appuser /app/data /app/vault
+
 USER appuser
 EXPOSE 1500
 ENV RUST_LOG=info
+
 ENTRYPOINT ["/usr/local/bin/heimdall"]
+CMD ["start", "--env-file", "config/heimdall.yaml"]

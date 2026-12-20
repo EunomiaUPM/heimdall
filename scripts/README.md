@@ -1,11 +1,10 @@
 # Scripts
 
-Helper scripts, grouped by purpose. Every script resolves its paths from its own location, so it
-can be launched from any directory.
+They can be launched from any directory.
 
-| Folder | Scripts | What they do |
-|---|---|---|
-| `run/` | `run-mini.sh` | Brings up the mini deployment (`deployment/docker-compose.mini.yaml`: database, Fafnir wallet and Heimdall) and waits until Heimdall answers on `:1500`. `--down` to stop. |
-| | `run-dev.sh` | Dev mode (like `ds-protocol`): infrastructure in Docker (`deployment/docker-compose.dev.yaml`), React Vite HMR dev server on `:5176` (`/admin/`), and Heimdall from source with `cargo watch` on `:1500`. |
-| | `run-react-dev.sh` | Launches only the React Vite HMR dev server (`http://localhost:5176/admin/`) proxying `/api`, `/oauth2` and `/.well-known` to `:1500`. |
-| | `compile.sh` | Builds the production TypeScript bundle into `react/dist`, which Heimdall serves at `/admin/`. |
+| Script | What it does |
+|---|---|
+| `run/run.sh` | Heimdall with its database and its wallet, in Docker, and waits until it answers on `:1500`. `--down` stops it |
+| `run/run-dev.sh` | Heimdall from its code on `:1500`, its wallet in Docker and the console with hot reload on `:5176` |
+| `run/run-react-dev.sh` | Only the console with hot reload, against a heimdall on `:1500` |
+| `run/compile.sh` | Builds the console into `react/dist`, which heimdall serves at `/admin/` |

@@ -35,7 +35,7 @@ use ymir_gnap::entities::received_grant as grant;
 use ymir_gnap::grant_request::GrantKind;
 use ymir_oid4vc::entities::{issuance, received_verification as verification};
 use ymir_oid4vc::issuance::BuildCtx;
-use ymir_oid4vc::verification::VerificationStatus;
+use ymir_oid4vc::verification::{PresentedVcs, VerificationStatus};
 use ymir_vc::types::{VcRequirement, VcType, VcTypeConfig};
 use ymir_vc::vcs::{VcClaimsExt, VcPayload};
 use ymir_vc::vps::{VpClaimsExt, VpPayload};
@@ -182,7 +182,7 @@ pub trait GaiaModule: CredentialModule + GrantModule + HasWallet + Send + Sync +
             Ok(vcs) => {
                 verification.status = VerificationStatus::Verified;
                 verification.holder = Some(vp.kid()?.did().id().to_string());
-                verification.vcs = vcs.clone();
+                verification.vcs = PresentedVcs(vcs.clone());
             }
             Err(e) => {
                 warn!("Gaia-X presentation rejected: {}", e.reason());

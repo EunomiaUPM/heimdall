@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use ymir_client::config::{HostAliases, HostAliasesConfigTrait};
 use ymir_core::config::address::{AddressConfigTrait, ApiAddress, HostConfig, HostSetConfig};
 use ymir_core::config::loader::ConfigLoader;
+use ymir_core::errors::Outcome;
 use ymir_core::types::Live;
 use ymir_data::config::{DatabaseConfig, DatabaseConfigTrait};
 use ymir_events::config::{EventsConfig, EventsConfigTrait};
@@ -122,6 +123,16 @@ impl CoreConfig {
 
 impl ConfigLoader for CoreConfig {
     const ENV_PREFIX: &'static str = "EUNOMIA_HEIMDALL";
+
+    /// Without `requested_vcs`, those of the role, which is only known once every layer is read.
+    fn load(file: Option<&str>) -> Outcome<Self> {
+        let mut config = Self::layered(file)?;
+        if config.requested_vcs.get().vcs_requested.is_empty() {
+            let vcs_requested = config.role.requested_credentials();
+            config.requested_vcs = Live::new(RequestedVcs { vcs_requested });
+        }
+        Ok(config)
+    }
 }
 
 impl AddressConfigTrait for CoreConfig {

@@ -1,181 +1,95 @@
-# 🛡️ Heimdall
+# heimdall
 
-Heimdall is a comprehensive **Self-Sovereign Identity (SSI) Authority** and **Wallet Manager**. It acts as a central pillar in an identity ecosystem, facilitating the issuance, verification, and management of Verifiable Credentials (VCs) and Verifiable Presentations (VPs).
+> The authority of an EUNOMIA data space: it decides who gets in, and issues and revokes its credentials.
 
-## 🌍 Overview
+- **Issues credentials** to the agents of the participants, over GNAP and OpenID4VCI 1.0: registration numbers,
+  membership of the data space and Gaia-X labels. Which ones, its [role](config/README.md#roles) says.
+- **Asks for others first**, over OpenID4VP 1.0, or takes the client certificate. An operator can decide instead.
+- **Publishes** the status lists, where its credentials are revoked or suspended, and the federated catalog with the
+  participants.
+- **Has a console**, at `/admin/`, for requests, issued credentials, participants, events and settings.
 
-Heimdall provides a modular architecture to handle digital identity:
+It signs with the keys of its own wallet, a [fafnir](https://github.com/EunomiaUPM/fafnir-wallet).
 
-- **Issuer** 📜: Issues Verifiable Credentials (OID4VCI).
-- **Verifier** ✅: Verifies Verifiable Presentations (OIDV4VP).
-- **GateKeeper** 🔑: Manages fine-grained authorization (GNAP).
-- **Approver** ⚖️: Handles credential approval workflows.
-- **Wallet** 💼: Embedded wallet for keys and DIDs.
-- **Web Interface** 🖥️: A built-in React dashboard for management.
+## Running it
 
-Built with a **Clean Architecture** approach 🏗️, ensuring robustness and maintainability.
+```bash
+docker compose -f deployment/docker-compose.yaml up -d
+```
 
----
+It builds the image the first time. It starts heimdall, its Postgres and its wallet; the console is at
+<http://localhost:1500/admin/>, and the other containers reach heimdall at `host.docker.internal:1500`.
 
-## 🏗️ Architecture
+- **Another role:** `HEIMDALL_ROLE=LegalAuthority docker compose -f deployment/docker-compose.yaml up -d`.
+- **A published image:** `HEIMDALL_IMAGE=<image>`, in the same way.
+- **Its key and certificate** are the examples of `vault/secrets`, which are public. For your own, put them there
+  without `.example`; they are not committed.
+- **Its volumes go together:** the identity is in all of them. Back them up, and delete them, at the same time.
 
-_(Espacio reservado para añadir una foto/diagrama de la arquitectura)_
-![Heimdall Architecture](path/to/architecture_image.png)
+**Configuration:** every option, SQLite, HashiCorp Vault, Keycloak and production are in
+[config/README.md](config/README.md).
 
----
+## Security
 
-## 🧩 Modules
+**As it comes, the console has no login:** whoever reaches port 1500 is root. It is for a trusted network; for anything
+else, put [Keycloak and a proxy](config/README.md#production) in front. The protocols (`gate`, `issuer`, `verifier`)
+authenticate their own calls.
 
-Heimdall consists of several functional modules:
+## Developing
 
-- **Gatekeeper** 🔑: GNAP-based authorization service for advanced access control.
-- **Issuer** 📜: OID4VCI compliant service for issuing Verifiable Credentials.
-- **Verifier** ✅: OID4VP compliant service for validating Verifiable Presentations.
-- **Minion Manager** 👥: Handles participant management and entity onboarding.
-- **Approver** ⚖️: Manages credential approval workflows and policies.
-- **Wallet** 💼: Secure management of cryptographic keys and Decentralized Identifiers (DIDs).
-- **Admin UI** 🖥️: A React-based management dashboard accessible at `/admin/home`.
+With Rust, Node 20 and Docker:
 
----
+```bash
+scripts/run/run-dev.sh
+```
 
-## 🎭 Roles
+It starts the wallet in Docker, the console with hot reload at <http://localhost:5176/admin/>, and heimdall from its code
+at `localhost:1500`, with SQLite in `./data`. By hand:
 
-Heimdall supports different authority roles, each specialized in issuing specific sets of credentials:
+```bash
+docker compose -f deployment/docker-compose.dev.yaml up -d
+cargo run -- setup --env-file config/heimdall.dev.yaml
+cargo run -- start --env-file config/heimdall.dev.yaml
+```
 
-- **Legal Authority**: Focused on legal identity. Issues `EORI`, `LEI`, `VAT ID`, `Tax ID`, and local registration numbers.
-- **Dataspace Authority**: Specialized in ecosystem participation. Issues `DataspaceParticipant` credentials.
-- **Clearing House**: Infrastructure role for clearing and settlement logic. (Not implemented yet)
-- **Clearing House Proxy**: Proxy service for clearing house interactions. (Not implemented yet)
-- **Eco Authority**: A comprehensive hybrid role that combines all role capabilities.
+To serve the console from heimdall itself, build it first with `scripts/run/compile.sh`. To start from zero, delete
+`./data` and the volumes of the wallet (`docker compose -f deployment/docker-compose.dev.yaml down -v`) together.
 
----
+## API
 
-## ⚙️ Configuration
+The OpenAPI document is [static/specs/openapi/openapi.json](static/specs/openapi/openapi.json), and heimdall shows it at
+`/api/v1/docs/openapi`.
 
-Heimdall loads its configuration from the `static` directory 📂.
+| Path | For | What it is |
+|---|---|---|
+| `/.well-known/…` | Anyone | Its DID document, the metadata of the issuer and the federated catalog |
+| `/api/v1/gate` | Agents | GNAP: asking for credentials |
+| `/api/v1/issuer`, `/api/v1/verifier` | Wallets | OpenID4VCI and OpenID4VP |
+| `/api/v1/gaia/compliance` | Wallets | A Gaia-X label by plain POST, if [it is on](config/README.md#every-option) |
+| `/api/v1/status-lists` | Anyone | The status of what it issued |
+| `/api/v1/approver`, `issued`, `minions`, `wallet`, `keystore`, `events`, `me` | The console | Behind the login |
 
-### 📝 Structure
+Also `/health`, `/liveness` and `/readiness`.
 
-The `CoreConfig` (`src/config/config.rs`) aggregates:
+## Code
 
-- **Host** 🏠: Server settings.
-- **Database** 🗄️: persistence layer.
-- **API** 🌐: Versioning and specs.
-- **Wallet** 👛 and **DID** 🆔: the wallet that holds Heimdall's identity and how its DID is built.
-- **Role** 🎭: Deployment role (Issuer/Verifier/etc.).
-- **OAuth** 🔐 (`oauth`, optional): who authenticates the users of the admin API. Without the block,
-  `static` (every request acts as the root system user; local use only, refused when `is_prod` is
-  set). With `provider: keycloak`, Heimdall reads the user from the token oauth2-proxy forwards.
-  Protocol routes (gate, issuer, verifier, well-known) never need a user.
+| Folder | What it holds |
+|---|---|
+| `src/setup` | The start, with `ymir-boot`, and how the authority is put together |
+| `src/config` | Its config: what every agent has, its role, and the sections that change while it runs |
+| `src/http` | One router per module, and every path in `routes.rs` |
+| `src/modules` | What it does, one trait per capability; what several share, in `shared` |
+| `src/services` | What the modules use: repositories, GNAP, the credentials to issue, events |
+| `src/data` | Its own table, the status of each credential. The others come from ymir |
+| `react` | The console |
 
-### 📂 Files
+The protocols, the stored models and the shared modules come from [ymir](https://github.com/EunomiaUPM/ymir).
 
-- `static/config/....yaml` (`dev/`, `prod/` and the `mini_*` files)
-- `static/envs/....env.example`
-- `static/fafnir`: configuration of the local Fafnir wallet.
-- `static/specs`: `openapi.json`.
+## Limits
 
----
+- Only JWT credentials (`jwt_vc_json`), and one per request.
+- No automated tests of its own yet.
 
-## 📚 API Documentation
+## License
 
-A complete **OpenAPI 3.1.0** specification is available.
-
-- **File**: `static/specs/openapi/openapi.json` 📄
-- **Online**: Access `/api/v1/docs` when running locally via `openapi_router.rs`.
-
----
-
-## 🌍 Deployment
-
-Heimdall can be deployed in different environments. Below are the primary deployment methods:
-
-### 1. Mini Deployment (Local / Quickstart)
-
-The `mini` deployment is the fastest way to spin up the Heimdall core and its database using Docker Compose. It leverages `deployment/docker-compose.mini.yaml`.
-
-**Steps to deploy:**
-
-1. Clone the repository.
-2. Ensure you have Docker and Docker Compose installed.
-3. You can configure your environment variables if you want, but this version runs perfectly with the .example
-4. Run the following command:
-   ```bash
-   docker compose -f deployment/docker-compose.mini.yaml up
-   ```
-   On Windows, `scripts/run/run-mini.ps1` does the same and waits until Heimdall answers (`-Down` to stop).
-
-This will start:
-
-- `heimdall-db`: The PostgreSQL persistence layer on port `1450`.
-- `fafnir-setup` and `fafnir-wallet`: Heimdall's local Fafnir wallet.
-- `heimdall`: The main backend application serving on port `1500`, connected to the database.
-  The admin console is at `http://localhost:1500/admin/` (`/` redirects there).
-
-To run Heimdall together with a provider and a consumer, optionally behind Keycloak, use the mini
-deployment of [eunomia-deployment](https://github.com/EunomiaUPM/eunomia-deployment).
-
-### 2. Prod Deployment (Production)
-
-For a full production deployment with Vault, Keycloak, and oauth2-proxy, see the [Production Deployment Guide](./deployment/PROD-DEPLOYMENT.md).
-
-## 🛠️ Development
-
-### Prerequisites
-
-- 🦀 **Rust** (latest stable)
-- 🟢 **Node.js & npm** (for the React frontend)
-- 🗄️ **Database** (configured via `DatabaseConfig`)
-
-### Building & Running (Full Stack)
-
-To run the complete system (Rust Backend + React Frontend), follow these steps:
-
-1. **Build the Frontend**:
-   Before running Rust, you must compile the React application code.
-
-   **Windows (PowerShell):**
-
-   ```powershell
-   .\react\build.ps1
-   ```
-
-   **Linux/Mac (Bash):**
-
-   ```bash
-   ./react/build.sh
-   ```
-
-   _This generates the `react/dist` folder._
-
-2. **Run the Server**:
-
-   ```bash
-   docker compose -f deployment/docker-compose.dev.yaml up -d
-   ```
-
-   Depending on yor sistem copy the file heimdall.env.ps1.example o heimdall.env.sh.example into your terminal so that heimdall process can capture those environment variables
-
-   ```bash
-   cargo run setup -e ./static/environment/config/dev/dev_basic_dataspaces_authority.yaml
-   cargo run watch -x "run start -e ./static/environment/config/dev/dev_basic_dataspaces_authority.yaml"
-   ```
-
-   `setup` writes only the vault secrets that are missing, from their file or, without it, from its
-   `.example`; `setup --overwrite-secrets` writes them all again, losing what was changed at runtime.
-
-   The server will start (default port 1500) and serve the frontend at:
-   `http://localhost:1500/admin/home`
-
-### Development Mode
-
-- **Rust**: `cargo run` (Backend API only)
-- **React**: `cd react && npm run dev` (Frontend with hot-reload at `localhost:5173`)
-  _Note: In this mode, the frontend runs separately from the Rust server backend._
-
----
-
-## 📄 License
-
-Copyright (C) 2026 - Universidad Politécnica de Madrid - UPM
-GNU General Public License v3.0
+GPL-3.0-or-later.

@@ -19,8 +19,9 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::OneOrMany;
 use ymir_gaiax::vc_types as gx;
-use ymir_vc::types::{VcType, VcTypeConfig, dataspace as ds};
+use ymir_vc::types::{VcRequirement, VcType, VcTypeConfig, dataspace as ds};
 
 /// What heimdall is in its data space, and so which credentials it issues.
 #[derive(Deserialize, Serialize, Debug, Clone, Default)]
@@ -66,6 +67,19 @@ impl AuthorityRole {
                 Self::GAIA.as_slice(),
             ]
             .concat(),
+        }
+    }
+
+    /// What it asks a participant to present, unless the config says: a Gaia-X label needs its
+    /// legal person, the terms it signed and a registration number.
+    pub fn requested_credentials(&self) -> Vec<VcRequirement> {
+        match self.is_gaia() {
+            true => vec![
+                gx::LEGAL_PERSON.into(),
+                gx::ISSUER.into(),
+                VcRequirement::AnyOf(OneOrMany::Many(Self::LEGAL.to_vec())),
+            ],
+            false => Vec::new(),
         }
     }
 

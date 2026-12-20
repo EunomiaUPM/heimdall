@@ -3,23 +3,13 @@
 /.idea/
 /.claude
 /.codegraph
+*.ps1
 
-# VAULT
+# What heimdall writes when it runs from its code
+/data/
+
+# VAULT: only the examples
 vault/**
 !vault/**/
-!vault/**/*.example
-!vault/**/*.gitkeep
-
-*.ps1
-cert.json.example
-public_key.json.example
-private_key.json.example
-
-# ENVIROMENT
-static/envs/**
-!static/environment/envs/**/*.example
-
-# VAULT
-keycloak/**
-!keycloak/.gitkeep
-
+!vault/secrets/*.pem.example
+!vault/secrets/db.json.example

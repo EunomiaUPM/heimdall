@@ -1,0 +1,40 @@
+# Heimdall in its container, with Postgres: the config of the image and of
+# deployment/docker-compose.yaml. What is not here keeps its default, and a variable
+# EUNOMIA_HEIMDALL__… goes over it. Every option is in config/README.md of the repository.
+
+# What it issues: EcoAuthority (everything), LegalAuthority, ClearingHouse or DataSpaceAuthority.
+role: EcoAuthority
+
+# Where the others reach it: containers, and the machine itself through Docker.
+address:
+  http:
+    host: 'host.docker.internal'
+    port: 1500
+
+did:
+  type: Web
+  domain: 'host.docker.internal'
+  port: 1500
+
+db:
+  engine: postgres
+  host: 'heimdall-db'
+  port: 5432
+  name: 'heimdall'
+
+# The secrets. `/app/vault/store` has to be a volume.
+vault:
+  backend: file
+  dir: '/app/vault/store'
+  seed_dir: '/app/vault'
+
+wallet:
+  api:
+    http:
+      host: 'fafnir-wallet'
+      port: 7001
+
+# A client certificate is enough to get credentials, without an operator.
+cert:
+  is_cert_allowed: true
+  auto_approve_cert: true

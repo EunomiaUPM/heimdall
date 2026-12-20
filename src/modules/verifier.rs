@@ -111,7 +111,7 @@ pub trait VerifierModule:
 
         let mut issuance = self.repo().issuance().get_by_id(&grant.id).await?;
         issuance.build_ctx.holder_did = verification.holder.clone();
-        issuance.build_ctx.vcs = verification.vcs.clone();
+        issuance.build_ctx.vcs = verification.vcs.0.clone();
         let issuance = self.repo().issuance().update(issuance).await?;
         self.events()
             .emit(grant, &IssuanceEvent::new(&issuance, EventAction::Edit))

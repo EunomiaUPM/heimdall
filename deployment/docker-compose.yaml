@@ -1,0 +1,84 @@
+# Heimdall with its database and its wallet. http://localhost:1500/admin/
+# Every value of the config can be changed with a variable EUNOMIA_HEIMDALL__… (config/README.md).
+name: heimdall
+
+services:
+  heimdall-db:
+    container_name: heimdall-db
+    image: postgres:18
+    restart: always
+    environment:
+      POSTGRES_USER: heimdall
+      POSTGRES_PASSWORD: heimdall
+      POSTGRES_DB: heimdall
+    volumes:
+      - heimdall-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heimdall"]
+      interval: 5s
+      retries: 10
+
+  fafnir-setup:
+    container_name: heimdall-fafnir-setup
+    image: rmenendez8/fafnir:v0.6.0
+    command: ["setup", "--env-file", "config/fafnir.yaml"]
+    volumes: &fafnir-volumes
+      - fafnir-data:/app/data
+      - fafnir-keys:/app/vault/store
+
+  # It has no authentication: its port is not published.
+  fafnir-wallet:
+    container_name: heimdall-fafnir
+    image: rmenendez8/fafnir:v0.6.0
+    restart: always
+    depends_on:
+      fafnir-setup: { condition: service_completed_successfully }
+    volumes: *fafnir-volumes
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:7001/readiness"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  heimdall-setup:
+    container_name: heimdall-setup
+    image: &heimdall-image ${HEIMDALL_IMAGE:-heimdall}
+    build: &heimdall-build
+      context: ..
+    command: ["setup", "--env-file", "config/heimdall.yaml"]
+    depends_on:
+      heimdall-db: { condition: service_healthy }
+    environment: &heimdall-environment
+      EUNOMIA_HEIMDALL__ROLE: ${HEIMDALL_ROLE:-EcoAuthority}
+    volumes: &heimdall-volumes
+      - ../vault/secrets:/app/vault/secrets:ro
+      - heimdall-vault:/app/vault/store
+
+  heimdall:
+    container_name: heimdall
+    image: *heimdall-image
+    build: *heimdall-build
+    restart: always
+    depends_on:
+      heimdall-setup: { condition: service_completed_successfully }
+      fafnir-wallet: { condition: service_healthy }
+    environment: *heimdall-environment
+    volumes: *heimdall-volumes
+    ports:
+      - "1500:1500"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:1500/readiness"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+# The identity is in all of them: back them up, and delete them, together.
+volumes:
+  heimdall-db:
+  heimdall-vault:
+  fafnir-data:
+  fafnir-keys:
