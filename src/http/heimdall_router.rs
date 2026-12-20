@@ -40,6 +40,7 @@ use super::{
     ApproverRouter, FedCatalogRouter, GaiaRouter, GateKeeperRouter, IssuedVcsRouter, IssuerRouter,
     ParticipantRouter, StatusListRouter, VerifierRouter,
 };
+use crate::config::GaiaCompliance;
 use crate::core::Core;
 use crate::services::HasConfig;
 
@@ -95,9 +96,11 @@ impl HeimdallRouter {
                 docs::PREFIX,
                 OpenapiRouter::new(self.openapi.clone()).router(),
             );
-        match self.core.config().role().is_gaia() {
-            true => router.nest(gaia::PREFIX, GaiaRouter::new(self.core.clone()).external()),
-            false => router,
+        match self.core.config().gaia_compliance() {
+            GaiaCompliance::Off => router,
+            GaiaCompliance::Participants | GaiaCompliance::Open => {
+                router.nest(gaia::PREFIX, GaiaRouter::new(self.core.clone()).external())
+            }
         }
     }
 

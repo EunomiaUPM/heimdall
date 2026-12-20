@@ -28,7 +28,7 @@ export default function Home() {
   const vcs = vcsRes?.status === 200 ? vcsRes.data : [];
 
   const pendingCount = useMemo(
-    () => requests.filter((r) => r.status === "Pending").length,
+    () => requests.filter((r) => r.status === "Processing").length,
     [requests],
   );
 

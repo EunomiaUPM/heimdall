@@ -197,7 +197,9 @@ export default function RequestDetails() {
   }
 
   const { grant, issuance, interaction, verification } = res.data;
-  const isPending = grant.status === "Pending";
+  // `Processing` waits for an operator; `Pending`, for the participant to present credentials.
+  const awaitsDecision = grant.status === "Processing";
+  const awaitsPresentation = grant.status === "Pending";
 
   const grantItems: InfoItemProps[] = [
     {
@@ -628,13 +630,15 @@ export default function RequestDetails() {
                 Authority Decision
               </CardTitle>
               <CardDescription>
-                {isPending
+                {awaitsDecision
                   ? "Review the peer identity and cryptographic evidence before issuing this credential."
-                  : `This request is currently ${grant.status.toLowerCase()} and requires no further operator action.`}
+                  : awaitsPresentation
+                    ? "Waiting for the participant to present its credentials. There is nothing to decide."
+                    : `This request is currently ${grant.status.toLowerCase()} and requires no further operator action.`}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {isPending ? (
+              {awaitsDecision ? (
                 <div className="flex flex-col gap-3">
                   <Button
                     className="w-full"
@@ -656,7 +660,7 @@ export default function RequestDetails() {
                 </div>
               ) : (
                 <div className="rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
-                  Decision recorded:{" "}
+                  {awaitsPresentation ? "Current status:" : "Decision recorded:"}{" "}
                   <span className="font-semibold text-foreground">
                     {grant.status}
                   </span>

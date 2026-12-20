@@ -36,7 +36,8 @@ pub trait GateKeeperTrait: Send + Sync + 'static {
     /// Whether a client certificate is trusted, by the mode in use.
     async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<CertCheck>;
 
-    fn decide(&self, interact: Option<&InteractRequest>) -> Outcome<GrantDecision>;
+    /// How a grant goes on. Without a presentation, its client has to come with a certificate.
+    fn decide(&self, grant_request: &GrantRequest) -> Outcome<GrantDecision>;
 
     fn build_grant_plan(&self, client: &Client) -> Outcome<grant::Plan>;
 

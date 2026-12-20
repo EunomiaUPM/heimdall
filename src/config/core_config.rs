@@ -30,7 +30,7 @@ use ymir_vault::config::{VaultConfig, VaultConfigTrait};
 use ymir_verifier::RequestedVcs;
 use ymir_wallet_client::config::{DidConfig, DidConfigTrait, WalletConfig, WalletConfigTrait};
 
-use super::{AuthorityRole, CertConfig, ClearingHouseConfig};
+use super::{AuthorityRole, CertConfig, ClearingHouseConfig, GaiaCompliance};
 
 /// Heimdall's config: defaults, then its YAML file, then the `EUNOMIA_HEIMDALL__…` variables. The
 /// `Live` sections can also change while it runs (`{api}/keystore/live`).
@@ -48,6 +48,7 @@ pub struct CoreConfig {
     wallet: WalletConfig,
     did: DidConfig,
     role: AuthorityRole,
+    gaia_compliance: GaiaCompliance,
     /// The OpenAPI document of the API.
     openapi_path: String,
     /// How the presentation requests reach the holder's wallet.
@@ -75,6 +76,7 @@ impl Default for CoreConfig {
             wallet: WalletConfig::default(),
             did: DidConfig::default(),
             role: AuthorityRole::default(),
+            gaia_compliance: GaiaCompliance::default(),
             openapi_path: "./static/specs/openapi/openapi.json".to_string(),
             request_passing: RequestPassing::default(),
             cert: Live::default(),
@@ -88,6 +90,13 @@ impl Default for CoreConfig {
 impl CoreConfig {
     pub fn role(&self) -> &AuthorityRole {
         &self.role
+    }
+    /// Who the compliance by plain POST is for: nobody, unless the role issues those credentials.
+    pub fn gaia_compliance(&self) -> GaiaCompliance {
+        match self.role.is_gaia() {
+            true => self.gaia_compliance,
+            false => GaiaCompliance::Off,
+        }
     }
     pub fn openapi_path(&self) -> &str {
         &self.openapi_path

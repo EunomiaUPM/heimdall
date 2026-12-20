@@ -65,7 +65,7 @@ pub trait GatekeeperModule:
     async fn open_grant(&self, payload: &Bytes, headers: &HeaderMap) -> Outcome<GrantResponse> {
         let request = self.gatekeeper().validate_grant(payload, headers)?;
         self.require_cert(&request).await?;
-        let decision = self.gatekeeper().decide(request.interact.as_ref())?;
+        let decision = self.gatekeeper().decide(&request)?;
 
         let opened = self.save_grant(request).await?;
         match decision {
@@ -93,6 +93,12 @@ pub trait GatekeeperModule:
         let id = &interaction.grant_id;
         let issuance = self.repo().issuance().get_by_id(id).await?;
         let grant = self.repo().recv_grant().get_by_id(id).await?;
+        if grant.status == GrantStatus::Finalized {
+            return Err(Errors::gnap(
+                ErrorCode::InvalidContinuation,
+                "The grant has ended",
+            ));
+        }
         self.approve(grant, issuance).await
     }
 
@@ -100,7 +106,7 @@ pub trait GatekeeperModule:
     /// is only announced.
     async fn require_cert(&self, request: &GrantRequest) -> Outcome<()> {
         match self.gatekeeper().check_cert(request).await? {
-            CertCheck::None | CertCheck::Trusted => Ok(()),
+            CertCheck::Absent | CertCheck::Trusted => Ok(()),
             CertCheck::Accepted(notice) => {
                 self.events()
                     .emit_certificate(&CertificateEvent::new(&notice, EventAction::Accepted))

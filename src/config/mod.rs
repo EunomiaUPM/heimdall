@@ -20,9 +20,11 @@
 mod cert;
 mod clearing_house;
 mod core_config;
+mod gaia_compliance;
 mod role;
 
 pub use cert::CertConfig;
 pub use clearing_house::ClearingHouseConfig;
 pub use core_config::CoreConfig;
+pub use gaia_compliance::GaiaCompliance;
 pub use role::AuthorityRole;

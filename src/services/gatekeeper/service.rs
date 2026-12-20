@@ -112,7 +112,7 @@ impl GateKeeperTrait for GnapGateKeeperService {
     /// one is refused in both. The issuance takes its numbers from this same certificate.
     async fn check_cert(&self, grant_request: &GrantRequest) -> Outcome<CertCheck> {
         let Some(pem) = grant_request.client.key.material.cert_pem() else {
-            return Ok(CertCheck::None);
+            return Ok(CertCheck::Absent);
         };
         let chain = Certificate::chain_from_pem(pem)?;
         let leaf = &chain[0];
@@ -167,9 +167,15 @@ impl GateKeeperTrait for GnapGateKeeperService {
         Ok(CertCheck::Trusted)
     }
 
-    fn decide(&self, interact: Option<&InteractRequest>) -> Outcome<GrantDecision> {
+    fn decide(&self, grant_request: &GrantRequest) -> Outcome<GrantDecision> {
+        let interact = grant_request.interact.as_ref();
         if interact.is_some_and(|i| i.start.contains(&InteractStart::Oid4VP)) {
             return Ok(GrantDecision::AskPresentation);
+        }
+        if grant_request.client.key.material.cert_pem().is_none() {
+            return Err(Errors::forbidden(
+                "Without a presentation, a client certificate is needed",
+            ));
         }
         let cert = self.cert.get();
         if !cert.is_cert_allowed {

@@ -20,8 +20,8 @@ use ymir_trust::TrustMode;
 
 /// What came of the client certificate of a grant.
 pub enum CertCheck {
-    /// The client came without one.
-    None,
+    /// The client came without one, which is fine if it presents credentials.
+    Absent,
     Trusted,
     /// Accepted though not trusted: light mode, or strict with its revocation not checked and
     /// that accepted.

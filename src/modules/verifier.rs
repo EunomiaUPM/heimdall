@@ -19,18 +19,22 @@ use async_trait::async_trait;
 use chrono::Utc;
 use tracing::warn;
 use ymir_core::errors::{Errors, Outcome};
+use ymir_gnap::GrantStatus;
+use ymir_gnap::entities::received_grant as grant;
 use ymir_gnap::finish::InteractionFinishResponse;
 use ymir_oid4vc::entities::received_verification as verification;
 use ymir_oid4vc::verification::{DirectPostPayload, VerificationStatus};
 use ymir_verifier::HasVerifier;
 
+use super::shared::GrantModule;
+use crate::errors::RequestErrors;
+use crate::services::HasGateKeeper;
 use crate::services::events::EventAction;
 use crate::services::events::payloads::{IssuanceEvent, VerificationEvent};
-use crate::services::{HasEvents, HasGateKeeper, HasRepo};
 
 #[async_trait]
 pub trait VerifierModule:
-    HasGateKeeper + HasVerifier + HasRepo + HasEvents + Send + Sync + 'static
+    GrantModule + HasGateKeeper + HasVerifier + Send + Sync + 'static
 {
     /// Signed Request Object of the verification opened with `state` (OpenID4VP 1.0
     /// `request_uri`), echoing the wallet's `wallet_nonce`, if any.
@@ -48,17 +52,26 @@ pub trait VerifierModule:
         payload: DirectPostPayload,
     ) -> Outcome<InteractionFinishResponse> {
         let mut verification = self.repo().recv_verification().get_by_state(&state).await?;
+        if verification.status != VerificationStatus::Pending {
+            return Err(Errors::already_answered(verification.grant_id));
+        }
         let result = self.check_answer(&mut verification, payload).await;
         if let Err(e) = &result {
             warn!("Presentation for {state} rejected: {}", e.reason());
         }
-        let verification = self.save_answer(verification).await?;
 
+        let id = &verification.grant_id;
+        let grant = self.repo().recv_grant().get_by_id(id).await?;
         let interaction = self
             .repo()
             .recv_interaction()
-            .get_latest_by_grant(&verification.grant_id)
+            .get_latest_by_grant(id)
             .await?;
+
+        self.save_answer(&grant, verification).await?;
+        if result.is_err() {
+            self.set_status(grant, GrantStatus::Finalized).await?;
+        }
         self.gatekeeper()
             .finish_interaction(&interaction, result)
             .await
@@ -83,24 +96,26 @@ pub trait VerifierModule:
     }
 
     /// Stores the verification, and its holder and credentials in the issuance they are for.
-    async fn save_answer(&self, verification: verification::Model) -> Outcome<verification::Model> {
+    async fn save_answer(
+        &self,
+        grant: &grant::Model,
+        verification: verification::Model,
+    ) -> Outcome<()> {
         let verification = self.repo().recv_verification().update(verification).await?;
-        let id = &verification.grant_id;
-        let grant = self.repo().recv_grant().get_by_id(id).await?;
         self.events()
             .emit(
-                &grant,
+                grant,
                 &VerificationEvent::new(&verification, EventAction::Edit),
             )
             .await;
 
-        let mut issuance = self.repo().issuance().get_by_id(id).await?;
+        let mut issuance = self.repo().issuance().get_by_id(&grant.id).await?;
         issuance.build_ctx.holder_did = verification.holder.clone();
         issuance.build_ctx.vcs = verification.vcs.clone();
         let issuance = self.repo().issuance().update(issuance).await?;
         self.events()
-            .emit(&grant, &IssuanceEvent::new(&issuance, EventAction::Edit))
+            .emit(grant, &IssuanceEvent::new(&issuance, EventAction::Edit))
             .await;
-        Ok(verification)
+        Ok(())
     }
 }

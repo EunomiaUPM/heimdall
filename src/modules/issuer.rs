@@ -16,7 +16,8 @@
  */
 
 use async_trait::async_trait;
-use ymir_core::errors::{Errors, Outcome};
+use chrono::Utc;
+use ymir_core::errors::{Errors, OrNoneExt, Outcome};
 use ymir_core::utils::require_field;
 use ymir_gnap::GrantStatus;
 use ymir_gnap::entities::received_grant as grant;
@@ -63,13 +64,22 @@ pub trait IssuerModule:
     async fn get_token(&self, payload: TokenRequest) -> Outcome<TokenResponse> {
         match payload.grant_type {
             OidcGrantType::PreAuthorizedCode => {
-                let model = self
+                let issuance = self
                     .repo()
                     .issuance()
                     .get_by_pre_auth_code(&payload.pre_authorized_code)
                     .await
-                    .map_err(|_| Errors::forbidden("pre_auth_code does not match"))?;
-                Ok(self.issuer().get_token(&model))
+                    .or_none()?
+                    .ok_or_else(|| Errors::forbidden("pre_auth_code does not match"))?;
+                let spent = self
+                    .repo()
+                    .issuance()
+                    .spend_code(&issuance.id, Utc::now())
+                    .await?;
+                if !spent {
+                    return Err(Errors::forbidden("pre_auth_code was already used"));
+                }
+                Ok(self.issuer().get_token(&issuance))
             }
             OidcGrantType::AuthorizationCode
             | OidcGrantType::RefreshToken
@@ -85,6 +95,10 @@ pub trait IssuerModule:
         token: String,
     ) -> Outcome<CredentialResponse> {
         let mut issuance = self.repo().issuance().get_by_token(&token).await?;
+        // With several offered, the token still serves for the others.
+        if issuance.credential.is_some() && issuance.vc_type_config.len() == 1 {
+            return Err(Errors::forbidden("token was already used"));
+        }
         let valid = self
             .issuer()
             .validate_cred_req(&issuance, payload, &token)
@@ -117,7 +131,8 @@ pub trait IssuerModule:
             &grant.participant_nick,
             &interaction.callback_uri,
         );
-        let known = self.repo().participant().get_by_id(holder).await.is_ok();
+        let known = self.repo().participant().get_by_id(holder).await;
+        let known = known.or_none()?.is_some();
         let participant = self.repo().participant().force_update(participant).await?;
         let action = match known {
             true => EventAction::Edit,

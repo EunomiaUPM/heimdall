@@ -7,6 +7,6 @@
  */
 
 /**
- * Heimdall's config: address, connection, db, vault, oauth, events, host_aliases, wallet, did, role, openapi_path, request_passing, and the sections that change at runtime: cert, requested_vcs, clearing_house and trust_list.
+ * Heimdall's config: address, connection, db, vault, oauth, events, host_aliases, wallet, did, role, gaia_compliance, openapi_path, request_passing, and the sections that change at runtime: cert, requested_vcs, clearing_house and trust_list.
  */
 export interface HeimdallConfig { [key: string]: unknown }

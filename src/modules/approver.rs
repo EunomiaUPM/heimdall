@@ -18,7 +18,7 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use ymir_core::errors::{Errors, Outcome};
+use ymir_core::errors::{Errors, OrNoneExt, Outcome};
 use ymir_core::types::access::{RoleTrait, UserInfo};
 use ymir_gnap::GrantStatus;
 use ymir_gnap::entities::received_grant::Model;
@@ -26,6 +26,7 @@ use ymir_gnap::finish::InteractionFinishResponse;
 use ymir_gnap::grant_request::GrantKind;
 
 use super::shared::GrantModule;
+use crate::errors::RequestErrors;
 use crate::services::HasGateKeeper;
 
 #[async_trait]
@@ -39,6 +40,9 @@ pub trait ApproverModule: GrantModule + HasGateKeeper + Send + Sync + 'static {
     ) -> Outcome<InteractionFinishResponse> {
         let grant = self.repo().recv_grant().get_by_id(&id).await?;
         user.ensure_handles(&grant.role, &id)?;
+        if grant.status != GrantStatus::Processing {
+            return Err(Errors::not_awaiting_decision(id));
+        }
         let interaction = self
             .repo()
             .recv_interaction()
@@ -53,9 +57,23 @@ pub trait ApproverModule: GrantModule + HasGateKeeper + Send + Sync + 'static {
             Err(Errors::crazy("Petition rejected due to internal decisions"))
         };
 
-        self.gatekeeper()
+        let told = self
+            .gatekeeper()
             .finish_interaction(&interaction, result)
-            .await
+            .await;
+        if payload.approve && told.is_err() {
+            self.await_decision_again(&id).await?;
+        }
+        told
+    }
+
+    /// An approval its client did not hear of: the operator can repeat it.
+    async fn await_decision_again(&self, id: &str) -> Outcome<()> {
+        let grant = self.repo().recv_grant().get_by_id(id).await?;
+        if grant.status == GrantStatus::Approved {
+            self.set_status(grant, GrantStatus::Processing).await?;
+        }
+        Ok(())
     }
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
     async fn get_all(&self, user: &UserInfo) -> Outcome<Vec<Model>> {
@@ -83,13 +101,13 @@ pub trait ApproverModule: GrantModule + HasGateKeeper + Send + Sync + 'static {
             .recv_interaction()
             .get_latest_by_grant(&id)
             .await
-            .ok();
+            .or_none()?;
         let verification = self
             .repo()
             .recv_verification()
             .get_latest_by_grant(&id)
             .await
-            .ok();
+            .or_none()?;
         Ok(json!({
             "grant": grant,
             "issuance": issuance,

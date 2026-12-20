@@ -32,7 +32,7 @@ use ymir_wallet_client::config::{DidConfigTrait, WalletConfigTrait};
 use ymir_wallet_client::services::fafnir::{FafnirConfig, FafnirService};
 use ymir_wallet_client::{HasWallet, WalletTrait};
 
-use crate::config::CoreConfig;
+use crate::config::{CoreConfig, GaiaCompliance};
 use crate::core::Core;
 use crate::http::HeimdallRouter;
 use crate::http::routes::{fed_catalog, gaia, gate, status_lists};
@@ -114,7 +114,7 @@ impl HeimdallModule {
                 format!("{api}{}", status_lists::PREFIX),
             ),
         ];
-        if config.role().is_gaia() {
+        if config.gaia_compliance() != GaiaCompliance::Off {
             services.push(DidService::basic(
                 DidServiceType::Other("GaiaXCompliance".to_string()),
                 format!("{api}{}{}", gaia::PREFIX, gaia::COMPLIANCE),
