@@ -93,7 +93,10 @@ pub trait GatekeeperModule:
 
         let mut grant = self
             .gatekeeper()
-            .build_grant_plan(grant_request.client.class_id.clone())?;
+            .build_grant_plan(
+                grant_request.client.class_id.clone(),
+                grant_request.client.claimed_participant_type(),
+            )?;
         let available_vcs = self.vc_builder().get_role().available_credentials();
 
         let issuance = self.issuer().build_issuance_plan(

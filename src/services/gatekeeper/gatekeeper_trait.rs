@@ -24,6 +24,7 @@ use axum::http::HeaderMap;
 use ymir_data::entities::received::{grant, interaction};
 use ymir_data::entities::shared::participant;
 use ymir_core::errors::Outcome;
+use ymir_core::types::participants::ParticipantType;
 use ymir_gnap::grant_request::client::Client;
 use ymir_gnap::grant_request::interact::InteractRequest;
 use ymir_gnap::grant_request::GrantRequest;
@@ -51,14 +52,26 @@ pub struct CertNotice {
 
 #[async_trait]
 pub trait GateKeeperTrait: Send + Sync + 'static {
-    fn build_grant_plan(&self, class_id: Option<String>) -> Outcome<grant::Plan>;
+    /// The grant of a request; `participant_type` is what the client claims to be.
+    fn build_grant_plan(
+        &self,
+        class_id: Option<String>,
+        participant_type: ParticipantType,
+    ) -> Outcome<grant::Plan>;
     fn build_interaction_plan(
         &self,
         id: &str,
         interact: Option<InteractRequest>,
         client: Client,
     ) -> Outcome<interaction::Plan>;
-    fn build_minion_plan(&self, holder: &str, nick: &str, base_url: &str) -> participant::Plan;
+    /// The participant a credential was issued to, of the type its grant claimed.
+    fn build_minion_plan(
+        &self,
+        holder: &str,
+        nick: &str,
+        base_url: &str,
+        participant_type: ParticipantType,
+    ) -> participant::Plan;
     fn validate_grant(&self, payload: &Bytes, headers: &HeaderMap) -> Outcome<GrantRequest>;
 
     fn validate_cont_req(

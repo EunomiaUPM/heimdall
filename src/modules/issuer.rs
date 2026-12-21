@@ -134,6 +134,7 @@ pub trait IssuerModule:
             holder,
             &grant.participant_nick,
             &interaction.callback_uri,
+            grant.participant_type.clone(),
         );
         let known = self.repo().participant().get_by_id(holder).await.is_ok();
         let participant = self.repo().participant().force_update(minion).await?;

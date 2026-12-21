@@ -31,7 +31,7 @@ use ymir_wallet_client::HasWallet;
 use ymir_crypto::dids::Did;
 use ymir_gnap::grant_request::GrantKind;
 use ymir_gnap::GrantStatus;
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::participants::{ParticipantType, Visibility};
 use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
 use ymir_core::types::oauth::RolePath;
 use ymir_oid4vc::issuance::build_ctx::BuildCtx;
@@ -78,6 +78,7 @@ pub trait GaiaModule:
                 role: RolePath::root(),
                 visibility: Visibility::Public,
                 participant_nick: claimed.clone(),
+                participant_type: ParticipantType::Agent,
                 vc_type_config: Some(vec![vc_type.clone()]),
                 kind: GrantKind::CredentialRequest,
             })
