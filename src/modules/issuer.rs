@@ -22,6 +22,7 @@ use crate::services::{HasConfig, HasEvents, HasGateKeeper, HasRepo, HasVcBuilder
 use async_trait::async_trait;
 use chrono::Utc;
 use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::participants::ParticipantType;
 use ymir_issuer::HasIssuer;
 use ymir_wallet_client::HasWallet;
 use ymir_gnap::GrantStatus;
@@ -134,6 +135,7 @@ pub trait IssuerModule:
             holder,
             &grant.participant_nick,
             &interaction.callback_uri,
+            issuance.build_ctx.participant_type.unwrap_or(ParticipantType::Agent),
         );
         let known = self.repo().participant().get_by_id(holder).await.is_ok();
         let participant = self.repo().participant().force_update(minion).await?;

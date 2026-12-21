@@ -18,3 +18,5 @@
 pub mod gatekeeper_trait;
 pub mod gnap;
 pub use gatekeeper_trait::GateKeeperTrait;
+mod participant_type;
+pub use participant_type::claimed_participant_type;

@@ -163,12 +163,18 @@ impl GateKeeperTrait for GnapGateKeeperService {
 
         Ok(interaction)
     }
-    fn build_minion_plan(&self, holder: &str, nick: &str, base_url: &str) -> participant::Plan {
+    fn build_minion_plan(
+        &self,
+        holder: &str,
+        nick: &str,
+        base_url: &str,
+        participant_type: ParticipantType,
+    ) -> participant::Plan {
         let base_url = trim_4_base(&base_url);
         participant::Plan {
             participant_id: holder.to_string(),
             participant_nick: nick.to_string(),
-            participant_type: ParticipantType::Agent,
+            participant_type,
             base_url,
             extra_fields: None,
         }
