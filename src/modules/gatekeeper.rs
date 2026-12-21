@@ -21,6 +21,7 @@ use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
 use ymir_core::errors::{Errors, Outcome};
+use crate::services::gatekeeper::claimed_participant_type;
 use crate::services::gatekeeper::gatekeeper_trait::CertCheck;
 use ymir_issuer::HasIssuer;
 use ymir_verifier::HasVerifier;
@@ -96,13 +97,17 @@ pub trait GatekeeperModule:
             .build_grant_plan(grant_request.client.class_id.clone())?;
         let available_vcs = self.vc_builder().get_role().available_credentials();
 
-        let issuance = self.issuer().build_issuance_plan(
+        let mut issuance = self.issuer().build_issuance_plan(
             &grant.role,
             &grant.id,
             grant_request.kind,
             grant_request.client.clone(),
             &available_vcs,
         ).await?;
+        // Kept with the issuance: the participant is registered when the credential is issued.
+        issuance.build_ctx = issuance
+            .build_ctx
+            .participant_type(claimed_participant_type(grant_request.client.display.as_ref()));
 
         grant.vc_type_config = Some(issuance.vc_type_config.clone());
 
