@@ -1,2 +1,2 @@
-# Bash on Linux and WSL does not accept CRLF.
-*.sh text eol=lf
+# Line endings: LF everywhere, as rustfmt.toml writes them (newline_style = "Unix").
+* text=auto eol=lf
