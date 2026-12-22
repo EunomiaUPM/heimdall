@@ -16,8 +16,8 @@
  */
 
 use async_trait::async_trait;
-use ymir_core::entities::participant::Model;
 use ymir_core::errors::Outcome;
+use ymir_dataspace::entities::participant::Model;
 
 use crate::services::HasRepo;
 

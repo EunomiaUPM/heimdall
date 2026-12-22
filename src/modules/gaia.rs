@@ -126,6 +126,7 @@ pub trait GaiaModule: CredentialModule + GrantModule + HasWallet + Send + Sync +
             role: RolePath::root(),
             visibility: Visibility::Public,
             participant_nick: holder.clone(),
+            extra_fields: None,
             vc_type_config: Some(vec![vc_type.clone()]),
             kind: GrantKind::CredentialRequest,
         };

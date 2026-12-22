@@ -21,8 +21,8 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::entities::participant;
 use ymir_core::errors::AppResult;
+use ymir_dataspace::entities::participant;
 use ymir_http::extract::ExtractedHeaders;
 
 use super::routes::fed_catalog;

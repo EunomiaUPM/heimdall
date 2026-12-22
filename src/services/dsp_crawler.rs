@@ -24,9 +24,9 @@ use serde_json::{Value, json};
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
 use ymir_client::{ClientExt, http_client};
-use ymir_core::entities::participant::Model;
 use ymir_core::errors::Outcome;
-use ymir_core::types::ParticipantType;
+use ymir_dataspace::ParticipantType;
+use ymir_dataspace::entities::participant::Model;
 use ymir_module_loader::BackgroundWorker;
 
 use super::repo::RepoTrait;

@@ -20,8 +20,9 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::OneOrMany;
+use ymir_dataspace::vc_types as ds;
 use ymir_gaiax::vc_types as gx;
-use ymir_vc::types::{VcRequirement, VcType, VcTypeConfig, dataspace as ds};
+use ymir_vc::types::{VcRequirement, VcType, VcTypeConfig};
 
 /// What heimdall is in its data space, and so which credentials it issues.
 #[derive(Deserialize, Serialize, Debug, Clone, Default)]
@@ -54,7 +55,7 @@ impl AuthorityRole {
         gx::TAX_ID,
     ];
     const GAIA: [VcType; 2] = [gx::LABEL, gx::PARTICIPANT_COMPLIANCE];
-    const DATASPACE: [VcType; 2] = [ds::PARTICIPANT, ds::PREMIUM];
+    const DATASPACE: [VcType; 3] = [ds::PARTICIPANT, ds::PREMIUM, ds::CATALOG];
 
     pub fn available_credentials(&self) -> Vec<VcType> {
         match self {

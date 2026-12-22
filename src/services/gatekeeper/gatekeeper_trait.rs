@@ -18,8 +18,9 @@
 use async_trait::async_trait;
 use axum::body::Bytes;
 use axum::http::HeaderMap;
-use ymir_core::entities::participant;
 use ymir_core::errors::Outcome;
+use ymir_dataspace::ParticipantType;
+use ymir_dataspace::entities::participant;
 use ymir_gnap::entities::{received_grant as grant, received_interaction as interaction};
 use ymir_gnap::finish::InteractionFinishResponse;
 use ymir_gnap::grant_request::GrantRequest;
@@ -63,7 +64,13 @@ pub trait GateKeeperTrait: Send + Sync + 'static {
         result: Outcome<()>,
     ) -> Outcome<InteractionFinishResponse>;
 
-    /// The participant a holder becomes once it has a credential.
-    fn build_participant_plan(&self, holder: &str, nick: &str, callback: &str)
-    -> participant::Plan;
+    /// The participant a holder becomes once it has a credential: the nick and what else the
+    /// client said of itself, from its grant.
+    fn build_participant_plan(
+        &self,
+        holder: &str,
+        grant: &grant::Model,
+        participant_type: ParticipantType,
+        callback: &str,
+    ) -> participant::Plan;
 }

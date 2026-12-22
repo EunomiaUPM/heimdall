@@ -16,7 +16,7 @@
  */
 
 use serde::Serialize;
-use ymir_core::entities::participant;
+use ymir_dataspace::entities::participant;
 use ymir_events::{EventCategory, EventPayloadTrait, Topic};
 
 use crate::services::events::EventAction;

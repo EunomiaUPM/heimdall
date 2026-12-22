@@ -1208,7 +1208,7 @@
       },
       "ParticipantType": {
         "type": "string",
-        "enum": ["Agent", "Authority", "All"]
+        "enum": ["Agent", "Authority", "Catalog", "All"]
       },
       "Visibility": {
         "type": "string",

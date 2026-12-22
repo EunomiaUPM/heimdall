@@ -19,6 +19,8 @@ use async_trait::async_trait;
 use chrono::Utc;
 use ymir_core::errors::{Errors, OrNoneExt, Outcome};
 use ymir_core::utils::require_field;
+use ymir_dataspace::ParticipantType;
+use ymir_dataspace::vc_types::participant_type;
 use ymir_gnap::GrantStatus;
 use ymir_gnap::entities::received_grant as grant;
 use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata, OidcGrantType};
@@ -106,12 +108,16 @@ pub trait IssuerModule:
         let holder = valid.holder.id();
         issuance.build_ctx.holder_did = Some(holder.to_string());
         let issuance = self.make_credential(issuance, &valid.config).await?;
+        let implied = issuance
+            .vc_type_config
+            .iter()
+            .find_map(|config| participant_type(config.vc_type()));
 
         let grant = self.repo().recv_grant().get_by_id(&issuance.id).await?;
         self.events()
             .emit(&grant, &IssuanceEvent::new(&issuance, EventAction::Edit))
             .await;
-        self.register_holder(&grant, holder).await?;
+        self.register_holder(&grant, holder, implied).await?;
         self.set_status(grant, GrantStatus::Finalized).await?;
 
         let jwt = require_field(issuance.credential, "credential")?;
@@ -119,20 +125,35 @@ pub trait IssuerModule:
     }
 
     /// Whoever got a credential is a participant from now on, with its DSP versions asked for in
-    /// the background.
-    async fn register_holder(&self, grant: &grant::Model, holder: &str) -> Outcome<()> {
+    /// the background. Of the type its credentials make it (`implied`), else the one it had; an
+    /// `Agent` if it is new.
+    async fn register_holder(
+        &self,
+        grant: &grant::Model,
+        holder: &str,
+        implied: Option<ParticipantType>,
+    ) -> Outcome<()> {
         let interaction = self
             .repo()
             .recv_interaction()
             .get_latest_by_grant(&grant.id)
             .await?;
+        let known = self.repo().participant().get_by_id(holder).await;
+        let known = known.or_none()?;
+        let participant_type = implied
+            .or_else(|| {
+                known
+                    .as_ref()
+                    .map(|participant| participant.participant_type.clone())
+            })
+            .unwrap_or(ParticipantType::Agent);
         let participant = self.gatekeeper().build_participant_plan(
             holder,
-            &grant.participant_nick,
+            grant,
+            participant_type,
             &interaction.callback_uri,
         );
-        let known = self.repo().participant().get_by_id(holder).await;
-        let known = known.or_none()?.is_some();
+        let known = known.is_some();
         let participant = self.repo().participant().force_update(participant).await?;
         let action = match known {
             true => EventAction::Edit,

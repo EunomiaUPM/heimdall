@@ -18,12 +18,12 @@
 use std::sync::Arc;
 
 use sea_orm::DatabaseConnection;
-use ymir_core::entities::participant;
 use ymir_data::repo::sea_orm::SeaOrmRepo;
 use ymir_data::repo::traits::received::{
     RecvGrantRepoTrait, RecvInteractionRepoTrait, RecvVerificationRepoTrait,
 };
 use ymir_data::repo::traits::shared::{IssuanceRepoTrait, ParticipantRepoTrait};
+use ymir_dataspace::entities::participant;
 use ymir_gnap::entities::{received_grant, received_interaction};
 use ymir_oid4vc::entities::{issuance, received_verification};
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Network, ShieldCheck } from "lucide-react";
+import { Library, Network, ShieldCheck } from "lucide-react";
 import {
   Badge,
   type BadgeRole,
@@ -106,6 +106,7 @@ export default function Participants() {
             options: [
               { label: "Agent", value: "Agent" },
               { label: "Authority", value: "Authority" },
+              { label: "Catalog", value: "Catalog" },
             ],
           },
         ]}
@@ -122,6 +123,8 @@ export default function Participants() {
               >
                 {p.participant_type === "Authority" ? (
                   <ShieldCheck aria-hidden size={15} />
+                ) : p.participant_type === "Catalog" ? (
+                  <Library aria-hidden size={15} />
                 ) : (
                   <Network aria-hidden size={15} />
                 )}

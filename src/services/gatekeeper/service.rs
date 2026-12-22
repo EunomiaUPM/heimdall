@@ -23,13 +23,14 @@ use axum::http::HeaderMap;
 use tracing::{info, warn};
 use ymir_client::{ClientTrait, HttpBody, http_client};
 use ymir_core::config::address::{AddressConfigTrait, ApiAddress, Transport};
-use ymir_core::entities::participant;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::Live;
 use ymir_core::types::access::{RolePath, Visibility};
-use ymir_core::types::{Live, ParticipantType};
 use ymir_core::utils::{base_url, create_opaque_token, json_headers};
 use ymir_crypto::capabilities::{HttpSig, SignedRequest};
 use ymir_crypto::certs::{Certificate, oid};
+use ymir_dataspace::ParticipantType;
+use ymir_dataspace::entities::participant;
 use ymir_gnap::continuation::ContinueRequest;
 use ymir_gnap::entities::{received_grant as grant, received_interaction as interaction};
 use ymir_gnap::errors::GnapErrors;
@@ -191,15 +192,16 @@ impl GateKeeperTrait for GnapGateKeeperService {
 
     fn build_grant_plan(&self, client: &Client) -> Outcome<grant::Plan> {
         let nick = client
-            .class_id
-            .clone()
-            .ok_or_else(|| malformed("class_id (used for nick)"))?;
+            .name()
+            .ok_or_else(|| malformed("client.display.name (used for nick)"))?
+            .to_string();
 
         Ok(grant::Plan {
             id: uuid::Uuid::new_v4().to_string(),
             role: RolePath::root(),
             visibility: Visibility::Public,
             participant_nick: nick,
+            extra_fields: Some(client.extra_fields()),
             vc_type_config: None,
             kind: GrantKind::CredentialRequest,
         })
@@ -330,15 +332,16 @@ impl GateKeeperTrait for GnapGateKeeperService {
     fn build_participant_plan(
         &self,
         holder: &str,
-        nick: &str,
+        grant: &grant::Model,
+        participant_type: ParticipantType,
         callback: &str,
     ) -> participant::Plan {
         participant::Plan {
             participant_id: holder.to_string(),
-            participant_nick: nick.to_string(),
-            participant_type: ParticipantType::Agent,
+            participant_nick: grant.participant_nick.clone(),
+            participant_type,
             base_url: base_url(callback),
-            extra_fields: None,
+            extra_fields: Some(grant.extra_fields.clone()),
         }
     }
 }

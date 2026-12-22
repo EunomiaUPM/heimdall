@@ -17,8 +17,8 @@
 
 use serde_json::Value;
 use ymir_core::errors::Outcome;
+use ymir_dataspace::vc_types::DataSpaceParticipant;
 use ymir_oid4vc::entities::issuance;
-use ymir_vc::types::dataspace::DataSpaceParticipant;
 
 use super::evidence::evidence;
 

@@ -18,9 +18,10 @@
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_crypto::jwt::JwtClaims;
+use ymir_dataspace::vc_types as ds;
 use ymir_gaiax::vc_types as gx;
 use ymir_oid4vc::entities::issuance;
-use ymir_vc::types::{VcTypeConfig, dataspace as ds};
+use ymir_vc::types::VcTypeConfig;
 use ymir_vc::vcs::VcPayload;
 
 use super::subjects::{label, participant, registration_number};
@@ -55,7 +56,7 @@ impl VcBuilderTrait for VcBuilderService {
             registration_number::subject(issuance, vc_type)?
         } else if [gx::LABEL, gx::PARTICIPANT_COMPLIANCE].contains(vc_type) {
             label::subject(issuance, vc_type, &self.clearing_house.get())?
-        } else if [ds::PARTICIPANT, ds::PREMIUM].contains(vc_type) {
+        } else if [ds::PARTICIPANT, ds::PREMIUM, ds::CATALOG].contains(vc_type) {
             participant::subject(issuance)?
         } else {
             return Err(Errors::not_impl(format!("Cannot issue {vc_type}")));
