@@ -79,11 +79,6 @@ pub mod issued_vcs {
     pub const REINSTATE: &str = "/{id}/reinstate";
 }
 
-/// Federated catalog: the participants of the data space, for the agents to import.
-pub mod fed_catalog {
-    pub const CATALOG: &str = "/.well-known/federated-catalog";
-}
-
 /// API documentation.
 pub mod docs {
     pub const PREFIX: &str = "/docs";

@@ -25,8 +25,8 @@ use tokio_util::sync::CancellationToken;
 use tracing::warn;
 use ymir_client::{ClientExt, http_client};
 use ymir_core::errors::Outcome;
-use ymir_dataspace::ParticipantType;
 use ymir_dataspace::entities::participant::Model;
+use ymir_dataspace::{DspEndpoint, ParticipantType};
 use ymir_module_loader::BackgroundWorker;
 
 use super::repo::RepoTrait;
@@ -34,7 +34,7 @@ use super::repo::RepoTrait;
 /// Seconds between rounds, unless `DSP_CRAWL_INTERVAL_SECS` says otherwise.
 const DSP_CRAWL_SECS: u64 = 300;
 
-/// Keeps the DSP versions of every agent in `extra_fields.dsp`, for the federated catalog.
+/// Keeps the DSP versions of every agent in `extra_fields.dsp`, for the list of participants.
 pub struct DspCrawler {
     repo: Arc<dyn RepoTrait>,
 }
@@ -45,7 +45,7 @@ impl DspCrawler {
     }
 
     /// Asks one agent; if it does not answer, its last versions stay.
-    pub async fn crawl(&self, mut participant: Model) {
+    pub async fn crawl(&self, participant: Model) {
         if participant.participant_type != ParticipantType::Agent {
             return;
         }
@@ -58,24 +58,38 @@ impl DspCrawler {
                 return;
             }
         };
-        let base = versions["protocolVersions"][0]["path"]
-            .as_str()
-            .map(|path| path.trim_end_matches('/'))
-            .map(|path| match path.starts_with("http") {
-                true => path.to_string(),
-                false => format!("{base_url}{path}"),
-            });
+        let Some(path) = versions["protocolVersions"][0]["path"].as_str() else {
+            warn!("No DSP path in {url}");
+            return;
+        };
+        let path = path.trim_end_matches('/');
+        let base = match path.starts_with("http") {
+            true => path.to_string(),
+            false => format!("{base_url}{path}"),
+        };
+        let endpoint = DspEndpoint {
+            base,
+            versions: versions["protocolVersions"].clone(),
+        };
+        if let Err(e) = self.save(&participant.participant_id, endpoint).await {
+            e.log();
+        }
+    }
+
+    /// Over the participant as it is now: it may have changed while the agent answered.
+    async fn save(&self, participant_id: &str, endpoint: DspEndpoint) -> Outcome<()> {
+        let repo = self.repo.participant();
+        let mut participant = repo.get_by_id(participant_id).await?;
         if !participant.extra_fields.is_object() {
             participant.extra_fields = json!({});
         }
         participant.extra_fields["dsp"] = json!({
-            "base": base,
-            "versions": versions["protocolVersions"],
+            "base": endpoint.base,
+            "versions": endpoint.versions,
             "checked_at": Utc::now(),
         });
-        if let Err(e) = self.repo.participant().touch(participant).await {
-            e.log();
-        }
+        repo.touch(participant).await?;
+        Ok(())
     }
 
     async fn crawl_all(&self) {

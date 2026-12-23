@@ -24,6 +24,7 @@ mod compliance;
 mod grants;
 mod issuance;
 mod live_config;
+mod members;
 mod presentation;
 mod startup;
 mod status;

@@ -22,5 +22,6 @@ mod service;
 pub mod subjects;
 mod vc_builder_trait;
 
+pub use claims::LIFETIME_DAYS;
 pub use service::VcBuilderService;
 pub use vc_builder_trait::VcBuilderTrait;

@@ -23,6 +23,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use ymir_core::errors::AppResult;
 use ymir_dataspace::entities::participant::Model;
+use ymir_dataspace::{ListedParticipant, PARTICIPANT_LIST_PATH};
 use ymir_http::extract::{ExtractedHeaders, PathId};
 
 use super::routes::minions;
@@ -37,6 +38,13 @@ impl ParticipantRouter {
         ParticipantRouter { participant }
     }
 
+    /// The list of participants, for anyone, at the root of the host.
+    pub fn well_known(&self) -> Router {
+        Router::new()
+            .route(PARTICIPANT_LIST_PATH, get(Self::get_members))
+            .with_state(self.participant.clone())
+    }
+
     /// Participant routes; mounted behind the OAuth guard.
     pub fn internal(self) -> Router {
         Router::new()
@@ -44,6 +52,14 @@ impl ParticipantRouter {
             .route(minions::BY_ID, get(Self::get_by_id))
             .route(minions::MYSELF, get(Self::get_me))
             .with_state(self.participant)
+    }
+
+    async fn get_members(
+        State(participant): State<Arc<dyn ParticipantModule>>,
+        headers: ExtractedHeaders,
+    ) -> AppResult<(HeaderMap, Json<Vec<ListedParticipant>>)> {
+        let members = participant.get_members().await?;
+        Ok((headers.response_headers(), Json(members)))
     }
 
     async fn get_all(

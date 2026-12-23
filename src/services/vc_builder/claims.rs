@@ -25,7 +25,7 @@ use ymir_vc::types::{VcType, W3cDataModelVersion};
 use ymir_vc::vcs::{VcDocumentBuilder, VcIssuer, VcJwtClaimsBuilder, VcPayload};
 
 /// How long a credential lasts.
-const LIFETIME_DAYS: i64 = 365;
+pub const LIFETIME_DAYS: i64 = 365;
 
 /// The claims of a credential of `vc_type` about `subject`, from today and for a year.
 pub fn of(

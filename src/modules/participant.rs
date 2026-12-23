@@ -15,14 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use std::collections::HashSet;
+
 use async_trait::async_trait;
-use chrono::Utc;
+use chrono::{Duration, Utc};
+use serde::Deserialize;
 use ymir_core::config::address::{AddressConfigTrait, HostSetConfigTrait, Transport};
 use ymir_core::errors::Outcome;
-use ymir_dataspace::ParticipantType;
 use ymir_dataspace::entities::participant::Model;
+use ymir_dataspace::vc_types::PARTICIPANT;
+use ymir_dataspace::{DspEndpoint, ListedParticipant, ParticipantType};
 use ymir_wallet_client::HasWallet;
 
+use crate::services::vc_builder::LIFETIME_DAYS;
 use crate::services::{HasConfig, HasRepo};
 
 #[async_trait]
@@ -30,6 +35,24 @@ pub trait ParticipantModule: HasRepo + HasWallet + HasConfig + Send + Sync + 'st
     #[tracing::instrument(level = "info", skip_all, err)]
     async fn get_all(&self) -> Outcome<Vec<Model>> {
         self.repo().participant().get_all(None, None).await
+    }
+
+    /// The participants whose membership is in force: not expired, revoked nor suspended.
+    #[tracing::instrument(level = "info", skip_all, err)]
+    async fn get_members(&self) -> Outcome<Vec<ListedParticipant>> {
+        let since = Utc::now() - Duration::days(LIFETIME_DAYS);
+        let members = self
+            .repo()
+            .vc_status()
+            .holders_in_force(&PARTICIPANT, since)
+            .await?;
+        let members: HashSet<String> = members.into_iter().collect();
+        let known = self.repo().participant().get_all(None, None).await?;
+        Ok(known
+            .into_iter()
+            .filter(|participant| members.contains(&participant.participant_id))
+            .map(listed)
+            .collect())
     }
 
     /// The authority itself is not stored as a participant, so its own DID answers `get_me`.
@@ -53,5 +76,17 @@ pub trait ParticipantModule: HasRepo + HasWallet + HasConfig + Send + Sync + 'st
             last_interaction: now,
             extra_fields: serde_json::json!({}),
         }
+    }
+}
+
+/// What anyone sees of `participant`, with the DSP endpoint that the crawler found.
+fn listed(participant: Model) -> ListedParticipant {
+    let dsp = DspEndpoint::deserialize(&participant.extra_fields["dsp"]).ok();
+    ListedParticipant {
+        participant_id: participant.participant_id,
+        participant_nick: participant.participant_nick,
+        participant_type: participant.participant_type,
+        base_url: participant.base_url,
+        dsp,
     }
 }

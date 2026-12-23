@@ -19,7 +19,6 @@
 
 mod approver_router;
 mod config_router;
-mod fed_catalog_router;
 mod gaia_router;
 mod gatekeeper_router;
 mod heimdall_router;
@@ -32,7 +31,6 @@ mod verifier_router;
 
 pub use approver_router::ApproverRouter;
 pub use config_router::ConfigRouter;
-pub use fed_catalog_router::FedCatalogRouter;
 pub use gaia_router::GaiaRouter;
 pub use gatekeeper_router::GateKeeperRouter;
 pub use heimdall_router::HeimdallRouter;

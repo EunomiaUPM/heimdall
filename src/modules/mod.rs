@@ -18,7 +18,6 @@
 //! What heimdall does, a trait per capability.
 
 mod approver;
-mod fed_catalog;
 mod gaia;
 mod gatekeeper;
 mod issued_vcs;
@@ -29,7 +28,6 @@ mod status_list;
 mod verifier;
 
 pub use approver::{ApproverModule, VcDecisionApproval};
-pub use fed_catalog::FedCatalogModule;
 pub use gaia::GaiaModule;
 pub use gatekeeper::GatekeeperModule;
 pub use issued_vcs::{IssuedVcDetails, IssuedVcsModule, StatusChange};

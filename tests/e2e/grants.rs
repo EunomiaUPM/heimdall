@@ -38,14 +38,12 @@ async fn a_certificate_is_enough_for_its_registration_number() {
     participant.collect(&grant.answer).await;
     assert_eq!(heimdall.status_of(&grant).await, "Finalized");
 
-    // From now on it is one of the participants, and in the catalog.
+    // From now on heimdall knows it.
     let known = heimdall.get_api("/minions/all").await.ok();
     let me = |p: &&Value| p["participant_id"] == participant.me.id();
     let me = known.as_array().unwrap().iter().find(me).unwrap();
     assert_eq!(me["participant_type"], "Agent");
     assert_eq!(me["base_url"], participant.url);
-    let catalog = heimdall.get("/.well-known/federated-catalog").await.ok();
-    assert!(catalog.to_string().contains(participant.me.id()));
 }
 
 #[tokio::test]

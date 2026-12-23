@@ -16,9 +16,11 @@
  */
 
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use ymir_core::errors::Outcome;
 use ymir_data::repo::traits::CrudRepoTrait;
 use ymir_vc::status::StatusPurpose;
+use ymir_vc::types::VcType;
 
 use crate::data::vc_status::{Model, Plan};
 
@@ -33,6 +35,12 @@ pub trait VcStatusRepoTrait: CrudRepoTrait<Model, Model> {
     async fn allocate(&self, plan: Plan) -> Outcome<Model>;
     async fn get_by_issuance(&self, issuance_id: &str) -> Outcome<Model>;
     async fn last_list_no(&self) -> Outcome<i32>;
+    /// Who holds a credential of `vc_type` issued after `since`, neither revoked nor suspended.
+    async fn holders_in_force(
+        &self,
+        vc_type: &VcType,
+        since: DateTime<Utc>,
+    ) -> Outcome<Vec<String>>;
     /// The places of the list marked for `purpose`.
     async fn marked_indices(&self, list_no: i32, purpose: StatusPurpose) -> Outcome<Vec<i32>>;
 }

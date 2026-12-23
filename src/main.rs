@@ -21,5 +21,5 @@ use ymir_core::errors::Outcome;
 
 #[tokio::main]
 async fn main() -> Outcome<()> {
-    AgentCli::<HeimdallBoot>::run("heimdall", "Heimdall Authority").await
+    AgentCli::<HeimdallBoot>::run("heimdall", "Heimdall Authority", env!("CARGO_PKG_VERSION")).await
 }

@@ -16,6 +16,7 @@
  */
 
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use rand::Rng;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, DbErr, EntityTrait, IntoActiveModel, PaginatorTrait,
@@ -24,6 +25,7 @@ use sea_orm::{
 use ymir_core::errors::{Errors, OrNoneExt, Outcome};
 use ymir_data::repo::sea_orm::SeaOrmRepo;
 use ymir_vc::status::{MIN_STATUS_LIST_BITS, StatusPurpose};
+use ymir_vc::types::VcType;
 
 use super::VcStatusRepoTrait;
 use crate::data::vc_status::{Column, Entity, Model, Plan};
@@ -82,6 +84,25 @@ impl VcStatusRepoTrait for SeaOrmRepo<Entity> {
             .await
             .map_err(db_err)?;
         Ok(last.flatten().unwrap_or(0))
+    }
+
+    async fn holders_in_force(
+        &self,
+        vc_type: &VcType,
+        since: DateTime<Utc>,
+    ) -> Outcome<Vec<String>> {
+        Entity::find()
+            .select_only()
+            .column(Column::HolderDid)
+            .distinct()
+            .filter(Column::VcType.eq(vc_type.to_string()))
+            .filter(Column::IssuedAt.gt(since))
+            .filter(Column::RevokedAt.is_null())
+            .filter(Column::SuspendedAt.is_null())
+            .into_tuple()
+            .all(self.db())
+            .await
+            .map_err(db_err)
     }
 
     async fn marked_indices(&self, list_no: i32, purpose: StatusPurpose) -> Outcome<Vec<i32>> {

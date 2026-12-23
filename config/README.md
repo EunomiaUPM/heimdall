@@ -168,7 +168,7 @@ They are plain variables, without the prefix:
 | `RUST_LOG` | Level, `info` by default: `debug`, `info,heimdall=debug` |
 | `LOG_FORMAT=json` | Logs in JSON |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Sends traces, metrics and logs to an OpenTelemetry collector, over gRPC |
-| `DSP_CRAWL_INTERVAL_SECS` | Seconds between visits to the participants for the federated catalog, `300` by default |
+| `DSP_CRAWL_INTERVAL_SECS` | Seconds between visits to the participants, to list where they speak DSP, `300` by default |
 
 ## Adding a new section
 

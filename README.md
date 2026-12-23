@@ -5,8 +5,8 @@
 - **Issues credentials** to the agents of the participants, over GNAP and OpenID4VCI 1.0: registration numbers,
   membership of the data space and Gaia-X labels. Which ones, its [role](config/README.md#roles) says.
 - **Asks for others first**, over OpenID4VP 1.0, or takes the client certificate. An operator can decide instead.
-- **Publishes** the status lists, where its credentials are revoked or suspended, and the federated catalog with the
-  participants.
+- **Publishes** the status lists, where its credentials are revoked or suspended, and the participants whose
+  membership is in force.
 - **Has a console**, at `/admin/`, for requests, issued credentials, participants, events and settings.
 
 It signs with the keys of its own wallet, a [fafnir](https://github.com/EunomiaUPM/fafnir-wallet).
@@ -73,7 +73,7 @@ The OpenAPI document is [static/specs/openapi/openapi.json](static/specs/openapi
 
 | Path | For | What it is |
 |---|---|---|
-| `/.well-known/…` | Anyone | Its DID document, the metadata of the issuer and the federated catalog |
+| `/.well-known/…` | Anyone | Its DID document, the metadata of the issuer and, in `participants`, who is in the data space |
 | `/api/v1/gate` | Agents | GNAP: asking for credentials |
 | `/api/v1/issuer`, `/api/v1/verifier` | Wallets | OpenID4VCI and OpenID4VP |
 | `/api/v1/gaia/compliance` | Wallets | A Gaia-X label by plain POST, if [it is on](config/README.md#every-option) |

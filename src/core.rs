@@ -24,8 +24,8 @@ use ymir_wallet_client::{HasWallet, WalletModuleTrait, WalletTrait};
 use crate::config::CoreConfig;
 use crate::modules::shared::{CredentialModule, GrantModule};
 use crate::modules::{
-    ApproverModule, FedCatalogModule, GaiaModule, GatekeeperModule, IssuedVcsModule, IssuerModule,
-    ParticipantModule, StatusListModule, VerifierModule,
+    ApproverModule, GaiaModule, GatekeeperModule, IssuedVcsModule, IssuerModule, ParticipantModule,
+    StatusListModule, VerifierModule,
 };
 use crate::services::events::EventsService;
 use crate::services::gatekeeper::GateKeeperTrait;
@@ -101,7 +101,6 @@ impl IssuedVcsModule for Core {}
 impl IssuerModule for Core {}
 impl ApproverModule for Core {}
 impl GatekeeperModule for Core {}
-impl FedCatalogModule for Core {}
 impl ParticipantModule for Core {}
 impl StatusListModule for Core {}
 impl GaiaModule for Core {}

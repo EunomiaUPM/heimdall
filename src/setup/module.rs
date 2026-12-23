@@ -22,6 +22,7 @@ use ymir_core::config::address::{AddressConfigTrait, HostSetConfigTrait, Transpo
 use ymir_core::errors::Outcome;
 use ymir_core::utils::read;
 use ymir_crypto::dids::{DidService, DidServiceType};
+use ymir_dataspace::PARTICIPANT_LIST_PATH;
 use ymir_events::EventSinkTrait;
 use ymir_issuer::services::oid4vci::IssuerService;
 use ymir_module_loader::{AgentModuleTrait, BackgroundWorker, RootContext};
@@ -35,7 +36,7 @@ use ymir_wallet_client::{HasWallet, WalletTrait};
 use crate::config::{CoreConfig, GaiaCompliance};
 use crate::core::Core;
 use crate::http::HeimdallRouter;
-use crate::http::routes::{fed_catalog, gaia, gate, status_lists};
+use crate::http::routes::{gaia, gate, status_lists};
 use crate::services::events::EventsService;
 use crate::services::gatekeeper::GnapGateKeeperService;
 use crate::services::repo::CoreRepo;
@@ -106,14 +107,16 @@ impl HeimdallModule {
                 format!("{api}{}{}", gate::PREFIX, gate::ACCESS),
             ),
             DidService::basic(
-                DidServiceType::FederatedCatalog,
-                format!("{host}{}", fed_catalog::CATALOG),
-            ),
-            DidService::basic(
                 DidServiceType::BitstringStatusList,
                 format!("{api}{}", status_lists::PREFIX),
             ),
         ];
+        if config.role().admits_participants() {
+            services.push(DidService::basic(
+                DidServiceType::ParticipantList,
+                format!("{host}{PARTICIPANT_LIST_PATH}"),
+            ));
+        }
         if config.gaia_compliance() != GaiaCompliance::Off {
             services.push(DidService::basic(
                 DidServiceType::Other("GaiaXCompliance".to_string()),

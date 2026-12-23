@@ -37,8 +37,8 @@ use super::routes::{
     approver, console, docs, gaia, gate, issued_vcs, minions, status_lists, wallet,
 };
 use super::{
-    ApproverRouter, FedCatalogRouter, GaiaRouter, GateKeeperRouter, IssuedVcsRouter, IssuerRouter,
-    ParticipantRouter, StatusListRouter, VerifierRouter,
+    ApproverRouter, GaiaRouter, GateKeeperRouter, IssuedVcsRouter, IssuerRouter, ParticipantRouter,
+    StatusListRouter, VerifierRouter,
 };
 use crate::config::GaiaCompliance;
 use crate::core::Core;
@@ -72,13 +72,16 @@ impl HeimdallRouter {
             .nest(&self.core.config().api_path(), api)
     }
 
-    /// The DID document, the issuer's metadata and the federated catalog.
+    /// The DID document, the issuer's metadata and the participants, if it admits them.
     fn documents(&self) -> Router {
         let readable = WalletRouter::new(self.core.clone())
             .well_known()
             .merge(IssuerRouter::new(self.core.clone()).well_known());
-        Self::readable_from_browsers(readable)
-            .merge(FedCatalogRouter::new(self.core.clone()).well_known())
+        let documents = Self::readable_from_browsers(readable);
+        match self.core.config().role().admits_participants() {
+            true => documents.merge(ParticipantRouter::new(self.core.clone()).well_known()),
+            false => documents,
+        }
     }
 
     /// Open: each protocol authenticates its own calls.

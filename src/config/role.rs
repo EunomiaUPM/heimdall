@@ -84,6 +84,11 @@ impl AuthorityRole {
         }
     }
 
+    /// Whether the role issues the membership of a data space, and so knows its participants.
+    pub fn admits_participants(&self) -> bool {
+        self.available_credentials().contains(&ds::PARTICIPANT)
+    }
+
     /// Whether the role issues Gaia-X compliance credentials (clearing house).
     pub fn is_gaia(&self) -> bool {
         matches!(self, Self::ClearingHouse | Self::EcoAuthority)

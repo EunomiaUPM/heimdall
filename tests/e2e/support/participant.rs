@@ -21,7 +21,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use axum::extract::{Path, State};
-use axum::routing::post;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use reqwest::Client;
 use serde_json::{Value, json};
@@ -241,6 +241,7 @@ async fn listen(callbacks: Callbacks) -> String {
     let port = listener.local_addr().unwrap().port();
     let router = Router::new()
         .route("/{callback}", post(hear))
+        .route("/.well-known/dspace-version", get(dsp_versions))
         .with_state(callbacks);
     tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     format!("http://127.0.0.1:{port}")
@@ -248,4 +249,8 @@ async fn listen(callbacks: Callbacks) -> String {
 
 async fn hear(State(callbacks): State<Callbacks>, Path(id): Path<String>, Json(body): Json<Value>) {
     callbacks.lock().unwrap().insert(id, body);
+}
+
+async fn dsp_versions() -> Json<Value> {
+    Json(json!({ "protocolVersions": [{ "version": "2025-1", "path": "/dsp" }] }))
 }
