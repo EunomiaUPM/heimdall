@@ -48,3 +48,10 @@ ymir-issuer = { git = "https://github.com/EunomiaUPM/ymir.git", rev = "9aee6545f
 ymir-verifier = { git = "https://github.com/EunomiaUPM/ymir.git", rev = "9aee6545fe1e982bacbb91bfaf8c7e115da7ba1a", features = ["gaiax"] }
 ymir-wallet-client = { git = "https://github.com/EunomiaUPM/ymir.git", rev = "9aee6545fe1e982bacbb91bfaf8c7e115da7ba1a", features = ["axum"] }
 ymir-keystore = { git = "https://github.com/EunomiaUPM/ymir.git", rev = "9aee6545fe1e982bacbb91bfaf8c7e115da7ba1a" }
+
+# The end-to-end tests: a participant and its wallet.
+[dev-dependencies]
+base64 = "0.22"
+reqwest = { version = "0.13.3", default-features = false, features = ["form", "json"] }
+url = "2"
+ymir-wallet-client = { git = "https://github.com/EunomiaUPM/ymir.git", rev = "9aee6545fe1e982bacbb91bfaf8c7e115da7ba1a", features = ["gaiax"] }

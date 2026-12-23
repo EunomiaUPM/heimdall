@@ -55,6 +55,17 @@ cargo run -- start --env-file config/heimdall.dev.yaml
 To serve the console from heimdall itself, build it first with `scripts/run/compile.sh`. To start from zero, delete
 `./data` and the volumes of the wallet (`docker compose -f deployment/docker-compose.dev.yaml down -v`) together.
 
+## Tests
+
+```bash
+cargo test
+```
+
+They start heimdall itself with its wallet, and a participant with its own, each test on its own SQLite, in
+[tests/e2e](tests/e2e). The wallets are the debug build of `../fafnir-wallet` (`cargo build` there first), or the binary
+in `FAFNIR_BIN`. On Postgres, `E2E_POSTGRES=postgres://user:password@host:port`: each test makes its database there, so
+not on one that you use.
+
 ## API
 
 The OpenAPI document is [static/specs/openapi/openapi.json](static/specs/openapi/openapi.json), and heimdall shows it at
@@ -88,7 +99,6 @@ The protocols, the stored models and the shared modules come from [ymir](https:/
 ## Limits
 
 - Only JWT credentials (`jwt_vc_json`), and one per request.
-- No automated tests of its own yet.
 
 ## License
 
